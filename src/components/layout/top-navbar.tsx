@@ -22,7 +22,7 @@ export function TopNavbar() {
             <input
               type="text"
               placeholder="Search lessons..."
-              className="bg-transparent text-sm text-foreground placeholder:text-muted-foreground outline-none w-48">
+              className="bg-transparent text-sm text-foreground placeholder:text-muted-foreground outline-none w-48"
             />
           </div>
 
