@@ -6,20 +6,20 @@ import { BADGES } from "@/config/exercises";
 import { Button } from "@/components/ui/button";
 
 export default function ProfilePage() {
-  // Mock user data - in a real app, this would come from authentication and a database
+  // TODO: Replace with real user data from Convex and Clerk
   const userStats = {
-    username: "learner_pro",
-    email: "learner@example.com",
-    displayName: "Alex Johnson",
-    joinedDate: new Date("2024-01-15"),
-    totalXP: 4250,
-    currentLevel: 3,
-    completedLessons: 12,
-    completedExercises: 47,
-    totalTimeSpent: 34560, // seconds
-    streakDays: 7,
-    averageScore: 87.5,
-    badges: ["first-lesson", "perfect-score", "streak-7"],
+    username: "student",
+    email: "student@example.com",
+    displayName: "Student",
+    joinedDate: new Date(),
+    totalXP: 0,
+    currentLevel: 1,
+    completedLessons: 0,
+    completedExercises: 0,
+    totalTimeSpent: 0,
+    streakDays: 0,
+    averageScore: 0,
+    badges: [],
   };
 
   return (

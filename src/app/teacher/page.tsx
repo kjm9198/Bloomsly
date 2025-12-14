@@ -20,22 +20,8 @@ interface Student {
 }
 
 export default function TeacherDashboard() {
-  const [classes] = useState<Class[]>([
-    {
-      id: "class-1",
-      name: "English Class A",
-      code: "ENG123",
-      studentCount: 24,
-      createdAt: "2024-01-15",
-    },
-    {
-      id: "class-2",
-      name: "Computer Science 101",
-      code: "CS001",
-      studentCount: 18,
-      createdAt: "2024-02-01",
-    },
-  ]);
+  // TODO: Replace with Convex query to fetch real classes
+  const [classes] = useState<Class[]>([]);
 
   const [selectedClass, setSelectedClass] = useState<Class | null>(
     classes[0] || null
@@ -43,15 +29,8 @@ export default function TeacherDashboard() {
   const [showCreateForm, setShowCreateForm] = useState(false);
   const [newClassName, setNewClassName] = useState("");
 
-  // Mock students for selected class
-  const students: Student[] = selectedClass
-    ? [
-        { id: "1", name: "Alex Johnson", points: 2850, lessonsCompleted: 32 },
-        { id: "2", name: "Emma Davis", points: 2720, lessonsCompleted: 31 },
-        { id: "3", name: "Lucas Martinez", points: 2640, lessonsCompleted: 29 },
-        { id: "4", name: "Sophia Wilson", points: 2510, lessonsCompleted: 28 },
-      ]
-    : [];
+  // TODO: Replace with Convex query to fetch real students for selected class
+  const students: Student[] = [];
 
   const handleCreateClass = (e: React.FormEvent) => {
     e.preventDefault();

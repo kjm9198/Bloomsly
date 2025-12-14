@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { useClerk } from '@clerk/nextjs';
 import { useCurrentUser } from '@/hooks/use-current-user';
+import { Button } from '@/components/ui/button';
 
 interface UnifiedSidebarProps {
   selectedTrack?: 'english' | 'cs';
@@ -39,26 +40,30 @@ export function UnifiedSidebar({ selectedTrack = 'english', onTrackChange }: Uni
         
         {/* Track Toggle */}
         <div className="flex gap-2">
-          <button
+          <Button
+            variant={selectedTrack === 'english' ? 'default' : 'outline'}
+            size="sm"
             onClick={() => onTrackChange?.('english')}
-            className={`flex-1 px-3 py-2 rounded-lg text-xs font-medium transition-all ${
+            className={`flex-1 text-xs ${
               selectedTrack === 'english'
-                ? 'bg-blue-100 text-blue-700 border border-blue-300'
-                : 'bg-muted text-muted-foreground border border-border hover:bg-accent'
+                ? 'bg-blue-100 text-blue-700 border border-blue-300 hover:bg-blue-200'
+                : ''
             }`}
           >
             📚 English
-          </button>
-          <button
+          </Button>
+          <Button
+            variant={selectedTrack === 'cs' ? 'default' : 'outline'}
+            size="sm"
             onClick={() => onTrackChange?.('cs')}
-            className={`flex-1 px-3 py-2 rounded-lg text-xs font-medium transition-all ${
+            className={`flex-1 text-xs ${
               selectedTrack === 'cs'
-                ? 'bg-emerald-100 text-emerald-700 border border-emerald-300'
-                : 'bg-muted text-muted-foreground border border-border hover:bg-accent'
+                ? 'bg-emerald-100 text-emerald-700 border border-emerald-300 hover:bg-emerald-200'
+                : ''
             }`}
           >
             💻 CS
-          </button>
+          </Button>
         </div>
       </div>
 
