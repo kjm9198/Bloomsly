@@ -132,7 +132,7 @@ export function Navbar({ userStats, track, onToggleSidebar }: NavbarProps) {
               href="/profile"
               className={`text-lg transition-colors ${
                 isActive("/profile") ? "text-blue-600" : "text-muted-foreground"
-              }`>
+              }`}
             >
               👤
             </Link>
