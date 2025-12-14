@@ -20,7 +20,7 @@ export function RightSidebar() {
   const initials = displayName.split(' ').map(n => n[0]).join('').toUpperCase().slice(0, 2);
 
   return (
-    <aside className="hidden xl:flex w-80 bg-sidebar border-l border-sidebar-border flex-col overflow-y-auto p-6 gap-6">
+    <aside className="hidden xl:flex w-80 bg-sidebar border-l border-sidebar-border flex-col overflow-y-auto p-5 gap-4 shadow-sm">
       {/* Profile Card */}
       <Card>
         <CardHeader>

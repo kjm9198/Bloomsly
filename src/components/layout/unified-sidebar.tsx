@@ -27,7 +27,7 @@ export function UnifiedSidebar({ selectedTrack = 'english', onTrackChange }: Uni
   };
 
   return (
-    <aside className="w-56 bg-sidebar border-r border-sidebar-border flex flex-col h-screen">
+    <aside className="w-64 bg-sidebar border-r border-sidebar-border flex flex-col h-screen shadow-sm">
       {/* Logo & Track Toggle */}
       <div className="p-4 border-b border-sidebar-border">
         <div className="flex items-center gap-2 mb-4">

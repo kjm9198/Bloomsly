@@ -1,18 +1,20 @@
 @import "tailwindcss";
 
 :root {
-  /* Preset C – Calm Neutral */
-  --background: #f7f6f4;
-  --foreground: #2a2724;
-  --card: #fffdfb;
-  --card-foreground: #2a2724;
-  --muted: #efede9;
-  --muted-foreground: #6f6d68;
-  --accent: #e9e7e3;
-  --accent-foreground: #3e3c38;
-  --border: #e3e1dd;
-  --sidebar: #fefefd;
-  --sidebar-border: #ebe9e5;
+  /* Learnify-inspired Purple/Lavender Theme */
+  --background: #f3f4f9;
+  --foreground: #1a1a2e;
+  --card: #ffffff;
+  --card-foreground: #1a1a2e;
+  --muted: #e8eaf6;
+  --muted-foreground: #64748b;
+  --accent: #f1f3f9;
+  --accent-foreground: #1a1a2e;
+  --border: #e2e8f0;
+  --sidebar: #ffffff;
+  --sidebar-border: #e2e8f0;
+  --primary: #7c3aed;
+  --primary-foreground: #ffffff;
 }
 
 @theme inline {

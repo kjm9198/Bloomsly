@@ -82,37 +82,36 @@ export default function LearnPage() {
   const theme = trackTheme[selectedTrack];
 
   return (
-    <div className={`min-h-screen ${theme.bg} transition-colors duration-500`}>
-      <div className="flex h-screen">
-        {/* Left Sidebar Toggle Buttons */}
-        {!leftSidebarCollapsed && (
-          <button
-            onClick={() => setLeftSidebarCollapsed(true)}
-            className="fixed top-4 left-52 z-50 bg-card border border-border rounded-lg p-1.5 shadow-sm hover:bg-muted transition-all"
-            title="Collapse sidebar"
-          >
-            <ChevronLeft className="w-4 h-4 text-muted-foreground" />
-          </button>
-        )}
+    <div className="flex h-screen bg-background">
+      {/* Left Sidebar Toggle Buttons */}
+      {!leftSidebarCollapsed && (
+        <button
+          onClick={() => setLeftSidebarCollapsed(true)}
+          className="fixed top-4 left-64 z-50 bg-card border border-border rounded-lg p-1.5 shadow-sm hover:bg-accent transition-all"
+          title="Collapse sidebar"
+        >
+          <ChevronLeft className="w-4 h-4 text-muted-foreground" />
+        </button>
+      )}
 
-        {leftSidebarCollapsed && (
-          <button
-            onClick={() => setLeftSidebarCollapsed(false)}
-            className="fixed top-4 left-4 z-50 bg-card border border-border rounded-lg p-1.5 shadow-sm hover:bg-muted transition-all"
-            title="Expand sidebar"
-          >
-            <ChevronRight className="w-4 h-4 text-muted-foreground" />
-          </button>
-        )}
+      {leftSidebarCollapsed && (
+        <button
+          onClick={() => setLeftSidebarCollapsed(false)}
+          className="fixed top-4 left-4 z-50 bg-card border border-border rounded-lg p-1.5 shadow-sm hover:bg-accent transition-all"
+          title="Expand sidebar"
+        >
+          <ChevronRight className="w-4 h-4 text-muted-foreground" />
+        </button>
+      )}
 
-        {/* Left Sidebar */}
-        {!leftSidebarCollapsed && (
-          <UnifiedSidebar selectedTrack={selectedTrack} onTrackChange={setSelectedTrack} />
-        )}
+      {/* Left Sidebar */}
+      {!leftSidebarCollapsed && (
+        <UnifiedSidebar selectedTrack={selectedTrack} onTrackChange={setSelectedTrack} />
+      )}
 
-        {/* Main Content */}
-        <main className="flex-1 overflow-y-auto">
-          <div className="max-w-6xl mx-auto p-4 space-y-4">
+      {/* Main Content - Full width with proper spacing */}
+      <main className="flex-1 overflow-y-auto bg-background">
+        <div className="h-full p-5 space-y-4">
             {/* Top Stats Row */}
             <div className="grid grid-cols-3 gap-4">
               {/* Total XP */}
@@ -384,6 +383,5 @@ export default function LearnPage() {
         </aside>
         )}
       </div>
-    </div>
   );
 }
