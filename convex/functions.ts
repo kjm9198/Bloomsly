@@ -72,6 +72,37 @@ export const getUserById = query({
 });
 
 // Lesson progress mutations
+// Add XP to user's track
+export const addXPToTrack = mutation({
+  args: {
+    userId: v.id("users"),
+    track: v.union(v.literal("english"), v.literal("cs")),
+    xpAmount: v.number(),
+  },
+  async handler(ctx, args) {
+    const user = await ctx.db.get(args.userId);
+    if (!user) {
+      throw new Error("User not found");
+    }
+
+    const trackKey = args.track === "english" ? "englishTrackProgress" : "csTrackProgress";
+    const currentProgress = user[trackKey];
+    const newTotalXP = currentProgress.totalXP + args.xpAmount;
+    const newLevel = Math.floor(newTotalXP / 1000) + 1;
+
+    await ctx.db.patch(args.userId, {
+      [trackKey]: {
+        ...currentProgress,
+        totalXP: newTotalXP,
+        currentLevel: newLevel,
+        lastActiveDate: Date.now(),
+      },
+    });
+
+    return { newTotalXP, newLevel };
+  },
+});
+
 export const updateLessonProgress = mutation({
   args: {
     userId: v.id("users"),
@@ -88,24 +119,51 @@ export const updateLessonProgress = mutation({
       )
       .first();
 
+    // Check if this is a first-time completion
+    const isFirstCompletion = !existing || existing.status !== "completed";
+
     if (existing) {
-      return await ctx.db.patch(existing._id, {
+      await ctx.db.patch(existing._id, {
         score: Math.max(existing.score, args.score),
         status: "completed",
         completedAt: Date.now(),
       });
+    } else {
+      await ctx.db.insert("lessonProgress", {
+        userId: args.userId,
+        lessonId: args.lessonId,
+        track: args.track,
+        status: "completed",
+        score: args.score,
+        xpEarned: args.xpEarned,
+        completedAt: Date.now(),
+        timeSpent: 0,
+      });
     }
 
-    return await ctx.db.insert("lessonProgress", {
-      userId: args.userId,
-      lessonId: args.lessonId,
-      track: args.track,
-      status: "completed",
-      score: args.score,
-      xpEarned: args.xpEarned,
-      completedAt: Date.now(),
-      timeSpent: 0,
-    });
+    // Award XP only on first completion
+    if (isFirstCompletion) {
+      const user = await ctx.db.get(args.userId);
+      if (user) {
+        const trackKey = args.track === "english" ? "englishTrackProgress" : "csTrackProgress";
+        const currentProgress = user[trackKey];
+        const newTotalXP = currentProgress.totalXP + args.xpEarned;
+        const newLevel = Math.floor(newTotalXP / 1000) + 1;
+
+        // Update user's XP and add lesson to completed list
+        await ctx.db.patch(args.userId, {
+          [trackKey]: {
+            ...currentProgress,
+            totalXP: newTotalXP,
+            currentLevel: newLevel,
+            completedLessons: [...currentProgress.completedLessons, args.lessonId],
+            lastActiveDate: Date.now(),
+          },
+        });
+      }
+    }
+
+    return { isFirstCompletion };
   },
 });
 

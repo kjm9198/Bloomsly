@@ -1,33 +1,37 @@
 /**
- * AI Prompt Generation and Integration Utilities
- * Handles integration with open-source LLMs for exercise generation
+ * AI Helper Service using Google Gemini
+ * Free tier with generous limits - no credit card required
  */
 
 import { ExerciseType, DifficultyLevel, AIExerciseResponse } from "@/types";
 
 /**
- * Configuration for AI model endpoints
- * Supports common open-source LLM providers
+ * Google Gemini AI configuration
+ * Get your free API key from: https://makersuite.google.com/app/apikey
  */
-export const AI_MODELS = {
-  OLLAMA: "ollama", // Local Ollama instance
-  HUGGINGFACE: "huggingface", // Hugging Face Inference API
-  TOGETHER: "together", // Together.ai API
-  REPLICATE: "replicate", // Replicate.com
+export const AI_CONFIG = {
+  MODEL: "gemini-pro", // Free model with good capabilities
+  TEMPERATURE: 0.7,
+  MAX_TOKENS: 1024,
 };
 
 /**
- * System prompt template for exercise generation
+ * System prompt template for AI tutor assistance
  */
-export const SYSTEM_PROMPT = `You are an expert English and IT skills instructor. Your task is to generate engaging, educational exercises for learners of various levels.
+export const SYSTEM_PROMPT = `You are an expert English and IT skills tutor for the LearnPath platform. Your role is to help students learn effectively by:
+
+1. Answering questions about lessons clearly and concisely
+2. Providing helpful hints without giving away complete answers
+3. Explaining concepts in simple terms
+4. Encouraging critical thinking
+5. Being supportive and positive
 
 Guidelines:
-- Exercises should be practical and relevant to real-world scenarios
-- Include contextual examples from IT and programming
-- Adapt difficulty level appropriately
-- Provide clear, accurate answers
-- Include helpful hints when appropriate
-- Ensure exercises promote both language and technical skills
+- Keep responses focused and educational
+- Use simple, clear language
+- Provide examples when helpful
+- Encourage students to think through problems
+- Be patient and supportive
 
 When generating exercises, format your response as valid JSON following the specified schema.`;
 
