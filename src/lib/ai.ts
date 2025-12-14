@@ -183,131 +183,20 @@ export function parseExerciseResponse(
 }
 
 /**
- * Call AI model to generate exercises
- * Supports multiple providers
+ * Generate exercises using Google Gemini AI
+ * This function should be called from the API route, not directly from client
  */
 export async function generateExercisesWithAI(
-  prompt: string,
-  model: string = AI_MODELS.OLLAMA,
-  modelName: string = "mistral" // Default model name for Ollama
+  prompt: string
 ): Promise<AIExerciseResponse[]> {
   try {
-    let response;
-
-    if (model === AI_MODELS.OLLAMA) {
-      response = await callOllamaAPI(prompt, modelName);
-    } else if (model === AI_MODELS.HUGGINGFACE) {
-      response = await callHuggingFaceAPI(prompt);
-    } else if (model === AI_MODELS.TOGETHER) {
-      response = await callTogetherAPI(prompt);
-    } else {
-      throw new Error(`Unknown AI model: ${model}`);
-    }
-
-    return parseExerciseResponse(response);
+    // Note: This function is meant to be used server-side only
+    // Call the /api/ai/generate endpoint from the client instead
+    throw new Error("This function must be called server-side via API route");
   } catch (error) {
     console.error("AI exercise generation failed:", error);
     return [];
   }
-}
-
-/**
- * Call Ollama API (local LLM)
- */
-async function callOllamaAPI(
-  prompt: string,
-  modelName: string
-): Promise<string> {
-  const ollamaUrl = process.env.OLLAMA_API_URL || "http://localhost:11434";
-
-  const response = await fetch(`${ollamaUrl}/api/generate`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({
-      model: modelName,
-      prompt: prompt,
-      system: SYSTEM_PROMPT,
-      stream: false,
-      temperature: 0.7,
-    }),
-  });
-
-  if (!response.ok) {
-    throw new Error(
-      `Ollama API error: ${response.status} ${response.statusText}`
-    );
-  }
-
-  const data = (await response.json()) as Record<string, unknown>;
-  return (data.response as string) || "";
-}
-
-/**
- * Call Hugging Face Inference API
- */
-async function callHuggingFaceAPI(prompt: string): Promise<string> {
-  const apiKey = process.env.HUGGINGFACE_API_KEY;
-  if (!apiKey) {
-    throw new Error("HUGGINGFACE_API_KEY environment variable not set");
-  }
-
-  const response = await fetch(
-    "https://api-inference.huggingface.co/models/meta-llama/Llama-2-7b-chat",
-    {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${apiKey}`,
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        inputs: prompt,
-        parameters: { max_length: 2000, temperature: 0.7 },
-      }),
-    }
-  );
-
-  if (!response.ok) {
-    throw new Error(
-      `Hugging Face API error: ${response.status} ${response.statusText}`
-    );
-  }
-
-  const data = (await response.json()) as Array<Record<string, unknown>>;
-  return (data[0]?.generated_text as string) || "";
-}
-
-/**
- * Call Together.ai API
- */
-async function callTogetherAPI(prompt: string): Promise<string> {
-  const apiKey = process.env.TOGETHER_API_KEY;
-  if (!apiKey) {
-    throw new Error("TOGETHER_API_KEY environment variable not set");
-  }
-
-  const response = await fetch("https://api.together.xyz/inference", {
-    method: "POST",
-    headers: {
-      Authorization: `Bearer ${apiKey}`,
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify({
-      model: "mistralai/Mistral-7B-Instruct-v0.1",
-      prompt: prompt,
-      max_tokens: 2000,
-      temperature: 0.7,
-    }),
-  });
-
-  if (!response.ok) {
-    throw new Error(
-      `Together.ai API error: ${response.status} ${response.statusText}`
-    );
-  }
-
-  const data = (await response.json()) as Record<string, unknown>;
-  const output = data.output as Record<string, unknown> | undefined;
-  return (output?.text as string) || "";
 }
 
 /**
