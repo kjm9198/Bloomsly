@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { ChevronLeft, ChevronRight, Check, X } from 'lucide-react';
+import { Button } from '@/components/ui/button';
 
 // Placeholder lesson data - will be replaced with Convex queries later
 const PLACEHOLDER_LESSONS = {
@@ -167,15 +168,14 @@ export default function LessonPage() {
 
   if (!lesson) {
     return (
-      <div className="min-h-screen flex flex-col items-center justify-center bg-background px-4">
+      <div className="h-screen flex flex-col items-center justify-center bg-background px-4">
         <h1 className="text-2xl font-bold text-foreground mb-4">Lesson not found</h1>
-        <Link
-          href="/learn"
-          className="inline-flex items-center justify-center rounded-lg bg-blue-600 px-6 py-3 font-semibold text-white hover:bg-blue-700 transition-colors"
-        >
-          <ChevronLeft className="w-4 h-4 mr-2" />
-          Back to Dashboard
-        </Link>
+        <Button asChild variant="primary">
+          <Link href="/learn">
+            <ChevronLeft className="w-4 h-4 mr-2" />
+            Back to Dashboard
+          </Link>
+        </Button>
       </div>
     );
   }
@@ -222,7 +222,7 @@ export default function LessonPage() {
 
   if (lessonCompleted) {
     return (
-      <div className="min-h-screen flex flex-col items-center justify-center bg-linear-to-br from-green-50 to-emerald-100 px-4">
+      <div className="h-screen flex flex-col items-center justify-center bg-linear-to-br from-green-50 via-emerald-50 to-teal-50 px-4">
         <div className="bg-card rounded-2xl shadow-xl p-8 max-w-md w-full text-center border border-border">
           <div className="w-20 h-20 bg-green-500 rounded-full flex items-center justify-center mx-auto mb-6">
             <Check className="w-12 h-12 text-white" />
@@ -231,19 +231,19 @@ export default function LessonPage() {
           <p className="text-muted-foreground mb-6">You earned {lesson.xpReward} XP</p>
           
           <div className="flex flex-col gap-3">
-            <Link
-              href="/learn"
-              className="inline-flex items-center justify-center rounded-lg bg-blue-600 px-6 py-3 font-semibold text-white hover:bg-blue-700 transition-colors"
-            >
-              Back to Dashboard
-            </Link>
-            <button
+            <Button asChild variant="primary" size="lg">
+              <Link href="/learn">
+                Back to Dashboard
+              </Link>
+            </Button>
+            <Button
+              variant="outline"
+              size="lg"
               onClick={() => router.push(`/lesson/${parseInt(lessonId) + 1}`)}
-              className="inline-flex items-center justify-center rounded-lg border-2 border-border px-6 py-3 font-semibold text-foreground hover:bg-muted transition-colors"
             >
               Next Lesson
               <ChevronRight className="w-4 h-4 ml-2" />
-            </button>
+            </Button>
           </div>
         </div>
       </div>
@@ -251,35 +251,36 @@ export default function LessonPage() {
   }
 
   return (
-    <div className="min-h-screen bg-linear-to-br from-blue-50 via-purple-50 to-pink-50">
+    <div className="h-screen bg-background overflow-hidden flex flex-col">
       {/* Header */}
-      <div className="sticky top-0 z-40 border-b border-border bg-card/95 backdrop-blur-sm">
-        <div className="mx-auto max-w-4xl px-4 py-4 flex items-center justify-between">
+      <div className="shrink-0 border-b border-border bg-card/95 backdrop-blur-sm">
+        <div className="mx-auto max-w-6xl px-5 py-4 flex items-center justify-between">
           <div className="flex items-center gap-4">
-            <Link 
-              href="/learn" 
-              className="text-muted-foreground hover:text-foreground transition-colors"
-            >
-              <ChevronLeft className="w-5 h-5" />
-            </Link>
+            <Button asChild variant="ghost" size="icon">
+              <Link href="/learn">
+                <ChevronLeft className="w-5 h-5" />
+              </Link>
+            </Button>
             <div>
               <h2 className="text-lg font-bold text-foreground">{lesson.title}</h2>
               <p className="text-sm text-muted-foreground">Level {lesson.level} • {lesson.xpReward} XP</p>
             </div>
           </div>
-          <button
+          <Button
+            variant="ghost"
+            size="icon"
             onClick={() => router.push('/learn')}
-            className="text-muted-foreground hover:text-foreground transition-colors"
           >
             <X className="w-5 h-5" />
-          </button>
+          </Button>
         </div>
       </div>
 
       {/* Main Content */}
-      <div className="mx-auto max-w-4xl px-4 py-8 space-y-8">
+      <div className="flex-1 overflow-y-auto">
+        <div className="mx-auto max-w-6xl px-5 py-5 space-y-4">
         {/* Lesson Content */}
-        <div className="bg-card rounded-xl border border-border p-8 shadow-sm">
+        <div className="bg-card rounded-lg border border-border p-6 shadow-sm">
           <div className="prose prose-slate max-w-none">
             {lesson.content.split('\n').map((line, idx) => {
               if (line.startsWith('# ')) {
@@ -340,18 +341,19 @@ export default function LessonPage() {
                   {currentExercise.type === 'multiple-choice' && currentExercise.options && (
                     <div className="space-y-3">
                       {currentExercise.options.map((option, idx) => (
-                        <button
+                        <Button
                           key={idx}
+                          variant={userAnswers[currentExercise.id] === option ? "default" : "outline"}
+                          className={`w-full justify-start text-left h-auto py-3 px-4 ${
+                            userAnswers[currentExercise.id] === option
+                              ? 'bg-primary text-primary-foreground'
+                              : ''
+                          }`}
                           onClick={() => setUserAnswers({ ...userAnswers, [currentExercise.id]: option })}
                           disabled={isCurrentAnswered}
-                          className={`w-full text-left px-4 py-3 rounded-lg border-2 transition-colors ${
-                            userAnswers[currentExercise.id] === option
-                              ? 'border-blue-500 bg-blue-50'
-                              : 'border-border hover:bg-muted'
-                          } ${isCurrentAnswered ? 'cursor-not-allowed opacity-60' : 'cursor-pointer'}`}
                         >
-                          <span className="font-medium text-foreground">{option}</span>
-                        </button>
+                          <span className="font-medium">{option}</span>
+                        </Button>
                       ))}
                     </div>
                   )}
@@ -390,52 +392,58 @@ export default function LessonPage() {
 
                 {/* Action Buttons */}
                 <div className="flex items-center justify-between pt-4">
-                  <button
+                  <Button
+                    variant="outline"
                     onClick={handlePreviousExercise}
                     disabled={currentExerciseIndex === 0}
-                    className="inline-flex items-center gap-2 px-4 py-2 rounded-lg border border-border text-foreground hover:bg-muted transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
                   >
-                    <ChevronLeft className="w-4 h-4" />
+                    <ChevronLeft className="w-4 h-4 mr-2" />
                     Previous
-                  </button>
+                  </Button>
 
                   {!isCurrentAnswered ? (
-                    <button
+                    <Button
+                      variant="primary"
+                      size="lg"
                       onClick={() => handleSubmitExercise(currentExercise.id)}
                       disabled={!userAnswers[currentExercise.id]}
-                      className="px-6 py-2 rounded-lg bg-blue-600 text-white font-semibold hover:bg-blue-700 transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
                     >
                       Check Answer
-                    </button>
+                    </Button>
                   ) : currentExerciseIndex < lesson.exercises.length - 1 ? (
-                    <button
+                    <Button
+                      variant="primary"
+                      size="lg"
                       onClick={handleNextExercise}
-                      className="inline-flex items-center gap-2 px-6 py-2 rounded-lg bg-blue-600 text-white font-semibold hover:bg-blue-700 transition-colors"
                     >
                       Next
-                      <ChevronRight className="w-4 h-4" />
-                    </button>
+                      <ChevronRight className="w-4 h-4 ml-2" />
+                    </Button>
                   ) : allExercisesCompleted ? (
-                    <button
+                    <Button
+                      variant="default"
+                      size="lg"
                       onClick={handleCompleteLesson}
-                      className="inline-flex items-center gap-2 px-6 py-2 rounded-lg bg-green-600 text-white font-semibold hover:bg-green-700 transition-colors"
+                      className="bg-green-600 hover:bg-green-700"
                     >
                       Complete Lesson
-                      <Check className="w-4 h-4" />
-                    </button>
+                      <Check className="w-4 h-4 ml-2" />
+                    </Button>
                   ) : (
-                    <button
+                    <Button
                       disabled
-                      className="px-6 py-2 rounded-lg bg-gray-400 text-white font-semibold cursor-not-allowed opacity-60"
+                      variant="secondary"
+                      size="lg"
                     >
                       Complete all exercises
-                    </button>
+                    </Button>
                   )}
                 </div>
               </div>
             )}
           </div>
         )}
+        </div>
       </div>
     </div>
   );
