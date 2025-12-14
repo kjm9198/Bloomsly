@@ -39,7 +39,7 @@ export default function LevelCarousel({ levels }: LevelCarouselProps) {
               {/* Progress bar */}
               <div className="bg-muted rounded-full h-2 mb-3 overflow-hidden">
                 <div
-                  className="bg-gradient-to-r from-indigo-500 to-violet-500 h-full rounded-full transition-all"
+                  className="bg-linear-to-r from-indigo-500 to-violet-500 h-full rounded-full transition-all"
                   style={{ width: `${progress}%` }}
                 />
               </div>

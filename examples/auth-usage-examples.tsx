@@ -1,16 +1,18 @@
 // Example: Using authentication in your pages
 // This file shows how to integrate Clerk + Convex into your existing components
 
-import { useCurrentUser, useTrackProgress } from '@/hooks/use-current-user';
+import { useCurrentUser, useTrackProgress } from '../src/hooks/use-current-user';
 import { useUser, UserButton, SignOutButton } from '@clerk/nextjs';
 import { useMutation, useQuery } from 'convex/react';
-import { api } from '@/../convex/_generated/api';
+import { api } from '../convex/_generated/api';
+import Link from 'next/link';
+import type { Doc } from '../convex/_generated/dataModel';
 
 // ============================================
 // Example 1: Get Current User Data
 // ============================================
 export function UserProfileExample() {
-  const { user, isLoading, clerkUser } = useCurrentUser();
+  const { user, isLoading } = useCurrentUser();
   
   if (isLoading) return <div>Loading...</div>;
   if (!user) return <div>Please sign in</div>;
@@ -66,8 +68,6 @@ export function CompleteLesson() {
       track: "english",
       score: 95,
       xpEarned: 100,
-      timeSpent: 300, // seconds
-      completedAt: Date.now(),
     });
   };
   
@@ -85,14 +85,14 @@ export function LessonProgressExample() {
   const { user } = useCurrentUser();
   
   const lessonProgress = useQuery(
-    api.functions.getUserLessonProgress,
+    api.functions.getLessonProgress,
     user ? { userId: user._id, track: "english" } : "skip"
   );
   
   return (
     <div>
       <h2>Your Lessons</h2>
-      {lessonProgress?.map(lesson => (
+      {lessonProgress?.map((lesson: Doc<"lessonProgress">) => (
         <div key={lesson._id}>
           <p>Lesson: {lesson.lessonId}</p>
           <p>Status: {lesson.status}</p>
@@ -147,8 +147,8 @@ export function ConditionalExample() {
   if (!isSignedIn) {
     return (
       <div>
-        <a href="/auth/sign-in">Sign In</a>
-        <a href="/auth/sign-up">Sign Up</a>
+        <Link href="/auth/sign-in">Sign In</Link>
+        <Link href="/auth/sign-up">Sign Up</Link>
       </div>
     );
   }
@@ -164,26 +164,27 @@ export function ConditionalExample() {
 // ============================================
 // Example 8: Update User XP
 // ============================================
-export function AddXPExample() {
-  const { user } = useCurrentUser();
-  const addXP = useMutation(api.functions.addXPToTrack);
-  
-  const handleAddXP = async (amount: number) => {
-    if (!user) return;
-    
-    await addXP({
-      userId: user._id,
-      track: "english",
-      xpAmount: amount,
-    });
-  };
-  
-  return (
-    <button onClick={() => handleAddXP(50)}>
-      Earn 50 XP
-    </button>
-  );
-}
+// Note: addXPToTrack function needs to be implemented in convex/functions.ts
+// export function AddXPExample() {
+//   const { user } = useCurrentUser();
+//   const addXP = useMutation(api.functions.addXPToTrack);
+//   
+//   const handleAddXP = async (amount: number) => {
+//     if (!user) return;
+//     
+//     await addXP({
+//       userId: user._id,
+//       track: "english",
+//       xpAmount: amount,
+//     });
+//   };
+//   
+//   return (
+//     <button onClick={() => handleAddXP(50)}>
+//       Earn 50 XP
+//     </button>
+//   );
+// }
 
 // ============================================
 // Example 9: Join Dojo Class
@@ -197,11 +198,11 @@ export function JoinClassExample() {
     
     try {
       await joinClass({
-        userId: user._id,
+        studentId: user._id,
         classCode: classCode.toUpperCase(),
       });
       alert('Successfully joined class!');
-    } catch (error) {
+    } catch {
       alert('Failed to join class');
     }
   };
@@ -230,14 +231,14 @@ export function MyClassesExample() {
   const { user } = useCurrentUser();
   
   const myClasses = useQuery(
-    api.functions.getUserDojoClasses,
-    user ? { userId: user._id } : "skip"
+    api.functions.getStudentDojoClasses,
+    user ? { studentId: user._id } : "skip"
   );
   
   return (
     <div>
       <h2>My Dojo Classes</h2>
-      {myClasses?.map(dojoClass => (
+      {myClasses?.map((dojoClass: Doc<"dojoClasses">) => (
         <div key={dojoClass._id}>
           <h3>{dojoClass.name}</h3>
           <p>Code: {dojoClass.classCode}</p>

@@ -19,7 +19,7 @@ export default function RightSidebarCards({ user, recentActivity, tasks }: Right
       {/* Profile Card */}
       <div className="bg-card rounded-xl p-5 shadow-sm border border-border">
         <div className="flex items-center gap-3 mb-4">
-          <div className="w-12 h-12 bg-gradient-to-br from-indigo-500 to-violet-500 rounded-full flex items-center justify-center text-white font-bold text-lg">
+          <div className="w-12 h-12 bg-linear-to-br from-indigo-500 to-violet-500 rounded-full flex items-center justify-center text-white font-bold text-lg">
             {user.name.charAt(0)}
           </div>
           <div>
@@ -37,7 +37,7 @@ export default function RightSidebarCards({ user, recentActivity, tasks }: Right
           </div>
           <div className="bg-muted rounded-full h-2 overflow-hidden">
             <div
-              className="bg-gradient-to-r from-indigo-500 to-violet-500 h-full rounded-full transition-all"
+              className="bg-linear-to-r from-indigo-500 to-violet-500 h-full rounded-full transition-all"
               style={{ width: `${xpProgress}%` }}
             />
           </div>
@@ -62,7 +62,7 @@ export default function RightSidebarCards({ user, recentActivity, tasks }: Right
               <div key={index} className="flex-1 flex flex-col items-center gap-2">
                 <div className="w-full bg-muted rounded-t flex items-end" style={{ height: '100%' }}>
                   <div
-                    className="w-full bg-gradient-to-t from-indigo-500 to-violet-500 rounded-t transition-all"
+                    className="w-full bg-linear-to-t from-indigo-500 to-violet-500 rounded-t transition-all"
                     style={{ height: `${barHeight}%` }}
                     title={`${activity.value} minutes`}
                   />

@@ -117,7 +117,7 @@ export function LevelMap({
             return (
               <div
                 key={level.id}
-                className="flex-shrink-0 snap-center"
+                className="shrink-0 snap-center"
               >
                 <LevelNode
                   level={level}

@@ -48,7 +48,7 @@ export default function GiantClassTable({ classes }: GiantClassTableProps) {
                     <div className="flex items-center gap-3">
                       <div className="flex-1 bg-muted rounded-full h-2 max-w-[120px]">
                         <div
-                          className="bg-gradient-to-r from-emerald-500 to-teal-500 h-full rounded-full"
+                          className="bg-linear-to-r from-emerald-500 to-teal-500 h-full rounded-full"
                           style={{ width: `${giantClass.progress}%` }}
                         />
                       </div>
