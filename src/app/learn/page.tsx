@@ -9,6 +9,7 @@ import { trackConfigs } from '@/data/dashboard';
 import { useCurrentUser } from '@/hooks/use-current-user';
 import { UnifiedSidebar } from '@/components/layout/unified-sidebar';
 import { Id } from '@/../convex/_generated/dataModel';
+import { Button } from '@/components/ui/button';
 
 export default function LearnPage() {
   const [selectedTrack, setSelectedTrack] = useState<'english' | 'cs'>('english');
@@ -85,23 +86,27 @@ export default function LearnPage() {
     <div className="flex h-screen bg-background">
       {/* Left Sidebar Toggle Buttons */}
       {!leftSidebarCollapsed && (
-        <button
+        <Button
+          variant="ghost"
+          size="icon"
           onClick={() => setLeftSidebarCollapsed(true)}
-          className="fixed top-4 left-64 z-50 bg-card border border-border rounded-lg p-1.5 shadow-sm hover:bg-accent transition-all"
+          className="fixed top-4 left-64 z-50 bg-card border border-border shadow-sm"
           title="Collapse sidebar"
         >
           <ChevronLeft className="w-4 h-4 text-muted-foreground" />
-        </button>
+        </Button>
       )}
 
       {leftSidebarCollapsed && (
-        <button
+        <Button
+          variant="ghost"
+          size="icon"
           onClick={() => setLeftSidebarCollapsed(false)}
-          className="fixed top-4 left-4 z-50 bg-card border border-border rounded-lg p-1.5 shadow-sm hover:bg-accent transition-all"
+          className="fixed top-4 left-4 z-50 bg-card border border-border shadow-sm"
           title="Expand sidebar"
         >
           <ChevronRight className="w-4 h-4 text-muted-foreground" />
-        </button>
+        </Button>
       )}
 
       {/* Left Sidebar */}
@@ -178,10 +183,12 @@ export default function LearnPage() {
                   </div>
                 </div>
 
-                <Link href="/lesson/1" className="inline-flex px-6 py-3 bg-white text-slate-900 rounded-lg font-semibold hover:bg-white/90 transition-colors items-center gap-2">
-                  {userData.completedLessons === 0 ? 'Start Learning' : 'Continue Learning'}
-                  <ChevronRight className="w-4 h-4" />
-                </Link>
+                <Button variant="default" size="lg" asChild className="bg-white text-slate-900 hover:bg-white/90">
+                  <Link href="/lesson/1" className="gap-2">
+                    {userData.completedLessons === 0 ? 'Start Learning' : 'Continue Learning'}
+                    <ChevronRight className="w-4 h-4" />
+                  </Link>
+                </Button>
               </div>
 
               {/* Illustration placeholder */}
@@ -296,9 +303,11 @@ export default function LearnPage() {
         </main>
 
         {/* Right Sidebar Toggle Button */}
-        <button
+        <Button
+          variant="ghost"
+          size="icon"
           onClick={() => setRightSidebarCollapsed(!rightSidebarCollapsed)}
-          className="fixed top-4 right-4 z-50 bg-card border border-border rounded-lg p-1.5 shadow-sm hover:bg-muted transition-all"
+          className="fixed top-4 right-4 z-50 bg-card border border-border shadow-sm"
           title={rightSidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
         >
           {rightSidebarCollapsed ? (
@@ -306,7 +315,7 @@ export default function LearnPage() {
           ) : (
             <ChevronRight className="w-4 h-4 text-muted-foreground" />
           )}
-        </button>
+        </Button>
 
         {/* Right Sidebar */}
         {!rightSidebarCollapsed && (

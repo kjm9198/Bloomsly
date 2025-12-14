@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { Button } from "@/components/ui/button";
 
 interface Class {
   id: string;
@@ -73,12 +74,12 @@ export default function TeacherDashboard() {
           </div>
 
           <div className="flex items-center gap-4">
-            <button className="p-2 hover:bg-muted rounded-lg transition-colors duration-200">
+            <Button variant="ghost" size="icon">
               🔔
-            </button>
-            <button className="p-2 hover:bg-muted rounded-lg transition-colors duration-200">
+            </Button>
+            <Button variant="ghost" size="icon">
               ⚙️
-            </button>
+            </Button>
 
             <div className="flex h-10 w-10 items-center justify-center rounded-full bg-linear-to-br from-blue-500 to-purple-600 text-white font-bold text-sm cursor-pointer hover:opacity-90 transition-opacity duration-200">
               AJ
@@ -103,20 +104,23 @@ export default function TeacherDashboard() {
               {/* Classes List */}
               <div className="divide-y divide-border">
                 {classes.map((cls) => (
-                  <button
+                  <Button
                     key={cls.id}
+                    variant="ghost"
                     onClick={() => setSelectedClass(cls)}
-                    className={`w-full text-left px-6 py-4 transition-all ${
+                    className={`w-full text-left px-6 py-4 h-auto justify-start transition-all rounded-none ${
                       selectedClass?.id === cls.id
                         ? "bg-indigo-50 border-l-4 border-indigo-500"
-                        : "hover:bg-muted"
+                        : ""
                     }`}
                   >
-                    <p className="font-semibold text-foreground">{cls.name}</p>
-                    <p className="text-sm text-muted-foreground">
-                      Code: {cls.code} • {cls.studentCount} students
-                    </p>
-                  </button>
+                    <div>
+                      <p className="font-semibold text-foreground">{cls.name}</p>
+                      <p className="text-sm text-muted-foreground">
+                        Code: {cls.code} • {cls.studentCount} students
+                      </p>
+                    </div>
+                  </Button>
                 ))}
               </div>
 
@@ -131,27 +135,30 @@ export default function TeacherDashboard() {
                     className="w-full px-3 py-2 border border-border rounded-lg focus:outline-none focus:border-indigo-500"
                   />
                   <div className="flex gap-2">
-                    <button
+                    <Button
                       onClick={handleCreateClass}
-                      className="flex-1 py-2 bg-indigo-500 hover:bg-indigo-600 text-white font-medium rounded-lg transition-colors"
+                      variant="primary"
+                      className="flex-1"
                     >
                       Create
-                    </button>
-                    <button
+                    </Button>
+                    <Button
                       onClick={() => setShowCreateForm(false)}
-                      className="flex-1 py-2 bg-muted hover:bg-accent text-foreground font-medium rounded-lg transition-colors"
+                      variant="outline"
+                      className="flex-1"
                     >
                       Cancel
-                    </button>
+                    </Button>
                   </div>
                 </div>
               ) : (
-                <button
+                <Button
+                  variant="ghost"
                   onClick={() => setShowCreateForm(true)}
-                  className="w-full px-6 py-3 border-t border-border text-indigo-600 font-medium hover:bg-indigo-50 transition-colors"
+                  className="w-full px-6 py-3 border-t border-border text-indigo-600 font-medium hover:bg-indigo-50 rounded-none"
                 >
                   + Create New Class
-                </button>
+                </Button>
               )}
             </div>
           </div>
@@ -186,9 +193,9 @@ export default function TeacherDashboard() {
                       <code className="flex-1 px-4 py-2 bg-muted rounded-lg font-mono font-bold text-lg">
                         {selectedClass.code}
                       </code>
-                      <button className="px-4 py-2 bg-muted hover:bg-accent text-foreground font-medium rounded-lg transition-colors">
+                      <Button variant="outline">
                         Copy
-                      </button>
+                      </Button>
                     </div>
                     <p className="text-xs text-muted-foreground mt-2">
                       Share this code with students to join the class
@@ -236,9 +243,13 @@ export default function TeacherDashboard() {
                               </p>
                             </div>
                             <div className="text-center">
-                              <button className="px-3 py-1 bg-amber-100 hover:bg-amber-200 text-amber-800 text-sm font-medium rounded-lg transition-colors">
+                              <Button
+                                variant="outline"
+                                size="sm"
+                                className="bg-amber-100 hover:bg-amber-200 text-amber-800 border-amber-300"
+                              >
                                 Award Points
-                              </button>
+                              </Button>
                             </div>
                           </div>
                         ))}
@@ -253,23 +264,23 @@ export default function TeacherDashboard() {
 
                 {/* Quick Actions */}
                 <div className="grid grid-cols-2 gap-4">
-                  <button className="px-6 py-3 bg-card border-2 border-border rounded-lg font-semibold text-foreground hover:bg-muted transition-colors">
+                  <Button variant="outline">
                     📊 View Analytics
-                  </button>
-                  <button className="px-6 py-3 bg-card border-2 border-border rounded-lg font-semibold text-foreground hover:bg-muted transition-colors">
+                  </Button>
+                  <Button variant="outline">
                     📬 Send Message
-                  </button>
+                  </Button>
                 </div>
               </div>
             ) : (
               <div className="bg-card rounded-2xl shadow-lg border border-border p-12 text-center">
                 <p className="text-muted-foreground mb-4">No classes yet</p>
-                <button
+                <Button
+                  variant="primary"
                   onClick={() => setShowCreateForm(true)}
-                  className="px-6 py-3 bg-indigo-500 hover:bg-indigo-600 text-white font-semibold rounded-lg transition-colors"
                 >
                   Create Your First Class
-                </button>
+                </Button>
               </div>
             )}
           </div>

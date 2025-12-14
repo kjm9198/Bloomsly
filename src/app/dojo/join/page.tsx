@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { Button } from "@/components/ui/button";
 
 export default function JoinClassPage() {
   const [code, setCode] = useState("");
@@ -58,9 +59,9 @@ export default function JoinClassPage() {
           </div>
 
           <div className="flex items-center gap-4">
-            <button className="p-2 hover:bg-muted rounded-lg transition-colors duration-200">
+            <Button variant="ghost" size="icon">
               🔔
-            </button>
+            </Button>
 
             <div className="flex h-10 w-10 items-center justify-center rounded-full bg-linear-to-br from-blue-500 to-purple-600 text-white font-bold text-sm cursor-pointer hover:opacity-90 transition-opacity duration-200">
               AJ
@@ -112,13 +113,15 @@ export default function JoinClassPage() {
             )}
 
             {/* Submit Button */}
-            <button
+            <Button
               type="submit"
+              variant="primary"
+              size="lg"
               disabled={isLoading}
-              className="w-full py-3 px-4 bg-linear-to-r from-purple-500 to-blue-600 hover:from-purple-600 hover:to-blue-700 text-white font-bold rounded-lg transition-all disabled:opacity-50 disabled:cursor-not-allowed shadow-lg hover:shadow-xl"
+              className="w-full"
             >
               {isLoading ? "Joining..." : "Join Class"}
-            </button>
+            </Button>
           </form>
 
           {/* Divider */}
@@ -132,12 +135,11 @@ export default function JoinClassPage() {
           </div>
 
           {/* Back to Learn */}
-          <Link
-            href="/learn"
-            className="w-full py-3 px-4 bg-muted hover:bg-accent text-foreground font-bold rounded-lg transition-all text-center"
-          >
-            Continue Learning
-          </Link>
+          <Button variant="outline" size="lg" asChild className="w-full">
+            <Link href="/learn">
+              Continue Learning
+            </Link>
+          </Button>
         </div>
 
         {/* Info Cards */}

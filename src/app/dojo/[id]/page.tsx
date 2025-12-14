@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { Button } from "@/components/ui/button";
 
 interface Student {
   id: string;
@@ -90,12 +91,11 @@ export default function ClassPage({ params }: { params: { id: string } }) {
       <div className="max-w-3xl mx-auto">
         {/* Header */}
         <div className="mb-8">
-          <Link
-            href="/learn"
-            className="inline-flex items-center gap-1 text-sm font-medium text-blue-600 hover:text-blue-700 mb-4"
-          >
-            ← Back to Learning
-          </Link>
+          <Button variant="ghost" size="sm" asChild className="mb-4">
+            <Link href="/learn" className="gap-1 text-blue-600 hover:text-blue-700">
+              ← Back to Learning
+            </Link>
+          </Button>
 
           <div className="flex items-center gap-4 mb-6">
             <div className="w-16 h-16 rounded-2xl bg-linear-to-br from-blue-500 to-indigo-600 flex items-center justify-center text-white text-2xl font-bold">
@@ -170,20 +170,19 @@ export default function ClassPage({ params }: { params: { id: string } }) {
             <p className="text-sm text-muted-foreground">
               Last updated: Just now
             </p>
-            <button className="px-4 py-2 bg-blue-500 hover:bg-blue-600 text-white text-sm font-medium rounded-lg transition-colors">
+            <Button variant="primary" size="sm">
               Refresh
-            </button>
+            </Button>
           </div>
         </div>
 
         {/* Continue Learning CTA */}
         <div className="mt-8">
-          <Link
-            href="/learn"
-            className="block w-full py-4 px-6 text-center bg-linear-to-r from-blue-500 to-indigo-600 hover:from-blue-600 hover:to-indigo-700 text-white font-bold rounded-xl shadow-lg hover:shadow-xl transition-all"
-          >
-            Continue Learning to Earn Points
-          </Link>
+          <Button variant="primary" size="lg" asChild className="w-full">
+            <Link href="/learn">
+              Continue Learning to Earn Points
+            </Link>
+          </Button>
         </div>
       </div>
     </div>

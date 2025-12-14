@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { formatTotalTime } from "@/lib/utils";
 import { BADGES } from "@/config/exercises";
+import { Button } from "@/components/ui/button";
 
 export default function ProfilePage() {
   // Mock user data - in a real app, this would come from authentication and a database
@@ -32,9 +33,9 @@ export default function ProfilePage() {
           </div>
 
           <div className="flex items-center gap-4">
-            <button className="p-2 hover:bg-muted rounded-lg transition-colors duration-200">
+            <Button variant="ghost" size="icon">
               ⚙️
-            </button>
+            </Button>
 
             <div className="flex h-10 w-10 items-center justify-center rounded-full bg-linear-to-br from-blue-500 to-purple-600 text-white font-bold text-sm cursor-pointer hover:opacity-90 transition-opacity duration-200">
               AJ
@@ -69,15 +70,14 @@ export default function ProfilePage() {
 
             {/* Action Buttons */}
             <div className="flex gap-2">
-              <Link
-                href="/learn"
-                className="inline-flex items-center justify-center rounded-lg bg-blue-600 px-4 py-2 font-semibold text-white hover:bg-blue-700 transition-colors"
-              >
-                Continue Learning
-              </Link>
-              <button className="inline-flex items-center justify-center rounded-lg border-2 border-border px-4 py-2 font-semibold text-foreground hover:bg-muted transition-colors">
+              <Button variant="primary" asChild>
+                <Link href="/learn">
+                  Continue Learning
+                </Link>
+              </Button>
+              <Button variant="outline">
                 Settings
-              </button>
+              </Button>
             </div>
           </div>
         </div>
