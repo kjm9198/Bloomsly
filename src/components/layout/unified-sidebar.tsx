@@ -28,14 +28,14 @@ export function UnifiedSidebar({ selectedTrack = 'english', onTrackChange }: Uni
   };
 
   return (
-    <aside className="w-64 bg-sidebar border-r border-sidebar-border flex flex-col h-screen shadow-sm">
+    <aside className="w-64 bg-white dark:bg-gray-900 border-r border-gray-200 dark:border-gray-800 flex flex-col h-screen shadow-sm">
       {/* Logo & Track Toggle */}
-      <div className="p-4 border-b border-sidebar-border">
+      <div className="p-4 border-b border-gray-200 dark:border-gray-800">
         <div className="flex items-center gap-2 mb-4">
           <div className={`h-10 w-10 rounded-lg bg-linear-to-br ${theme.accent} flex items-center justify-center`}>
             <span className="text-sm font-bold text-white">LP</span>
           </div>
-          <span className="text-lg font-bold text-foreground">LearnPath</span>
+          <span className="text-lg font-bold text-gray-900 dark:text-white">LearnPath</span>
         </div>
         
         {/* Track Toggle */}
@@ -46,7 +46,7 @@ export function UnifiedSidebar({ selectedTrack = 'english', onTrackChange }: Uni
             onClick={() => onTrackChange?.('english')}
             className={`flex-1 text-xs ${
               selectedTrack === 'english'
-                ? 'bg-blue-100 text-blue-700 border border-blue-300 hover:bg-blue-200'
+                ? 'bg-blue-100 dark:bg-blue-900/40 text-blue-700 dark:text-blue-300 border border-blue-300 dark:border-blue-700 hover:bg-blue-200 dark:hover:bg-blue-900/60'
                 : ''
             }`}
           >
@@ -58,7 +58,7 @@ export function UnifiedSidebar({ selectedTrack = 'english', onTrackChange }: Uni
             onClick={() => onTrackChange?.('cs')}
             className={`flex-1 text-xs ${
               selectedTrack === 'cs'
-                ? 'bg-emerald-100 text-emerald-700 border border-emerald-300 hover:bg-emerald-200'
+                ? 'bg-emerald-100 dark:bg-emerald-900/40 text-emerald-700 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-700 hover:bg-emerald-200 dark:hover:bg-emerald-900/60'
                 : ''
             }`}
           >
@@ -69,34 +69,34 @@ export function UnifiedSidebar({ selectedTrack = 'english', onTrackChange }: Uni
 
       {/* Navigation */}
       <nav className="flex-1 p-4 space-y-1">
-        <Link href="/learn" className="flex items-center gap-3 px-3 py-2 rounded-lg hover:bg-muted text-muted-foreground hover:text-foreground text-sm transition-colors">
+        <Link href="/learn" className="flex items-center gap-3 px-3 py-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white text-sm transition-colors">
           📊 Dashboard
         </Link>
-        <Link href="/profile" className="flex items-center gap-3 px-3 py-2 rounded-lg hover:bg-muted text-muted-foreground hover:text-foreground text-sm transition-colors">
+        <Link href="/profile" className="flex items-center gap-3 px-3 py-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white text-sm transition-colors">
           🏆 Achievements
         </Link>
-        <Link href="/dojo/join" className="flex items-center gap-3 px-3 py-2 rounded-lg hover:bg-muted text-muted-foreground hover:text-foreground text-sm transition-colors">
+        <Link href="/dojo/join" className="flex items-center gap-3 px-3 py-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white text-sm transition-colors">
           🥋 Dojo Classes
         </Link>
-        <Link href="/teacher" className="flex items-center gap-3 px-3 py-2 rounded-lg hover:bg-muted text-muted-foreground hover:text-foreground text-sm transition-colors">
+        <Link href="/teacher" className="flex items-center gap-3 px-3 py-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white text-sm transition-colors">
           👨‍🏫 Teacher
         </Link>
       </nav>
 
       {/* User Section */}
-      <div className="p-4 border-t border-sidebar-border space-y-2">
+      <div className="p-4 border-t border-gray-200 dark:border-gray-800 space-y-2">
         <div className="flex items-center gap-2">
           <div className={`w-8 h-8 rounded-full bg-linear-to-br ${theme.accent} flex items-center justify-center text-white font-bold text-xs`}>
             {userData.name.charAt(0)}
           </div>
           <div className="flex-1 min-w-0">
-            <p className="text-xs font-semibold text-foreground truncate">{userData.name}</p>
-            <p className="text-xs text-muted-foreground">Level {userData.level}</p>
+            <p className="text-xs font-semibold text-gray-900 dark:text-white truncate">{userData.name}</p>
+            <p className="text-xs text-gray-500 dark:text-gray-400">Level {userData.level}</p>
           </div>
         </div>
         <button
           onClick={() => signOut({ redirectUrl: '/auth/sign-in' })}
-          className="w-full flex items-center gap-2 px-3 py-2 rounded-lg text-red-600 hover:bg-red-50 text-sm font-medium transition-colors"
+          className="w-full flex items-center gap-2 px-3 py-2 rounded-lg text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/20 text-sm font-medium transition-colors"
         >
           🚪 Sign Out
         </button>
