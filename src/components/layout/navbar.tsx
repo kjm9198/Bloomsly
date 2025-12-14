@@ -30,7 +30,7 @@ export function Navbar({ userStats, track, onToggleSidebar }: NavbarProps) {
             {onToggleSidebar && (
               <button
                 onClick={onToggleSidebar}
-                className="p-2 hover:bg-muted rounded-lg transition-colors md:hidden">
+                className="p-2 hover:bg-muted rounded-lg transition-colors md:hidden"
                 aria-label="Toggle sidebar"
               >
                 <svg
