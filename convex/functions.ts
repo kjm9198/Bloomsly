@@ -205,6 +205,23 @@ export const getTeacherClasses = query({
   },
 });
 
+export const getStudentDojoClasses = query({
+  args: { studentId: v.id("users") },
+  async handler(ctx, args) {
+    const student = await ctx.db.get(args.studentId);
+    if (!student || !student.dojoClasses.length) {
+      return [];
+    }
+
+    // Fetch all enrolled classes
+    const classes = await Promise.all(
+      student.dojoClasses.map(classId => ctx.db.get(classId))
+    );
+
+    return classes.filter(c => c !== null);
+  },
+});
+
 // Class Points
 export const awardClassPoints = mutation({
   args: {

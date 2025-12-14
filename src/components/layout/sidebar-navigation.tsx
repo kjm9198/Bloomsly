@@ -13,7 +13,7 @@ interface NavItem {
 
 const navItems: NavItem[] = [
   { icon: '📊', label: 'Dashboard', href: '/learn' },
-  { icon: '📚', label: 'Learning Path', href: '/learn' },
+  { icon: '�', label: 'Progress', href: '/progress' },
   { icon: '🥋', label: 'Dojo Classes', href: '/dojo/join' },
   { icon: '🏆', label: 'Achievements', href: '/profile' },
 ];

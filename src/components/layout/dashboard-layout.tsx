@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
-import { SidebarNavigation } from "./sidebar-navigation";
+import { UnifiedSidebar } from "./unified-sidebar";
 import { RightSidebar } from "./right-sidebar";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 
@@ -10,37 +10,58 @@ interface DashboardLayoutProps {
 }
 
 export function DashboardLayout({ children }: DashboardLayoutProps) {
-  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
+  const [leftSidebarCollapsed, setLeftSidebarCollapsed] = useState(false);
+  const [rightSidebarCollapsed, setRightSidebarCollapsed] = useState(false);
+  const [selectedTrack, setSelectedTrack] = useState<'english' | 'cs'>('english');
 
   return (
     <div className="flex min-h-screen bg-background">
-      {/* Left Sidebar */}
-      <div className={`transition-all duration-300 ${sidebarCollapsed ? 'w-20' : 'w-64'}`}>
-        <SidebarNavigation isCollapsed={sidebarCollapsed} />
-      </div>
-
-      {/* Sidebar Toggle Button */}
-      <button
-        onClick={() => setSidebarCollapsed(!sidebarCollapsed)}
-        className={`fixed top-4 z-50 bg-card border border-border rounded-lg p-1.5 shadow-sm hover:bg-muted transition-all duration-300 ${
-          sidebarCollapsed ? 'left-24' : 'left-68'
-        }`}
-        title={sidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
-      >
-        {sidebarCollapsed ? (
-          <ChevronRight className="w-4 h-4 text-muted-foreground" />
-        ) : (
+      {/* Left Sidebar Toggle Button */}
+      {!leftSidebarCollapsed && (
+        <button
+          onClick={() => setLeftSidebarCollapsed(true)}
+          className="fixed top-4 left-52 z-50 bg-card border border-border rounded-lg p-1.5 shadow-sm hover:bg-muted transition-all"
+          title="Collapse sidebar"
+        >
           <ChevronLeft className="w-4 h-4 text-muted-foreground" />
-        )}
-      </button>
+        </button>
+      )}
+
+      {leftSidebarCollapsed && (
+        <button
+          onClick={() => setLeftSidebarCollapsed(false)}
+          className="fixed top-4 left-4 z-50 bg-card border border-border rounded-lg p-1.5 shadow-sm hover:bg-muted transition-all"
+          title="Expand sidebar"
+        >
+          <ChevronRight className="w-4 h-4 text-muted-foreground" />
+        </button>
+      )}
+
+      {/* Left Sidebar */}
+      {!leftSidebarCollapsed && (
+        <UnifiedSidebar selectedTrack={selectedTrack} onTrackChange={setSelectedTrack} />
+      )}
 
       {/* Main Content */}
-      <main className="flex-1">
+      <main className="flex-1 overflow-y-auto">
         {children}
       </main>
 
+      {/* Right Sidebar Toggle Button */}
+      <button
+        onClick={() => setRightSidebarCollapsed(!rightSidebarCollapsed)}
+        className="fixed top-4 right-4 z-50 bg-card border border-border rounded-lg p-1.5 shadow-sm hover:bg-muted transition-all"
+        title={rightSidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+      >
+        {rightSidebarCollapsed ? (
+          <ChevronLeft className="w-4 h-4 text-muted-foreground" />
+        ) : (
+          <ChevronRight className="w-4 h-4 text-muted-foreground" />
+        )}
+      </button>
+
       {/* Right Sidebar */}
-      <RightSidebar />
+      {!rightSidebarCollapsed && <RightSidebar />}
     </div>
   );
 }

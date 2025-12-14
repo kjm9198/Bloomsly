@@ -16,7 +16,7 @@
 
 ### 3. **Configuration Files Created:**
 - ✅ `middleware.ts` - Route protection
-- ✅ `convex/auth.config.ts` - Clerk + Convex integration
+- ✅ `convex/.ts` - Clerk + Convex integration
 - ✅ `convex/http.ts` - Webhook handler for user sync
 - ✅ `convex/internal.ts` - Internal user management
 - ✅ `src/providers/convex-clerk-provider.tsx` - Client provider
