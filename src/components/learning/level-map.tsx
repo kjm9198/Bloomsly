@@ -98,7 +98,7 @@ export function LevelMap({
       {/* Level nodes in horizontal scroll */}
       <div
         ref={containerRef}
-        className="overflow-x-auto rounded-lg bg-card pb-4">
+        className="overflow-x-auto rounded-lg bg-card pb-4"
       >
         <div
           className="inline-flex min-w-full gap-6 px-6"
