@@ -23,7 +23,7 @@ export function CollapsibleSidebar({
   return (
     <aside
       className={cn(
-        "relative bg-white dark:bg-gray-900 border-gray-200 dark:border-gray-800 transition-all duration-300 ease-in-out flex-shrink-0",
+        "relative bg-white dark:bg-gray-900 border-gray-200 dark:border-gray-800 transition-all duration-300 ease-in-out shrink-0",
         side === "left" ? "border-r" : "border-l",
         isCollapsed ? collapsedWidth : sidebarWidth,
         className
@@ -33,8 +33,8 @@ export function CollapsibleSidebar({
       <button
         onClick={() => setIsCollapsed(!isCollapsed)}
         className={cn(
-          "absolute top-4 z-10 p-1.5 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-full shadow-sm hover:shadow-md transition-all",
-          side === "left" ? "right-0 translate-x-1/2" : "left-0 -translate-x-1/2"
+          "absolute top-4 z-10 p-2 bg-gray-100 dark:bg-gray-800 hover:bg-gray-200 dark:hover:bg-gray-700 rounded-md transition-colors",
+          side === "left" ? "right-4" : "left-4"
         )}
         aria-label={isCollapsed ? "Expand sidebar" : "Collapse sidebar"}
       >

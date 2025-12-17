@@ -11,7 +11,6 @@ import { UnifiedSidebar } from '@/components/layout/unified-sidebar';
 import { Id } from '@/../convex/_generated/dataModel';
 import { Button } from '@/components/ui/button';
 import { CollapsibleSidebar } from '@/components/layout/collapsible-sidebar';
-import { ModeToggle } from '@/components/ui/mode-toggle';
 
 export default function LearnPage() {
   const [selectedTrack, setSelectedTrack] = useState<'english' | 'cs'>('english');
@@ -86,7 +85,7 @@ export default function LearnPage() {
     <div className="flex h-screen bg-gray-50 dark:bg-gray-950">
       {/* Left Sidebar with Collapse */}
       <CollapsibleSidebar side="left">
-        <UnifiedSidebar selectedTrack={selectedTrack} onTrackChange={setSelectedTrack} />
+        <UnifiedSidebar selectedTrack={selectedTrack} onTrackChange={setSelectedTrack} userData={userData} />
       </CollapsibleSidebar>
 
       {/* Main Content - Full width with proper spacing */}
@@ -100,7 +99,6 @@ export default function LearnPage() {
           </div>
           
           <div className="flex items-center gap-4">
-            <ModeToggle />
             <Button variant="ghost" size="icon">
               🔔
             </Button>
@@ -292,81 +290,6 @@ export default function LearnPage() {
             </div>
           </div>
         </main>
-
-        {/* Right Sidebar with Collapse */}
-        <CollapsibleSidebar side="right">
-          <div className="p-4 space-y-4 h-full overflow-y-auto">
-            {/* Profile Card */}
-            <div className="bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 p-4">
-            <div className="flex items-center gap-3 mb-3">
-              <div className={`w-12 h-12 rounded-full bg-linear-to-br ${theme.accent} flex items-center justify-center text-white font-bold`}>
-                {userData.name.charAt(0)}
-              </div>
-              <div className="flex-1 min-w-0">
-                <h4 className="text-sm font-bold text-gray-900 dark:text-white truncate">{userData.name}</h4>
-                <p className="text-xs text-gray-500 dark:text-gray-400">Level {userData.level}</p>
-              </div>
-            </div>
-            <div className="space-y-2">
-              <div className="flex justify-between text-xs">
-                <span className="text-gray-500 dark:text-gray-400">Current XP</span>
-                <span className="font-semibold text-gray-900 dark:text-white">{userData.currentXP} / {userData.nextLevelXP}</span>
-              </div>
-              <div className="bg-gray-200 dark:bg-gray-700 rounded-full h-2">
-                <div
-                  className={`h-full rounded-full bg-linear-to-r ${theme.accent}`}
-                  style={{ width: `${(userData.currentXP / userData.nextLevelXP) * 100}%` }}
-                />
-              </div>
-            </div>
-            <Link href="/profile" className="block text-center mt-3 text-xs text-blue-600 dark:text-blue-400 hover:text-blue-700 dark:hover:text-blue-500 font-medium">
-              View Profile →
-            </Link>
-          </div>
-
-          {/* Weekly Activity */}
-          <div className="bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 p-4">
-            <h3 className="text-xs font-bold text-gray-900 dark:text-white mb-3 uppercase tracking-wide">Weekly Activity</h3>
-            <div className="flex items-end justify-between gap-1 h-32">
-              {['M', 'T', 'W', 'T', 'F', 'S', 'S'].map((day, index) => (
-                <div key={`activity-${index}`} className="flex-1 flex flex-col items-center gap-1">
-                  <div className="w-full flex items-end justify-center" style={{ height: '100px' }}>
-                    <div
-                      className="w-full rounded-t bg-gray-200 dark:bg-gray-700"
-                      style={{ height: '8px' }}
-                    />
-                  </div>
-                  <span className="text-xs text-gray-500 dark:text-gray-400">{day}</span>
-                </div>
-              ))}
-            </div>
-            <p className="text-xs text-center text-gray-500 dark:text-gray-400 mt-3">
-              Complete lessons to see your activity 📈
-            </p>
-          </div>
-
-          {/* Quick Start */}
-          <div className="bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 p-4">
-            <div className="flex items-center justify-between mb-3">
-              <h3 className="text-xs font-bold text-gray-900 dark:text-white uppercase tracking-wide">Quick Start</h3>
-            </div>
-            <div className="space-y-2">
-              <div className="flex items-start gap-2 p-2 rounded bg-blue-50 dark:bg-blue-900/30 border border-blue-200 dark:border-blue-800">
-                <div className="w-4 h-4 rounded border-2 border-blue-500 dark:border-blue-400 mt-0.5 shrink-0" />
-                <span className="text-xs leading-tight text-gray-900 dark:text-gray-200">
-                  Complete your first lesson to earn XP
-                </span>
-              </div>
-              <div className="flex items-start gap-2 p-2 rounded bg-green-50 dark:bg-green-900/30 border border-green-200 dark:border-green-800">
-                <div className="w-4 h-4 rounded border-2 border-green-500 dark:border-green-400 mt-0.5 shrink-0" />
-                <span className="text-xs leading-tight text-gray-900 dark:text-gray-200">
-                  Join a Dojo class with your code
-                </span>
-              </div>
-            </div>
-          </div>
-          </div>
-        </CollapsibleSidebar>
       </div>
   );
 }
