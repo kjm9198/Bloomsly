@@ -5,55 +5,84 @@ import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { useCurrentUser } from "@/hooks/use-current-user";
+import { CollapsibleSidebar } from "@/components/layout/collapsible-sidebar";
+import { UnifiedSidebar } from "@/components/layout/unified-sidebar";
+import { ModeToggle } from "@/components/ui/mode-toggle";
+import { useTheme } from "next-themes";
 
 export default function SettingsPage() {
   const { user, isLoading } = useCurrentUser();
+  const { theme } = useTheme();
+  const [selectedTrack, setSelectedTrack] = useState<'english' | 'cs'>('english');
   const [notifications, setNotifications] = useState(true);
   const [soundEffects, setSoundEffects] = useState(true);
   const [autoSave, setAutoSave] = useState(true);
 
+  const calculateLevel = (xp: number) => Math.floor(xp / 1000) + 1;
+  const calculateNextLevelXP = (level: number) => level * 1000;
+  
+  const trackProgress = user ? (selectedTrack === 'english' ? user.englishTrackProgress : user.csTrackProgress) : null;
+  
+  const userData = user && trackProgress ? {
+    name: user.displayName || user.username || 'Student',
+    level: calculateLevel(trackProgress.totalXP),
+    currentXP: trackProgress.totalXP,
+    nextLevelXP: calculateNextLevelXP(calculateLevel(trackProgress.totalXP)),
+    streak: trackProgress.currentStreak,
+    completedLessons: trackProgress.completedLessons?.length || 0,
+  } : {
+    name: 'Student',
+    level: 1,
+    currentXP: 0,
+    nextLevelXP: 1000,
+    streak: 0,
+    completedLessons: 0,
+  };
+
   if (isLoading) {
     return (
-      <div className="flex items-center justify-center min-h-screen bg-background">
+      <div className="flex items-center justify-center min-h-screen bg-gray-50 dark:bg-gray-950">
         <div className="text-center">
           <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto mb-4"></div>
-          <p className="text-muted-foreground">Loading settings...</p>
+          <p className="text-gray-600 dark:text-gray-400">Loading settings...</p>
         </div>
       </div>
     );
   }
 
   return (
-    <div className="ml-64 min-h-screen bg-background">
-      {/* Top Navbar */}
-      <nav className="sticky top-0 z-40 bg-card border-b border-border shadow-sm">
-        <div className="px-8 py-4 flex items-center justify-between">
-          <div>
-            <h1 className="text-2xl font-bold text-foreground">Settings</h1>
-            <p className="text-sm text-muted-foreground mt-1">Manage your account and preferences</p>
-          </div>
+    <div className="flex h-screen bg-gray-50 dark:bg-gray-950">
+      {/* Left Sidebar with Collapse */}
+      <CollapsibleSidebar side="left">
+        <UnifiedSidebar selectedTrack={selectedTrack} onTrackChange={setSelectedTrack} userData={userData} />
+      </CollapsibleSidebar>
 
+      {/* Main Content */}
+      <main className="flex-1 overflow-y-auto bg-gray-50 dark:bg-gray-950">
+        {/* Top Navbar */}
+        <nav className="bg-white dark:bg-gray-900 border-b border-gray-200 dark:border-gray-800 px-6 py-3 flex items-center justify-between sticky top-0 z-40">
+          <div className="flex items-center gap-4">
+            <h2 className="text-xl font-semibold text-gray-900 dark:text-white">
+              Settings
+            </h2>
+          </div>
+          
           <div className="flex items-center gap-4">
             <Button variant="ghost" size="icon">
               🔔
             </Button>
-
-            <div className="flex h-10 w-10 items-center justify-center rounded-full bg-linear-to-br from-blue-500 to-purple-600 text-white font-bold text-sm cursor-pointer hover:opacity-90 transition-opacity duration-200">
-              {user?.displayName?.charAt(0) || "U"}
-            </div>
           </div>
-        </div>
-      </nav>
+        </nav>
 
-      <div className="p-8 max-w-4xl mx-auto">
-        {/* Back Button */}
-        <Button variant="ghost" size="sm" asChild className="mb-6">
-          <Link href="/profile" className="gap-1 text-blue-600 hover:text-blue-700">
-            ← Back to Profile
-          </Link>
-        </Button>
+        <div className="p-5 max-w-4xl mx-auto">
+          {/* Back Button */}
+          <Button variant="ghost" size="sm" asChild className="mb-6">
+            <Link href="/profile" className="gap-1 text-blue-600 hover:text-blue-700">
+              ← Back to Profile
+            </Link>
+          </Button>
 
-        <div className="space-y-6">
+          <div className="space-y-6">
           {/* Account Settings */}
           <Card>
             <CardHeader>
@@ -93,6 +122,27 @@ export default function SettingsPage() {
             </CardContent>
           </Card>
 
+          {/* Appearance */}
+          <Card>
+            <CardHeader>
+              <CardTitle>Appearance</CardTitle>
+              <CardDescription>
+                Customize how the app looks
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              <div className="flex items-center justify-between py-2">
+                <div>
+                  <p className="font-medium text-gray-900 dark:text-white">Theme</p>
+                  <p className="text-sm text-gray-600 dark:text-gray-400">
+                    Choose your preferred theme: {theme || 'system'}
+                  </p>
+                </div>
+                <ModeToggle />
+              </div>
+            </CardContent>
+          </Card>
+
           {/* Learning Preferences */}
           <Card>
             <CardHeader>
@@ -104,8 +154,8 @@ export default function SettingsPage() {
             <CardContent className="space-y-4">
               <div className="flex items-center justify-between py-2">
                 <div>
-                  <p className="font-medium text-foreground">Notifications</p>
-                  <p className="text-sm text-muted-foreground">
+                  <p className="font-medium text-gray-900 dark:text-white">Notifications</p>
+                  <p className="text-sm text-gray-600 dark:text-gray-400">
                     Receive notifications about lessons and achievements
                   </p>
                 </div>
@@ -125,8 +175,8 @@ export default function SettingsPage() {
 
               <div className="flex items-center justify-between py-2">
                 <div>
-                  <p className="font-medium text-foreground">Sound Effects</p>
-                  <p className="text-sm text-muted-foreground">
+                  <p className="font-medium text-gray-900 dark:text-white">Sound Effects</p>
+                  <p className="text-sm text-gray-600 dark:text-gray-400">
                     Play sounds for correct and incorrect answers
                   </p>
                 </div>
@@ -146,8 +196,8 @@ export default function SettingsPage() {
 
               <div className="flex items-center justify-between py-2">
                 <div>
-                  <p className="font-medium text-foreground">Auto-save Progress</p>
-                  <p className="text-sm text-muted-foreground">
+                  <p className="font-medium text-gray-900 dark:text-white">Auto-save Progress</p>
+                  <p className="text-sm text-gray-600 dark:text-gray-400">
                     Automatically save your lesson progress
                   </p>
                 </div>
@@ -178,8 +228,8 @@ export default function SettingsPage() {
             <CardContent className="space-y-4">
               <div className="flex items-center justify-between py-2">
                 <div>
-                  <p className="font-medium text-foreground">Profile Visibility</p>
-                  <p className="text-sm text-muted-foreground">
+                  <p className="font-medium text-gray-900 dark:text-white">Profile Visibility</p>
+                  <p className="text-sm text-gray-600 dark:text-gray-400">
                     Show your profile to other students
                   </p>
                 </div>
@@ -218,8 +268,9 @@ export default function SettingsPage() {
               </Button>
             </CardContent>
           </Card>
+          </div>
         </div>
-      </div>
+      </main>
     </div>
   );
 }
