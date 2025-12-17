@@ -109,27 +109,6 @@ export function UnifiedSidebar({ selectedTrack = 'english', onTrackChange, userD
         </Link>
       </div>
 
-      {/* Weekly Activity */}
-      <div className="p-4 border-b border-gray-200 dark:border-gray-800">
-        <h3 className="text-xs font-bold text-gray-900 dark:text-white mb-3 uppercase tracking-wide">Weekly Activity</h3>
-        <div className="flex items-end justify-between gap-1 h-24">
-          {['M', 'T', 'W', 'T', 'F', 'S', 'S'].map((day, index) => (
-            <div key={`activity-${index}`} className="flex-1 flex flex-col items-center gap-1">
-              <div className="w-full flex items-end justify-center" style={{ height: '70px' }}>
-                <div
-                  className="w-full rounded-t bg-gray-200 dark:bg-gray-700"
-                  style={{ height: '6px' }}
-                />
-              </div>
-              <span className="text-xs text-gray-500 dark:text-gray-400">{day}</span>
-            </div>
-          ))}
-        </div>
-        <p className="text-xs text-center text-gray-500 dark:text-gray-400 mt-2">
-          Complete lessons to see your activity 📈
-        </p>
-      </div>
-
       {/* Quick Start */}
       <div className="p-4 border-b border-gray-200 dark:border-gray-800">
         <h3 className="text-xs font-bold text-gray-900 dark:text-white mb-3 uppercase tracking-wide">Quick Start</h3>

@@ -186,6 +186,28 @@ export default function LearnPage() {
               </div>
             </div>
 
+            {/* Weekly Activity Card */}
+            <div className="bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 p-6">
+              <h3 className="text-lg font-bold text-gray-900 dark:text-white mb-4">Weekly Activity</h3>
+              <div className="flex items-end justify-between gap-2 h-40">
+                {['M', 'T', 'W', 'T', 'F', 'S', 'S'].map((day, index) => (
+                  <div key={`activity-${index}`} className="flex-1 flex flex-col items-center gap-2">
+                    <div className="w-full flex items-end justify-center h-full">
+                      <div
+                        className="w-full rounded-t bg-gray-200 dark:bg-gray-700 hover:bg-blue-400 dark:hover:bg-blue-600 transition-colors cursor-pointer"
+                        style={{ height: '10px' }}
+                        title={`${day}: 0 lessons`}
+                      />
+                    </div>
+                    <span className="text-sm font-medium text-gray-600 dark:text-gray-400">{day}</span>
+                  </div>
+                ))}
+              </div>
+              <p className="text-sm text-center text-gray-500 dark:text-gray-400 mt-4">
+                Complete lessons to see your activity 📈
+              </p>
+            </div>
+
             {/* Lesson Progress Carousel */}
             <div>
               <h3 className="text-lg font-bold text-gray-900 dark:text-white mb-3">Available Lessons</h3>
