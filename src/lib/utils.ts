@@ -50,3 +50,31 @@ export function getDifficultyBgColor(difficulty: DifficultyLevel): string {
       return "bg-gray-50";
   }
 }
+
+export function getLevelColor(color: string): string {
+  switch (color.toLowerCase()) {
+    case "emerald":
+      return "from-emerald-400 to-emerald-600";
+    case "blue":
+      return "from-blue-400 to-blue-600";
+    case "purple":
+      return "from-purple-400 to-purple-600";
+    case "orange":
+      return "from-orange-400 to-orange-600";
+    case "red":
+      return "from-red-400 to-red-600";
+    case "pink":
+      return "from-pink-400 to-pink-600";
+    case "yellow":
+      return "from-yellow-400 to-yellow-600";
+    case "cyan":
+      return "from-cyan-400 to-cyan-600";
+    default:
+      return "from-gray-400 to-gray-600";
+  }
+}
+
+export function calculateProgressPercentage(completed: number, total: number): number {
+  if (total === 0) return 0;
+  return Math.round((completed / total) * 100);
+}
