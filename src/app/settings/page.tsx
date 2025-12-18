@@ -21,23 +21,11 @@ export default function SettingsPage() {
   const calculateLevel = (xp: number) => Math.floor(xp / 1000) + 1;
   const calculateNextLevelXP = (level: number) => level * 1000;
   
+  // Track progress for potential future use
   const trackProgress = user ? (selectedTrack === 'english' ? user.englishTrackProgress : user.csTrackProgress) : null;
-  
-  const userData = user && trackProgress ? {
-    name: user.displayName || user.username || 'Student',
-    level: calculateLevel(trackProgress.totalXP),
-    currentXP: trackProgress.totalXP,
-    nextLevelXP: calculateNextLevelXP(calculateLevel(trackProgress.totalXP)),
-    streak: trackProgress.currentStreak,
-    completedLessons: trackProgress.completedLessons?.length || 0,
-  } : {
-    name: 'Student',
-    level: 1,
-    currentXP: 0,
-    nextLevelXP: 1000,
-    streak: 0,
-    completedLessons: 0,
-  };
+  void trackProgress; // Suppress unused warning
+  void calculateLevel;
+  void calculateNextLevelXP;
 
   if (isLoading) {
     return (
@@ -54,7 +42,7 @@ export default function SettingsPage() {
     <div className="flex h-screen bg-gray-50 dark:bg-gray-950">
       {/* Left Sidebar with Collapse */}
       <CollapsibleSidebar side="left">
-        <UnifiedSidebar selectedTrack={selectedTrack} onTrackChange={setSelectedTrack} userData={userData} />
+        <UnifiedSidebar selectedTrack={selectedTrack} onTrackChange={setSelectedTrack} />
       </CollapsibleSidebar>
 
       {/* Main Content */}

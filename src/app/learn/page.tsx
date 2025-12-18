@@ -85,7 +85,7 @@ export default function LearnPage() {
     <div className="flex h-screen bg-gray-50 dark:bg-gray-950">
       {/* Left Sidebar with Collapse */}
       <CollapsibleSidebar side="left">
-        <UnifiedSidebar selectedTrack={selectedTrack} onTrackChange={setSelectedTrack} userData={userData} />
+        <UnifiedSidebar selectedTrack={selectedTrack} onTrackChange={setSelectedTrack} />
       </CollapsibleSidebar>
 
       {/* Main Content - Full width with proper spacing */}

@@ -13,7 +13,7 @@ export function StatsCard({
   icon, 
   value, 
   label, 
-  bgColor = 'bg-gradient-to-br from-blue-50 to-blue-100',
+  bgColor = 'bg-linear-to-br from-blue-50 to-blue-100',
   className 
 }: StatsCardProps) {
   return (
