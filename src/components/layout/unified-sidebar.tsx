@@ -1,9 +1,9 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useCallback, useSyncExternalStore } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { useClerk } from '@clerk/nextjs';
+import { useClerk, useUser } from '@clerk/nextjs';
 import { useCurrentUser } from '@/hooks/use-current-user';
 import { 
   LayoutDashboard, 
@@ -13,7 +13,6 @@ import {
   LogOut,
   BookOpen,
   ChevronLeft,
-  ChevronRight,
   ChevronDown,
   Settings,
   Flame
@@ -26,6 +25,24 @@ interface UnifiedSidebarProps {
   onCollapsedChange?: (collapsed: boolean) => void;
 }
 
+const SIDEBAR_COLLAPSED_KEY = 'sidebar-collapsed';
+
+// Custom hook to sync with localStorage
+function useLocalStorageCollapsed() {
+  const subscribe = useCallback((callback: () => void) => {
+    window.addEventListener('storage', callback);
+    return () => window.removeEventListener('storage', callback);
+  }, []);
+  
+  const getSnapshot = useCallback(() => {
+    return localStorage.getItem(SIDEBAR_COLLAPSED_KEY) === 'true';
+  }, []);
+  
+  const getServerSnapshot = useCallback(() => false, []);
+  
+  return useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
+}
+
 export function UnifiedSidebar({ 
   selectedTrack = 'english', 
   onTrackChange,
@@ -33,19 +50,38 @@ export function UnifiedSidebar({
   onCollapsedChange
 }: UnifiedSidebarProps) {
   const { signOut } = useClerk();
-  const { user } = useCurrentUser();
+  const { user: clerkUser } = useUser();
+  const { user: convexUser } = useCurrentUser();
   const pathname = usePathname();
-  const [internalCollapsed, setInternalCollapsed] = useState(false);
+  
+  const storedCollapsed = useLocalStorageCollapsed();
+  const [localCollapsed, setLocalCollapsed] = useState(storedCollapsed);
   const [showProfileMenu, setShowProfileMenu] = useState(false);
 
-  // Use controlled or internal state
-  const isCollapsed = controlledCollapsed ?? internalCollapsed;
-  const setIsCollapsed = onCollapsedChange ?? setInternalCollapsed;
+  // Use controlled state if provided, else local state
+  const isCollapsed = controlledCollapsed ?? localCollapsed;
+  
+  // Toggle collapse and persist
+  const toggleCollapsed = () => {
+    const newValue = !isCollapsed;
+    localStorage.setItem(SIDEBAR_COLLAPSED_KEY, String(newValue));
+    if (onCollapsedChange) {
+      onCollapsedChange(newValue);
+    } else {
+      setLocalCollapsed(newValue);
+    }
+  };
 
-  const isTeacher = user?.role === 'teacher';
-  const userName = user?.displayName || user?.username || 'Student';
-  const userEmail = user?.email || 'student@example.com';
-  const userInitials = userName.split(' ').map(n => n[0]).join('').toUpperCase().slice(0, 2);
+  const isTeacher = convexUser?.role === 'teacher';
+  
+  // Get user display name from Clerk (priority: firstName > username > email)
+  const userName = clerkUser?.firstName || 
+                   clerkUser?.username || 
+                   clerkUser?.emailAddresses?.[0]?.emailAddress?.split('@')[0] || 
+                   convexUser?.displayName || 
+                   'Student';
+  const userEmail = clerkUser?.emailAddresses?.[0]?.emailAddress || convexUser?.email || '';
+  const userInitials = userName.split(' ').map(n => n[0]).join('').toUpperCase().slice(0, 2) || 'ST';
 
   // Mock streak data - in production, fetch from Convex
   const streakDays = 5;
@@ -64,37 +100,42 @@ export function UnifiedSidebar({
   return (
     <aside className={`
       ${isCollapsed ? 'w-16' : 'w-56'} 
-      bg-[#0A1628] flex flex-col h-screen transition-all duration-300 ease-in-out relative
+      bg-[#0A1628] flex flex-col h-screen transition-all duration-300 ease-in-out
     `}>
-      {/* Collapse Toggle Button */}
-      <button
-        onClick={() => setIsCollapsed(!isCollapsed)}
-        className="absolute -right-3 top-8 z-10 w-6 h-6 bg-slate-700 hover:bg-slate-600 rounded-full flex items-center justify-center transition-colors shadow-lg"
-        aria-label={isCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
-      >
+      {/* Logo/Brand with Collapse Toggle */}
+      <div className={`px-3 py-5 flex items-center ${isCollapsed ? 'justify-center' : 'justify-between'}`}>
         {isCollapsed ? (
-          <ChevronRight className="w-4 h-4 text-white" />
-        ) : (
-          <ChevronLeft className="w-4 h-4 text-white" />
-        )}
-      </button>
-
-      {/* Logo/Brand */}
-      <div className={`px-4 py-6 ${isCollapsed ? 'flex justify-center' : ''}`}>
-        {isCollapsed ? (
-          <div className="w-8 h-8 rounded-lg bg-linear-to-br from-blue-500 to-purple-600 flex items-center justify-center text-white font-bold text-sm">
-            LP
+          <div className="w-9 h-9 rounded-lg bg-linear-to-br from-blue-500 to-purple-600 flex items-center justify-center text-white font-bold text-sm">
+            SG
           </div>
         ) : (
-          <h1 className="text-xl font-bold text-white tracking-tight px-2">
-            LearnPath
-          </h1>
+          <>
+            <h1 className="text-lg font-bold text-white tracking-tight">
+              Small Giants
+            </h1>
+            <button
+              onClick={toggleCollapsed}
+              className="w-7 h-7 bg-slate-700/50 hover:bg-slate-600 rounded-md flex items-center justify-center transition-colors"
+              aria-label="Collapse sidebar"
+            >
+              <ChevronLeft className="w-4 h-4 text-slate-400" />
+            </button>
+          </>
+        )}
+        {isCollapsed && (
+          <button
+            onClick={toggleCollapsed}
+            className="absolute top-5 left-1/2 -translate-x-1/2 w-9 h-9 rounded-lg bg-linear-to-br from-blue-500 to-purple-600 flex items-center justify-center text-white font-bold text-sm hover:opacity-90 transition-opacity"
+            aria-label="Expand sidebar"
+          >
+            SG
+          </button>
         )}
       </div>
 
       {/* Main Navigation - Centered */}
       <nav className="flex-1 flex flex-col justify-center px-2">
-        <div className="space-y-1">
+        <div className="space-y-3">
           {navItems.map((item) => {
             const Icon = item.icon;
             const active = isActive(item.href);

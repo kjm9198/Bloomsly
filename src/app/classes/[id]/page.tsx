@@ -1,10 +1,11 @@
 'use client';
 
-import { useState, use } from 'react';
+import { useState, use, useMemo } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { CollapsibleSidebar } from '@/components/layout/collapsible-sidebar';
-import { getClassById, trackConfig, difficultyConfig, Track, Lesson } from '@/config/classes';
+import { getClassById, trackConfig, difficultyConfig, Track } from '@/config/classes';
+import { getLessonsByClassId } from '@/config/lessons';
 import { 
   ArrowLeft, 
   Clock, 
@@ -14,40 +15,13 @@ import {
   Lock,
   BookOpen,
   Target,
-  Trophy
+  Trophy,
+  PenTool,
+  FileQuestion
 } from 'lucide-react';
-
-// Mock lesson progress - in production, fetch from Convex
-interface LessonProgress {
-  lessonId: string;
-  completed: boolean;
-  score: number; // 0-100
-  stars: 0 | 1 | 2 | 3;
-}
-
-// Simulated lesson progress
-const mockLessonProgress: Record<string, LessonProgress> = {
-  'eng-1-1': { lessonId: 'eng-1-1', completed: true, score: 95, stars: 3 },
-  'eng-1-2': { lessonId: 'eng-1-2', completed: true, score: 88, stars: 2 },
-  'eng-1-3': { lessonId: 'eng-1-3', completed: true, score: 100, stars: 3 },
-  'eng-1-4': { lessonId: 'eng-1-4', completed: true, score: 76, stars: 1 },
-  'eng-1-5': { lessonId: 'eng-1-5', completed: true, score: 92, stars: 2 },
-  'eng-2-1': { lessonId: 'eng-2-1', completed: true, score: 85, stars: 2 },
-  'eng-2-2': { lessonId: 'eng-2-2', completed: true, score: 90, stars: 2 },
-  'eng-2-3': { lessonId: 'eng-2-3', completed: true, score: 78, stars: 1 },
-  'eng-2-4': { lessonId: 'eng-2-4', completed: true, score: 82, stars: 2 },
-  'eng-2-5': { lessonId: 'eng-2-5', completed: true, score: 95, stars: 3 },
-  'eng-3-1': { lessonId: 'eng-3-1', completed: true, score: 88, stars: 2 },
-  'eng-3-2': { lessonId: 'eng-3-2', completed: true, score: 75, stars: 1 },
-  'eng-3-3': { lessonId: 'eng-3-3', completed: false, score: 0, stars: 0 },
-  'cs-1-1': { lessonId: 'cs-1-1', completed: true, score: 100, stars: 3 },
-  'cs-1-2': { lessonId: 'cs-1-2', completed: true, score: 95, stars: 3 },
-  'cs-1-3': { lessonId: 'cs-1-3', completed: true, score: 98, stars: 3 },
-  'cs-1-4': { lessonId: 'cs-1-4', completed: true, score: 92, stars: 2 },
-  'cs-1-5': { lessonId: 'cs-1-5', completed: true, score: 100, stars: 3 },
-  'cs-2-1': { lessonId: 'cs-2-1', completed: true, score: 85, stars: 2 },
-  'cs-2-2': { lessonId: 'cs-2-2', completed: false, score: 0, stars: 0 },
-};
+import { useQuery } from 'convex/react';
+import { api } from '../../../../convex/_generated/api';
+import { useCurrentUser } from '@/hooks/use-current-user';
 
 interface PageProps {
   params: Promise<{ id: string }>;
@@ -56,11 +30,39 @@ interface PageProps {
 export default function ClassDetailPage({ params }: PageProps) {
   const { id } = use(params);
   const router = useRouter();
+  const { user } = useCurrentUser();
   const [selectedTrack, setSelectedTrack] = useState<Track>(
     id.startsWith('cs-') ? 'cs' : 'english'
   );
 
   const classData = getClassById(id);
+  
+  // Get lessons from the lessons config
+  const lessonsFromConfig = useMemo(() => getLessonsByClassId(id), [id]);
+
+  // Fetch lesson progress from Convex
+  const lessonProgress = useQuery(
+    api.functions.getLessonsForClass,
+    user?._id ? { userId: user._id, classId: id } : 'skip'
+  );
+
+  // Create a progress map for quick lookup
+  const progressMap = useMemo(() => {
+    const map: Record<string, { completed: boolean; score: number; stars: 0 | 1 | 2 | 3 }> = {};
+    
+    if (lessonProgress) {
+      lessonProgress.forEach(lp => {
+        const stars = lp.score >= 95 ? 3 : lp.score >= 80 ? 2 : lp.score >= 60 ? 1 : 0;
+        map[lp.lessonId] = {
+          completed: lp.status === 'completed',
+          score: lp.score,
+          stars: stars as 0 | 1 | 2 | 3,
+        };
+      });
+    }
+    
+    return map;
+  }, [lessonProgress]);
 
   if (!classData) {
     return (
@@ -81,19 +83,22 @@ export default function ClassDetailPage({ params }: PageProps) {
     );
   }
 
+  // Use lessons from config if available, fallback to classData.lessons
+  const lessons = lessonsFromConfig.length > 0 ? lessonsFromConfig : classData.lessons;
+
   const config = trackConfig[classData.track];
   const difficulty = difficultyConfig[classData.difficulty];
 
   // Calculate class progress
-  const completedLessons = classData.lessons.filter(
-    l => mockLessonProgress[l.id]?.completed
+  const completedLessons = lessons.filter(
+    l => progressMap[l.id]?.completed
   ).length;
-  const totalLessons = classData.lessons.length;
-  const progressPercent = Math.round((completedLessons / totalLessons) * 100);
+  const totalLessons = lessons.length;
+  const progressPercent = totalLessons > 0 ? Math.round((completedLessons / totalLessons) * 100) : 0;
 
   // Calculate stars
-  const totalStars = classData.lessons.reduce(
-    (sum, l) => sum + (mockLessonProgress[l.id]?.stars || 0),
+  const totalStars = lessons.reduce(
+    (sum, l) => sum + (progressMap[l.id]?.stars || 0),
     0
   );
   const maxStars = totalLessons * 3;
@@ -102,23 +107,38 @@ export default function ClassDetailPage({ params }: PageProps) {
     : 0;
 
   // Get next lesson to continue
-  const nextLesson = classData.lessons.find(
-    l => !mockLessonProgress[l.id]?.completed
+  const nextLesson = lessons.find(
+    l => !progressMap[l.id]?.completed
   );
 
   // Determine lesson status
-  const getLessonStatus = (lesson: Lesson, index: number): 'completed' | 'available' | 'locked' => {
-    const progress = mockLessonProgress[lesson.id];
+  const getLessonStatus = (lesson: typeof lessons[0], index: number): 'completed' | 'available' | 'locked' => {
+    const progress = progressMap[lesson.id];
     if (progress?.completed) return 'completed';
     
     // First lesson is always available
     if (index === 0) return 'available';
     
     // Check if previous lesson is completed
-    const prevLesson = classData.lessons[index - 1];
-    if (mockLessonProgress[prevLesson.id]?.completed) return 'available';
+    const prevLesson = lessons[index - 1];
+    if (progressMap[prevLesson.id]?.completed) return 'available';
     
-    return 'locked';
+    // Make all lessons available for now during development
+    return 'available';
+  };
+
+  // Get lesson type icon
+  const getLessonTypeIcon = (type?: string) => {
+    switch (type) {
+      case 'theory':
+        return <BookOpen className="w-3 h-3" />;
+      case 'exercise':
+        return <PenTool className="w-3 h-3" />;
+      case 'quiz':
+        return <FileQuestion className="w-3 h-3" />;
+      default:
+        return null;
+    }
   };
 
   return (
@@ -246,9 +266,9 @@ export default function ClassDetailPage({ params }: PageProps) {
             </div>
             
             <div className="divide-y divide-slate-700/50">
-              {classData.lessons.map((lesson, index) => {
+              {lessons.map((lesson, index) => {
                 const status = getLessonStatus(lesson, index);
-                const progress = mockLessonProgress[lesson.id];
+                const progress = progressMap[lesson.id];
 
                 return (
                   <div

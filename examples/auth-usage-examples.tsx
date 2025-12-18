@@ -57,17 +57,19 @@ export function TrackProgressExample() {
 export function CompleteLesson() {
   const { user } = useCurrentUser();
   
-  const completeLessonMutation = useMutation(api.functions.updateLessonProgress);
+  const completeLessonMutation = useMutation(api.functions.completeLesson);
   
   const handleCompleteLesson = async () => {
     if (!user) return;
     
     await completeLessonMutation({
       userId: user._id,
-      lessonId: "lesson-1",
+      lessonId: "eng-1-1",
+      classId: "eng-1",
       track: "english",
+      lessonType: "theory",
       score: 95,
-      xpEarned: 100,
+      timeSpent: 300,
     });
   };
   

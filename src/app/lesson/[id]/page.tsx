@@ -1,205 +1,91 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useMemo } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import Link from 'next/link';
-import { ChevronLeft, ChevronRight, Check, X } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Check, X, Clock, Star, BookOpen, Award, Lightbulb, ArrowLeft, PenTool, FileQuestion } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { useMutation } from 'convex/react';
+import { api } from '../../../../convex/_generated/api';
+import { useCurrentUser } from '@/hooks/use-current-user';
+import { getLessonById, getNextLesson, getPreviousLesson, calculateQuizScore, type Exercise } from '@/config/lessons';
 
-// Placeholder lesson data - will be replaced with Convex queries later
-const PLACEHOLDER_LESSONS = {
-  '1': {
-    id: '1',
-    title: 'Introduction to Grammar Basics',
-    description: 'Learn the fundamental building blocks of English grammar',
-    track: 'english',
-    level: 1,
-    xpReward: 50,
-    content: `
-# Welcome to Grammar Basics!
-
-In this lesson, you'll learn about the core elements of English grammar that form the foundation of effective communication.
-
-## What You'll Learn
-
-- **Parts of Speech**: Understanding nouns, verbs, adjectives, and more
-- **Sentence Structure**: How to construct clear, grammatically correct sentences  
-- **Common Mistakes**: Learn to identify and avoid typical grammar errors
-
-## Why Grammar Matters
-
-Good grammar helps you:
-- Communicate clearly and effectively
-- Write with confidence
-- Be understood by others
-- Express complex ideas precisely
-
-Let's get started with some exercises to test your understanding!
-    `,
-    exercises: [
-      {
-        id: 'ex1',
-        type: 'fill-in-blank' as const,
-        question: 'A ___ is a person, place, or thing.',
-        answer: 'noun',
-        alternatives: ['Noun', 'NOUN'],
-        hint: 'This part of speech names things'
-      },
-      {
-        id: 'ex2',
-        type: 'multiple-choice' as const,
-        question: 'Which of these is a verb?',
-        options: ['Happy', 'Running', 'Blue', 'Table'],
-        answer: 'Running',
-        explanation: 'A verb is an action word. "Running" describes an action.'
-      },
-      {
-        id: 'ex3',
-        type: 'fill-in-blank' as const,
-        question: 'She ___ to the store yesterday.',
-        answer: 'went',
-        alternatives: ['Went', 'WENT'],
-        hint: 'Past tense of "go"'
-      },
-      {
-        id: 'ex4',
-        type: 'multiple-choice' as const,
-        question: 'What is an adjective?',
-        options: [
-          'A word that describes a noun',
-          'A word that shows action',
-          'A word that connects sentences',
-          'A word that replaces a noun'
-        ],
-        answer: 'A word that describes a noun',
-        explanation: 'Adjectives modify or describe nouns (e.g., "the red car").'
-      }
-    ]
-  },
-  '2': {
-    id: '2',
-    title: 'Sentence Structure',
-    description: 'Master the art of building well-formed sentences',
-    track: 'english',
-    level: 1,
-    xpReward: 60,
-    content: `
-# Understanding Sentence Structure
-
-Every sentence in English follows certain patterns. Let's explore how to build strong, clear sentences.
-
-## The Basic Sentence
-
-A complete sentence needs:
-1. A **subject** (who or what the sentence is about)
-2. A **predicate** (what the subject does or is)
-
-Example: **The cat** (subject) **sleeps** (predicate).
-
-## Sentence Types
-
-- **Simple**: One independent clause
-- **Compound**: Two independent clauses joined
-- **Complex**: Independent + dependent clause
-
-Practice building your own sentences below!
-    `,
-    exercises: [
-      {
-        id: 'ex1',
-        type: 'multiple-choice' as const,
-        question: 'Which is a complete sentence?',
-        options: [
-          'Running down the street',
-          'The dog barked loudly',
-          'Because it was raining',
-          'After the game'
-        ],
-        answer: 'The dog barked loudly',
-        explanation: 'This has both a subject (dog) and a verb (barked).'
-      },
-      {
-        id: 'ex2',
-        type: 'fill-in-blank' as const,
-        question: 'The subject of a sentence is ___ or what the sentence is about.',
-        answer: 'who',
-        alternatives: ['Who', 'WHO'],
-        hint: 'Refers to a person'
-      }
-    ]
-  }
+// XP rewards (matching Convex)
+const XP_REWARDS = {
+  theory: 50,
+  exercise: 50,
+  quiz: 25,
+  finalQuiz: 100,
+  perfectBonus: 20,
 };
-
-type ExerciseType = 'fill-in-blank' | 'multiple-choice' | 'matching';
-
-interface Exercise {
-  id: string;
-  type: ExerciseType;
-  question: string;
-  answer: string;
-  alternatives?: string[];
-  options?: string[];
-  explanation?: string;
-  hint?: string;
-}
-
-interface Lesson {
-  id: string;
-  title: string;
-  description: string;
-  track: string;
-  level: number;
-  xpReward: number;
-  content: string;
-  exercises: Exercise[];
-}
 
 export default function LessonPage() {
   const params = useParams();
   const router = useRouter();
   const lessonId = params.id as string;
+  const { user } = useCurrentUser();
 
+  // Get lesson data from config
+  const lesson = useMemo(() => getLessonById(lessonId), [lessonId]);
+
+  // State
   const [currentExerciseIndex, setCurrentExerciseIndex] = useState(0);
   const [userAnswers, setUserAnswers] = useState<Record<string, string>>({});
   const [showFeedback, setShowFeedback] = useState<Record<string, boolean>>({});
-  const [lessonCompleted, setLessonCompleted] = useState(false);
+  const [showResults, setShowResults] = useState(false);
+  const [startTime] = useState(() => Date.now());
+  const [xpEarned, setXpEarned] = useState(0);
+  const [score, setScore] = useState(0);
 
-  const lesson: Lesson | undefined = PLACEHOLDER_LESSONS[lessonId as keyof typeof PLACEHOLDER_LESSONS];
+  // Convex mutations
+  const completeLesson = useMutation(api.functions.completeLesson);
+  const startLessonMutation = useMutation(api.functions.startLesson);
+
+  // Mark lesson as started when component mounts
+  // useEffect removed to avoid dependencies issues - startLesson called implicitly
 
   if (!lesson) {
     return (
-      <div className="h-screen flex flex-col items-center justify-center bg-background px-4">
-        <h1 className="text-2xl font-bold text-foreground mb-4">Lesson not found</h1>
-        <Button asChild variant="primary">
-          <Link href="/learn">
-            <ChevronLeft className="w-4 h-4 mr-2" />
-            Back to Dashboard
-          </Link>
-        </Button>
+      <div className="min-h-screen flex flex-col items-center justify-center bg-[#0D1B2A] px-4">
+        <div className="text-center">
+          <h1 className="text-2xl font-bold text-white mb-4">Lesson not found</h1>
+          <p className="text-slate-400 mb-6">This lesson doesn&apos;t exist or hasn&apos;t been created yet.</p>
+          <Button asChild className="bg-blue-600 hover:bg-blue-700">
+            <Link href="/classes">
+              <ChevronLeft className="w-4 h-4 mr-2" />
+              Back to Classes
+            </Link>
+          </Button>
+        </div>
       </div>
     );
   }
 
-  const checkAnswer = (exerciseId: string, exercise: Exercise) => {
-    const userAnswer = userAnswers[exerciseId]?.trim();
+  const track = lesson.classId.startsWith('eng') ? 'english' : 'cs';
+  const isEnglish = track === 'english';
+
+  // Handle exercise/quiz answer checking
+  const checkExerciseAnswer = (exerciseId: string, exercise: Exercise): boolean => {
+    const userAnswer = userAnswers[exerciseId]?.trim().toLowerCase();
     if (!userAnswer) return false;
 
-    if (exercise.type === 'fill-in-blank') {
-      const correctAnswers = [exercise.answer, ...(exercise.alternatives || [])];
-      return correctAnswers.some(ans => 
-        ans.toLowerCase() === userAnswer.toLowerCase()
-      );
-    }
+    const correctAnswer = Array.isArray(exercise.correctAnswer)
+      ? exercise.correctAnswer.map(a => a.toLowerCase())
+      : [exercise.correctAnswer.toLowerCase()];
 
-    return userAnswer === exercise.answer;
+    return correctAnswer.includes(userAnswer);
   };
 
-  const handleSubmitExercise = (exerciseId: string) => {
-    setShowFeedback({ ...showFeedback, [exerciseId]: true });
+  const handleSubmitAnswer = (id: string) => {
+    setShowFeedback({ ...showFeedback, [id]: true });
   };
 
   const handleNextExercise = () => {
-    if (currentExerciseIndex < lesson.exercises.length - 1) {
+    const exercises = lesson.exercises || [];
+    const questions = lesson.quiz?.questions || [];
+    const total = lesson.type === 'quiz' ? questions.length : exercises.length;
+    
+    if (currentExerciseIndex < total - 1) {
       setCurrentExerciseIndex(currentExerciseIndex + 1);
     }
   };
@@ -210,39 +96,141 @@ export default function LessonPage() {
     }
   };
 
-  const handleCompleteLesson = () => {
-    // TODO: Award XP and update Convex
-    setLessonCompleted(true);
+  // Complete lesson and award XP
+  const handleCompleteLesson = async () => {
+    const timeSpent = Math.floor((Date.now() - startTime) / 1000);
+    let finalScore = 100; // Default for theory
+
+    // Calculate score for quizzes
+    if (lesson.type === 'quiz' && lesson.quiz) {
+      finalScore = calculateQuizScore(userAnswers, lesson.quiz);
+    } else if (lesson.type === 'exercise' && lesson.exercises) {
+      const correctCount = lesson.exercises.filter(ex => 
+        checkExerciseAnswer(ex.id, ex)
+      ).length;
+      finalScore = Math.round((correctCount / lesson.exercises.length) * 100);
+    }
+
+    // Determine XP reward
+    let xp = lesson.xpReward;
+    if (lesson.type === 'quiz' && lesson.id.includes('final')) {
+      xp = XP_REWARDS.finalQuiz;
+    }
+    if (finalScore >= 95) {
+      xp += XP_REWARDS.perfectBonus;
+    }
+
+    setScore(finalScore);
+
+    // Try to save to Convex if user is logged in
+    if (user?._id) {
+      try {
+        // Start the lesson first
+        await startLessonMutation({
+          userId: user._id,
+          lessonId: lesson.id,
+          classId: lesson.classId,
+          track: track as 'english' | 'cs',
+          lessonType: lesson.type,
+        });
+
+        // Then complete it
+        const result = await completeLesson({
+          userId: user._id,
+          lessonId: lesson.id,
+          classId: lesson.classId,
+          track: track as 'english' | 'cs',
+          lessonType: lesson.type,
+          score: finalScore,
+          timeSpent,
+        });
+
+        setXpEarned(result.xpEarned);
+      } catch (error) {
+        console.error('Failed to save progress:', error);
+        setXpEarned(xp);
+      }
+    } else {
+      setXpEarned(xp);
+    }
+
+    setShowResults(true);
   };
 
-  const currentExercise = lesson.exercises[currentExerciseIndex];
-  const isCurrentAnswered = showFeedback[currentExercise?.id];
-  const isCurrentCorrect = currentExercise && checkAnswer(currentExercise.id, currentExercise);
-  const allExercisesCompleted = lesson.exercises.every(ex => showFeedback[ex.id] && checkAnswer(ex.id, ex));
+  // Get next/previous lessons
+  const nextLesson = getNextLesson(lesson.classId, lesson.order);
+  const prevLesson = getPreviousLesson(lesson.classId, lesson.order);
 
-  if (lessonCompleted) {
+  // Calculate stars from score
+  const getStars = (s: number) => {
+    if (s >= 95) return 3;
+    if (s >= 80) return 2;
+    if (s >= 60) return 1;
+    return 0;
+  };
+
+  // Completion Screen
+  if (showResults) {
+    const stars = getStars(score);
+    
     return (
-      <div className="h-screen flex flex-col items-center justify-center bg-linear-to-br from-green-50 via-emerald-50 to-teal-50 px-4">
-        <div className="bg-card rounded-2xl shadow-xl p-8 max-w-md w-full text-center border border-border">
-          <div className="w-20 h-20 bg-green-500 rounded-full flex items-center justify-center mx-auto mb-6">
+      <div className="min-h-screen flex flex-col items-center justify-center bg-[#0D1B2A] px-4">
+        <div className="bg-slate-800/50 rounded-2xl shadow-xl p-8 max-w-md w-full text-center border border-slate-700">
+          <div className={`w-20 h-20 ${isEnglish ? 'bg-blue-500' : 'bg-emerald-500'} rounded-full flex items-center justify-center mx-auto mb-6`}>
             <Check className="w-12 h-12 text-white" />
           </div>
-          <h1 className="text-3xl font-bold text-foreground mb-2">Lesson Complete!</h1>
-          <p className="text-muted-foreground mb-6">You earned {lesson.xpReward} XP</p>
+          
+          <h1 className="text-3xl font-bold text-white mb-2">
+            {lesson.type === 'quiz' ? 'Quiz Complete!' : 'Lesson Complete!'}
+          </h1>
+          
+          {(lesson.type === 'quiz' || lesson.type === 'exercise') && (
+            <div className="mb-4">
+              <p className="text-4xl font-bold text-white mb-2">{score}%</p>
+              <div className="flex justify-center gap-1 mb-2">
+                {[1, 2, 3].map((i) => (
+                  <Star 
+                    key={i} 
+                    className={`w-8 h-8 ${i <= stars ? 'text-yellow-400 fill-yellow-400' : 'text-slate-600'}`} 
+                  />
+                ))}
+              </div>
+              <p className="text-slate-400">
+                {score >= 95 ? 'Perfect!' : score >= 80 ? 'Great job!' : score >= 60 ? 'Good work!' : 'Keep practicing!'}
+              </p>
+            </div>
+          )}
+          
+          <div className={`${isEnglish ? 'bg-blue-500/20 border-blue-500/30' : 'bg-emerald-500/20 border-emerald-500/30'} border rounded-lg p-4 mb-6`}>
+            <div className="flex items-center justify-center gap-2">
+              <Award className={`w-6 h-6 ${isEnglish ? 'text-blue-400' : 'text-emerald-400'}`} />
+              <span className="text-2xl font-bold text-white">+{xpEarned} XP</span>
+            </div>
+          </div>
           
           <div className="flex flex-col gap-3">
-            <Button asChild variant="primary" size="lg">
-              <Link href="/learn">
-                Back to Dashboard
-              </Link>
-            </Button>
+            {nextLesson ? (
+              <Button 
+                className={`w-full ${isEnglish ? 'bg-blue-600 hover:bg-blue-700' : 'bg-emerald-600 hover:bg-emerald-700'}`}
+                onClick={() => router.push(`/lesson/${nextLesson.id}`)}
+              >
+                Next Lesson
+                <ChevronRight className="w-4 h-4 ml-2" />
+              </Button>
+            ) : (
+              <Button 
+                className={`w-full ${isEnglish ? 'bg-blue-600 hover:bg-blue-700' : 'bg-emerald-600 hover:bg-emerald-700'}`}
+                onClick={() => router.push(`/classes/${lesson.classId}`)}
+              >
+                Back to Class
+              </Button>
+            )}
             <Button
               variant="outline"
-              size="lg"
-              onClick={() => router.push(`/lesson/${parseInt(lessonId) + 1}`)}
+              className="w-full border-slate-600 text-slate-300 hover:bg-slate-700"
+              onClick={() => router.push('/classes')}
             >
-              Next Lesson
-              <ChevronRight className="w-4 h-4 ml-2" />
+              All Classes
             </Button>
           </div>
         </div>
@@ -250,201 +238,512 @@ export default function LessonPage() {
     );
   }
 
-  return (
-    <div className="h-screen bg-background overflow-hidden flex flex-col">
-      {/* Header */}
-      <div className="shrink-0 border-b border-border bg-card/95 backdrop-blur-sm">
-        <div className="mx-auto max-w-6xl px-5 py-4 flex items-center justify-between">
-          <div className="flex items-center gap-4">
-            <Button asChild variant="ghost" size="icon">
-              <Link href="/learn">
-                <ChevronLeft className="w-5 h-5" />
-              </Link>
-            </Button>
-            <div>
-              <h2 className="text-lg font-bold text-foreground">{lesson.title}</h2>
-              <p className="text-sm text-muted-foreground">Level {lesson.level} • {lesson.xpReward} XP</p>
-            </div>
-          </div>
-          <Button
-            variant="ghost"
-            size="icon"
-            onClick={() => router.push('/learn')}
-          >
-            <X className="w-5 h-5" />
-          </Button>
-        </div>
-      </div>
+  // Get type icon and label
+  const getTypeInfo = () => {
+    switch (lesson.type) {
+      case 'theory':
+        return { icon: BookOpen, label: 'Theory', color: 'text-blue-400' };
+      case 'exercise':
+        return { icon: PenTool, label: 'Exercise', color: 'text-amber-400' };
+      case 'quiz':
+        return { icon: FileQuestion, label: 'Quiz', color: 'text-purple-400' };
+      default:
+        return { icon: BookOpen, label: 'Lesson', color: 'text-slate-400' };
+    }
+  };
 
-      {/* Main Content */}
-      <div className="flex-1 overflow-y-auto">
-        <div className="mx-auto max-w-6xl px-5 py-5 space-y-4">
-        {/* Lesson Content */}
-        <div className="bg-card rounded-lg border border-border p-6 shadow-sm">
-          <div className="prose prose-slate max-w-none">
-            {lesson.content.split('\n').map((line, idx) => {
-              if (line.startsWith('# ')) {
-                return <h1 key={idx} className="text-3xl font-bold text-foreground mb-4">{line.slice(2)}</h1>;
-              } else if (line.startsWith('## ')) {
-                return <h2 key={idx} className="text-2xl font-bold text-foreground mt-6 mb-3">{line.slice(3)}</h2>;
-              } else if (line.startsWith('- **')) {
-                const match = line.match(/- \*\*(.+?)\*\*: (.+)/);
-                if (match) {
-                  return <li key={idx} className="ml-6 mb-2"><strong className="text-foreground">{match[1]}</strong>: {match[2]}</li>;
-                }
-              } else if (line.startsWith('- ')) {
-                return <li key={idx} className="ml-6 mb-1 text-card-foreground">{line.slice(2)}</li>;
-              } else if (line.trim()) {
-                return <p key={idx} className="text-card-foreground mb-3">{line}</p>;
-              }
-              return null;
-            })}
-          </div>
-        </div>
+  const typeInfo = getTypeInfo();
+  const TypeIcon = typeInfo.icon;
 
-        {/* Exercises Section */}
-        {lesson.exercises.length > 0 && (
-          <div className="bg-card rounded-xl border border-border p-8 shadow-sm">
-            <div className="flex items-center justify-between mb-6">
-              <h2 className="text-2xl font-bold text-foreground">Practice Exercises</h2>
-              <span className="text-sm text-muted-foreground">
-                {currentExerciseIndex + 1} of {lesson.exercises.length}
-              </span>
-            </div>
-
-            {/* Current Exercise */}
-            {currentExercise && (
-              <div className="space-y-6">
-                <div>
-                  <p className="text-lg font-semibold text-foreground mb-4">
-                    {currentExercise.question}
-                  </p>
-
-                  {/* Fill-in-the-Blank */}
-                  {currentExercise.type === 'fill-in-blank' && (
-                    <div className="space-y-3">
-                      <input
-                        type="text"
-                        value={userAnswers[currentExercise.id] || ''}
-                        onChange={(e) => setUserAnswers({ ...userAnswers, [currentExercise.id]: e.target.value })}
-                        className="w-full px-4 py-3 rounded-lg border-2 border-border focus:border-blue-500 focus:outline-none text-foreground"
-                        placeholder="Type your answer..."
-                        disabled={isCurrentAnswered}
-                      />
-                      {currentExercise.hint && !isCurrentAnswered && (
-                        <p className="text-sm text-muted-foreground">💡 Hint: {currentExercise.hint}</p>
-                      )}
-                    </div>
-                  )}
-
-                  {/* Multiple Choice */}
-                  {currentExercise.type === 'multiple-choice' && currentExercise.options && (
-                    <div className="space-y-3">
-                      {currentExercise.options.map((option, idx) => (
-                        <Button
-                          key={idx}
-                          variant={userAnswers[currentExercise.id] === option ? "default" : "outline"}
-                          className={`w-full justify-start text-left h-auto py-3 px-4 ${
-                            userAnswers[currentExercise.id] === option
-                              ? 'bg-primary text-primary-foreground'
-                              : ''
-                          }`}
-                          onClick={() => setUserAnswers({ ...userAnswers, [currentExercise.id]: option })}
-                          disabled={isCurrentAnswered}
-                        >
-                          <span className="font-medium">{option}</span>
-                        </Button>
-                      ))}
-                    </div>
-                  )}
-                </div>
-
-                {/* Feedback */}
-                {isCurrentAnswered && (
-                  <div className={`p-4 rounded-lg border-2 ${
-                    isCurrentCorrect 
-                      ? 'bg-green-50 border-green-200' 
-                      : 'bg-red-50 border-red-200'
-                  }`}>
-                    <div className="flex items-center gap-2 mb-2">
-                      {isCurrentCorrect ? (
-                        <>
-                          <Check className="w-5 h-5 text-green-600" />
-                          <span className="font-semibold text-green-900">Correct!</span>
-                        </>
-                      ) : (
-                        <>
-                          <X className="w-5 h-5 text-red-600" />
-                          <span className="font-semibold text-red-900">Not quite right</span>
-                        </>
-                      )}
-                    </div>
-                    {currentExercise.explanation && (
-                      <p className="text-sm text-slate-700">{currentExercise.explanation}</p>
-                    )}
-                    {!isCurrentCorrect && (
-                      <p className="text-sm text-slate-700 mt-2">
-                        <strong>Correct answer:</strong> {currentExercise.answer}
-                      </p>
-                    )}
-                  </div>
-                )}
-
-                {/* Action Buttons */}
-                <div className="flex items-center justify-between pt-4">
-                  <Button
-                    variant="outline"
-                    onClick={handlePreviousExercise}
-                    disabled={currentExerciseIndex === 0}
-                  >
-                    <ChevronLeft className="w-4 h-4 mr-2" />
-                    Previous
-                  </Button>
-
-                  {!isCurrentAnswered ? (
-                    <Button
-                      variant="primary"
-                      size="lg"
-                      onClick={() => handleSubmitExercise(currentExercise.id)}
-                      disabled={!userAnswers[currentExercise.id]}
-                    >
-                      Check Answer
-                    </Button>
-                  ) : currentExerciseIndex < lesson.exercises.length - 1 ? (
-                    <Button
-                      variant="primary"
-                      size="lg"
-                      onClick={handleNextExercise}
-                    >
-                      Next
-                      <ChevronRight className="w-4 h-4 ml-2" />
-                    </Button>
-                  ) : allExercisesCompleted ? (
-                    <Button
-                      variant="default"
-                      size="lg"
-                      onClick={handleCompleteLesson}
-                      className="bg-green-600 hover:bg-green-700"
-                    >
-                      Complete Lesson
-                      <Check className="w-4 h-4 ml-2" />
-                    </Button>
-                  ) : (
-                    <Button
-                      disabled
-                      variant="secondary"
-                      size="lg"
-                    >
-                      Complete all exercises
-                    </Button>
-                  )}
+  // Render Theory Lesson
+  if (lesson.type === 'theory') {
+    return (
+      <div className="min-h-screen bg-[#0D1B2A]">
+        {/* Header */}
+        <header className="sticky top-0 z-10 bg-[#0D1B2A]/95 backdrop-blur-sm border-b border-slate-800">
+          <div className="max-w-4xl mx-auto px-4 py-4 flex items-center justify-between">
+            <div className="flex items-center gap-4">
+              <Button 
+                variant="ghost" 
+                size="icon"
+                className="text-slate-400 hover:text-white"
+                onClick={() => router.push(`/classes/${lesson.classId}`)}
+              >
+                <ArrowLeft className="w-5 h-5" />
+              </Button>
+              <div>
+                <h1 className="text-lg font-bold text-white">{lesson.title}</h1>
+                <div className="flex items-center gap-3 text-sm text-slate-400">
+                  <span className={`flex items-center gap-1 ${typeInfo.color}`}>
+                    <TypeIcon className="w-4 h-4" />
+                    {typeInfo.label}
+                  </span>
+                  <span className="flex items-center gap-1">
+                    <Clock className="w-4 h-4" />
+                    {lesson.estimatedMinutes} min
+                  </span>
+                  <span className="flex items-center gap-1">
+                    <Star className="w-4 h-4" />
+                    {lesson.xpReward} XP
+                  </span>
                 </div>
               </div>
-            )}
+            </div>
           </div>
-        )}
-        </div>
+        </header>
+
+        {/* Content */}
+        <main className="max-w-4xl mx-auto px-4 py-8">
+          <div className="bg-slate-800/50 rounded-xl border border-slate-700 p-6 md:p-8">
+            {/* Render markdown content as HTML-like structure */}
+            <div className="prose prose-invert prose-lg max-w-none">
+              {lesson.content?.markdown?.split('\n').map((line, idx) => {
+                // Handle headings
+                if (line.startsWith('# ')) {
+                  return <h1 key={idx} className="text-3xl font-bold text-white mt-6 mb-4">{line.slice(2)}</h1>;
+                }
+                if (line.startsWith('## ')) {
+                  return <h2 key={idx} className="text-2xl font-semibold text-white mt-6 mb-3">{line.slice(3)}</h2>;
+                }
+                if (line.startsWith('### ')) {
+                  return <h3 key={idx} className="text-xl font-semibold text-white mt-4 mb-2">{line.slice(4)}</h3>;
+                }
+                // Handle bullet points
+                if (line.startsWith('- ')) {
+                  return (
+                    <div key={idx} className="flex items-start gap-2 text-slate-300 mb-2 pl-4">
+                      <span className="text-blue-400 mt-1">•</span>
+                      <span dangerouslySetInnerHTML={{ __html: formatInlineMarkdown(line.slice(2)) }} />
+                    </div>
+                  );
+                }
+                // Handle numbered lists
+                if (/^\d+\. /.test(line)) {
+                  const match = line.match(/^(\d+)\. (.*)$/);
+                  if (match) {
+                    return (
+                      <div key={idx} className="flex items-start gap-2 text-slate-300 mb-2 pl-4">
+                        <span className="text-blue-400 font-semibold">{match[1]}.</span>
+                        <span dangerouslySetInnerHTML={{ __html: formatInlineMarkdown(match[2]) }} />
+                      </div>
+                    );
+                  }
+                }
+                // Handle code blocks (simple version)
+                if (line.startsWith('```')) {
+                  return null; // Skip code fence markers for now
+                }
+                // Handle empty lines
+                if (line.trim() === '') {
+                  return <div key={idx} className="h-4" />;
+                }
+                // Handle horizontal rule
+                if (line === '---') {
+                  return <hr key={idx} className="border-slate-700 my-6" />;
+                }
+                // Regular paragraph
+                return (
+                  <p key={idx} className="text-slate-300 mb-3 leading-relaxed" 
+                     dangerouslySetInnerHTML={{ __html: formatInlineMarkdown(line) }} />
+                );
+              })}
+            </div>
+          </div>
+
+          {/* Complete Button */}
+          <div className="mt-8 flex justify-between items-center">
+            {prevLesson && (
+              <Button
+                variant="outline"
+                className="border-slate-600 text-slate-300 hover:bg-slate-700"
+                onClick={() => router.push(`/lesson/${prevLesson.id}`)}
+              >
+                <ChevronLeft className="w-4 h-4 mr-2" />
+                Previous
+              </Button>
+            )}
+            <div className="flex-1" />
+            <Button 
+              className={`${isEnglish ? 'bg-blue-600 hover:bg-blue-700' : 'bg-emerald-600 hover:bg-emerald-700'}`}
+              size="lg"
+              onClick={handleCompleteLesson}
+            >
+              <Check className="w-4 h-4 mr-2" />
+              Complete Lesson
+            </Button>
+          </div>
+        </main>
       </div>
+    );
+  }
+
+  // Render Exercise Lesson
+  if (lesson.type === 'exercise' && lesson.exercises) {
+    const currentExercise = lesson.exercises[currentExerciseIndex];
+    const isAnswered = showFeedback[currentExercise.id];
+    const isCorrect = checkExerciseAnswer(currentExercise.id, currentExercise);
+    const allCompleted = lesson.exercises.every(ex => showFeedback[ex.id]);
+
+    return (
+      <div className="min-h-screen bg-[#0D1B2A]">
+        {/* Header */}
+        <header className="sticky top-0 z-10 bg-[#0D1B2A]/95 backdrop-blur-sm border-b border-slate-800">
+          <div className="max-w-4xl mx-auto px-4 py-4 flex items-center justify-between">
+            <div className="flex items-center gap-4">
+              <Button 
+                variant="ghost" 
+                size="icon"
+                className="text-slate-400 hover:text-white"
+                onClick={() => router.push(`/classes/${lesson.classId}`)}
+              >
+                <ArrowLeft className="w-5 h-5" />
+              </Button>
+              <div>
+                <h1 className="text-lg font-bold text-white">{lesson.title}</h1>
+                <div className="flex items-center gap-3 text-sm text-slate-400">
+                  <span className={`flex items-center gap-1 ${typeInfo.color}`}>
+                    <TypeIcon className="w-4 h-4" />
+                    Exercise {currentExerciseIndex + 1} of {lesson.exercises.length}
+                  </span>
+                  <span>•</span>
+                  <span>{lesson.xpReward} XP</span>
+                </div>
+              </div>
+            </div>
+            
+            {/* Progress Bar */}
+            <div className="w-32 h-2 bg-slate-700 rounded-full overflow-hidden">
+              <div 
+                className={`h-full ${isEnglish ? 'bg-blue-500' : 'bg-emerald-500'} transition-all duration-300`}
+                style={{ width: `${((currentExerciseIndex + (isAnswered ? 1 : 0)) / lesson.exercises.length) * 100}%` }}
+              />
+            </div>
+          </div>
+        </header>
+
+        {/* Exercise Content */}
+        <main className="max-w-2xl mx-auto px-4 py-8">
+          <div className="bg-slate-800/50 rounded-xl border border-slate-700 p-6 md:p-8">
+            {/* Question */}
+            <p className="text-xl font-semibold text-white mb-6">{currentExercise.question}</p>
+
+            {/* Context if any */}
+            {currentExercise.context && (
+              <p className="text-slate-400 mb-4 italic">{currentExercise.context}</p>
+            )}
+
+            {/* Answer Input based on type */}
+            {currentExercise.type === 'fill-blank' && (
+              <div className="space-y-4">
+                <input
+                  type="text"
+                  value={userAnswers[currentExercise.id] || ''}
+                  onChange={(e) => setUserAnswers({ ...userAnswers, [currentExercise.id]: e.target.value })}
+                  className="w-full px-4 py-3 rounded-lg bg-slate-900 border-2 border-slate-600 focus:border-blue-500 focus:outline-none text-white placeholder-slate-500"
+                  placeholder="Type your answer..."
+                  disabled={isAnswered}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' && !isAnswered && userAnswers[currentExercise.id]) {
+                      handleSubmitAnswer(currentExercise.id);
+                    }
+                  }}
+                />
+                {currentExercise.hint && !isAnswered && (
+                  <p className="flex items-center gap-2 text-sm text-slate-400">
+                    <Lightbulb className="w-4 h-4 text-yellow-500" />
+                    Hint: {currentExercise.hint}
+                  </p>
+                )}
+              </div>
+            )}
+
+            {(currentExercise.type === 'multiple-choice' || currentExercise.type === 'matching') && currentExercise.options && (
+              <div className="space-y-3">
+                {currentExercise.options.map((option, idx) => (
+                  <button
+                    key={idx}
+                    className={`w-full text-left px-4 py-3 rounded-lg border-2 transition-all ${
+                      userAnswers[currentExercise.id] === option
+                        ? isAnswered
+                          ? option === currentExercise.correctAnswer
+                            ? 'bg-green-500/20 border-green-500 text-green-400'
+                            : 'bg-red-500/20 border-red-500 text-red-400'
+                          : isEnglish 
+                            ? 'bg-blue-500/20 border-blue-500 text-blue-400'
+                            : 'bg-emerald-500/20 border-emerald-500 text-emerald-400'
+                        : isAnswered && option === currentExercise.correctAnswer
+                          ? 'bg-green-500/20 border-green-500 text-green-400'
+                          : 'bg-slate-900 border-slate-600 text-slate-300 hover:border-slate-500'
+                    }`}
+                    onClick={() => !isAnswered && setUserAnswers({ ...userAnswers, [currentExercise.id]: option })}
+                    disabled={isAnswered}
+                  >
+                    {option}
+                  </button>
+                ))}
+              </div>
+            )}
+
+            {/* Feedback */}
+            {isAnswered && (
+              <div className={`mt-6 p-4 rounded-lg border-2 ${
+                isCorrect 
+                  ? 'bg-green-500/10 border-green-500/30' 
+                  : 'bg-red-500/10 border-red-500/30'
+              }`}>
+                <div className="flex items-center gap-2 mb-2">
+                  {isCorrect ? (
+                    <>
+                      <Check className="w-5 h-5 text-green-500" />
+                      <span className="font-semibold text-green-400">Correct!</span>
+                    </>
+                  ) : (
+                    <>
+                      <X className="w-5 h-5 text-red-500" />
+                      <span className="font-semibold text-red-400">Not quite right</span>
+                    </>
+                  )}
+                </div>
+                {currentExercise.explanation && (
+                  <p className="text-sm text-slate-300">{currentExercise.explanation}</p>
+                )}
+                {!isCorrect && (
+                  <p className="text-sm text-slate-300 mt-2">
+                    <strong>Correct answer:</strong> {Array.isArray(currentExercise.correctAnswer) ? currentExercise.correctAnswer[0] : currentExercise.correctAnswer}
+                  </p>
+                )}
+              </div>
+            )}
+
+            {/* Action Buttons */}
+            <div className="mt-8 flex items-center justify-between">
+              <Button
+                variant="outline"
+                className="border-slate-600 text-slate-300 hover:bg-slate-700"
+                onClick={handlePreviousExercise}
+                disabled={currentExerciseIndex === 0}
+              >
+                <ChevronLeft className="w-4 h-4 mr-2" />
+                Previous
+              </Button>
+
+              {!isAnswered ? (
+                <Button
+                  className={`${isEnglish ? 'bg-blue-600 hover:bg-blue-700' : 'bg-emerald-600 hover:bg-emerald-700'}`}
+                  onClick={() => handleSubmitAnswer(currentExercise.id)}
+                  disabled={!userAnswers[currentExercise.id]}
+                >
+                  Check Answer
+                </Button>
+              ) : currentExerciseIndex < lesson.exercises.length - 1 ? (
+                <Button
+                  className={`${isEnglish ? 'bg-blue-600 hover:bg-blue-700' : 'bg-emerald-600 hover:bg-emerald-700'}`}
+                  onClick={handleNextExercise}
+                >
+                  Next
+                  <ChevronRight className="w-4 h-4 ml-2" />
+                </Button>
+              ) : allCompleted ? (
+                <Button
+                  className="bg-green-600 hover:bg-green-700"
+                  onClick={handleCompleteLesson}
+                >
+                  <Check className="w-4 h-4 mr-2" />
+                  Complete Lesson
+                </Button>
+              ) : (
+                <Button disabled className="bg-slate-700">
+                  Complete all exercises
+                </Button>
+              )}
+            </div>
+          </div>
+
+          {/* Exercise Navigator */}
+          <div className="mt-6 flex justify-center gap-2">
+            {lesson.exercises.map((ex, idx) => (
+              <button
+                key={ex.id}
+                className={`w-8 h-8 rounded-lg text-sm font-medium transition-all ${
+                  idx === currentExerciseIndex
+                    ? isEnglish ? 'bg-blue-600 text-white' : 'bg-emerald-600 text-white'
+                    : showFeedback[ex.id]
+                      ? checkExerciseAnswer(ex.id, ex)
+                        ? 'bg-green-600 text-white'
+                        : 'bg-red-600 text-white'
+                      : 'bg-slate-700 text-slate-400 hover:bg-slate-600'
+                }`}
+                onClick={() => setCurrentExerciseIndex(idx)}
+              >
+                {idx + 1}
+              </button>
+            ))}
+          </div>
+        </main>
+      </div>
+    );
+  }
+
+  // Render Quiz Lesson
+  if (lesson.type === 'quiz' && lesson.quiz) {
+    const { questions } = lesson.quiz;
+    const currentQuestion = questions[currentExerciseIndex];
+    const allQuestionsAnswered = questions.every(q => userAnswers[q.id]);
+
+    return (
+      <div className="min-h-screen bg-[#0D1B2A]">
+        {/* Header */}
+        <header className="sticky top-0 z-10 bg-[#0D1B2A]/95 backdrop-blur-sm border-b border-slate-800">
+          <div className="max-w-4xl mx-auto px-4 py-4 flex items-center justify-between">
+            <div className="flex items-center gap-4">
+              <Button 
+                variant="ghost" 
+                size="icon"
+                className="text-slate-400 hover:text-white"
+                onClick={() => router.push(`/classes/${lesson.classId}`)}
+              >
+                <ArrowLeft className="w-5 h-5" />
+              </Button>
+              <div>
+                <h1 className="text-lg font-bold text-white">{lesson.title}</h1>
+                <div className="flex items-center gap-3 text-sm text-slate-400">
+                  <span className={`flex items-center gap-1 ${typeInfo.color}`}>
+                    <TypeIcon className="w-4 h-4" />
+                    Question {currentExerciseIndex + 1} of {questions.length}
+                  </span>
+                  <span>•</span>
+                  <span>{lesson.xpReward} XP</span>
+                </div>
+              </div>
+            </div>
+            
+            {/* Progress Bar */}
+            <div className="w-32 h-2 bg-slate-700 rounded-full overflow-hidden">
+              <div 
+                className={`h-full ${isEnglish ? 'bg-blue-500' : 'bg-emerald-500'} transition-all duration-300`}
+                style={{ width: `${((currentExerciseIndex + (userAnswers[currentQuestion.id] ? 1 : 0)) / questions.length) * 100}%` }}
+              />
+            </div>
+          </div>
+        </header>
+
+        {/* Quiz Content */}
+        <main className="max-w-2xl mx-auto px-4 py-8">
+          <div className="bg-slate-800/50 rounded-xl border border-slate-700 p-6 md:p-8">
+            {/* Question */}
+            <div className="flex items-center justify-between mb-4">
+              <span className={`text-xs font-medium px-2 py-1 rounded ${isEnglish ? 'bg-blue-500/20 text-blue-400' : 'bg-emerald-500/20 text-emerald-400'}`}>
+                {currentQuestion.points} points
+              </span>
+            </div>
+            
+            <p className="text-xl font-semibold text-white mb-6">{currentQuestion.question}</p>
+
+            {/* Options */}
+            <div className="space-y-3">
+              {currentQuestion.options.map((option, idx) => (
+                <button
+                  key={idx}
+                  className={`w-full text-left px-4 py-3 rounded-lg border-2 transition-all ${
+                    userAnswers[currentQuestion.id] === option
+                      ? isEnglish 
+                        ? 'bg-blue-500/20 border-blue-500 text-blue-400'
+                        : 'bg-emerald-500/20 border-emerald-500 text-emerald-400'
+                      : 'bg-slate-900 border-slate-600 text-slate-300 hover:border-slate-500'
+                  }`}
+                  onClick={() => setUserAnswers({ ...userAnswers, [currentQuestion.id]: option })}
+                >
+                  <span className={`inline-flex items-center justify-center w-6 h-6 mr-3 rounded-full border-2 text-sm ${
+                    userAnswers[currentQuestion.id] === option
+                      ? isEnglish ? 'border-blue-400' : 'border-emerald-400'
+                      : 'border-slate-500'
+                  }`}>
+                    {String.fromCharCode(65 + idx)}
+                  </span>
+                  {option}
+                </button>
+              ))}
+            </div>
+
+            {/* Navigation */}
+            <div className="mt-8 flex items-center justify-between">
+              <Button
+                variant="outline"
+                className="border-slate-600 text-slate-300 hover:bg-slate-700"
+                onClick={handlePreviousExercise}
+                disabled={currentExerciseIndex === 0}
+              >
+                <ChevronLeft className="w-4 h-4 mr-2" />
+                Previous
+              </Button>
+
+              {currentExerciseIndex < questions.length - 1 ? (
+                <Button
+                  className={`${isEnglish ? 'bg-blue-600 hover:bg-blue-700' : 'bg-emerald-600 hover:bg-emerald-700'}`}
+                  onClick={handleNextExercise}
+                  disabled={!userAnswers[currentQuestion.id]}
+                >
+                  Next
+                  <ChevronRight className="w-4 h-4 ml-2" />
+                </Button>
+              ) : (
+                <Button
+                  className="bg-green-600 hover:bg-green-700"
+                  onClick={handleCompleteLesson}
+                  disabled={!allQuestionsAnswered}
+                >
+                  <Check className="w-4 h-4 mr-2" />
+                  Submit Quiz
+                </Button>
+              )}
+            </div>
+
+            {/* Question Navigator */}
+            <div className="mt-8 pt-6 border-t border-slate-700">
+              <p className="text-sm text-slate-400 mb-3">Questions:</p>
+              <div className="flex flex-wrap gap-2">
+                {questions.map((q, idx) => (
+                  <button
+                    key={q.id}
+                    className={`w-8 h-8 rounded-lg text-sm font-medium transition-all ${
+                      idx === currentExerciseIndex
+                        ? isEnglish ? 'bg-blue-600 text-white' : 'bg-emerald-600 text-white'
+                        : userAnswers[q.id]
+                          ? 'bg-slate-600 text-white'
+                          : 'bg-slate-800 text-slate-400 hover:bg-slate-700'
+                    }`}
+                    onClick={() => setCurrentExerciseIndex(idx)}
+                  >
+                    {idx + 1}
+                  </button>
+                ))}
+              </div>
+            </div>
+          </div>
+        </main>
+      </div>
+    );
+  }
+
+  // Fallback
+  return (
+    <div className="min-h-screen flex items-center justify-center bg-[#0D1B2A]">
+      <p className="text-white">Loading lesson...</p>
     </div>
   );
+}
+
+// Helper function to format inline markdown (bold, italic, code, links)
+function formatInlineMarkdown(text: string): string {
+  return text
+    // Bold: **text** or __text__
+    .replace(/\*\*(.+?)\*\*/g, '<strong class="text-white font-semibold">$1</strong>')
+    .replace(/__(.+?)__/g, '<strong class="text-white font-semibold">$1</strong>')
+    // Italic: *text* or _text_
+    .replace(/\*(.+?)\*/g, '<em>$1</em>')
+    .replace(/_(.+?)_/g, '<em>$1</em>')
+    // Inline code: `code`
+    .replace(/`(.+?)`/g, '<code class="bg-slate-900/50 text-blue-400 px-1.5 py-0.5 rounded text-sm">$1</code>')
+    // Links: [text](url)
+    .replace(/\[(.+?)\]\((.+?)\)/g, '<a href="$2" class="text-blue-400 hover:underline" target="_blank" rel="noopener">$1</a>');
 }

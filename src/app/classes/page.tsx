@@ -1,46 +1,64 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useMemo } from 'react';
 import { CollapsibleSidebar } from '@/components/layout/collapsible-sidebar';
 import { ClassCard, ClassStatus } from '@/components/learning/class-card';
 import { getClassesByTrack, trackConfig, Track, ClassData } from '@/config/classes';
 import { BookOpen, Sparkles, Target } from 'lucide-react';
-
-// Mock user progress - in production, fetch from Convex
-interface ClassProgress {
-  classId: string;
-  status: ClassStatus;
-  progress: number;
-  stars: 0 | 1 | 2 | 3;
-}
-
-// Simulated progress data for demo
-const mockProgress: Record<string, ClassProgress> = {
-  'eng-1': { classId: 'eng-1', status: 'completed', progress: 100, stars: 3 },
-  'eng-2': { classId: 'eng-2', status: 'completed', progress: 100, stars: 2 },
-  'eng-3': { classId: 'eng-3', status: 'in-progress', progress: 60, stars: 0 },
-  'cs-1': { classId: 'cs-1', status: 'completed', progress: 100, stars: 3 },
-  'cs-2': { classId: 'cs-2', status: 'in-progress', progress: 40, stars: 0 },
-};
+import { useQuery } from 'convex/react';
+import { api } from '../../../convex/_generated/api';
+import { useCurrentUser } from '@/hooks/use-current-user';
 
 export default function ClassesPage() {
   const [selectedTrack, setSelectedTrack] = useState<Track>('english');
+  const { user } = useCurrentUser();
   
   const classes = getClassesByTrack(selectedTrack);
   const config = trackConfig[selectedTrack];
 
+  // Fetch user's class progress from Convex
+  const classProgress = useQuery(
+    api.functions.getClassProgress,
+    user?._id ? { userId: user._id, track: selectedTrack } : 'skip'
+  );
+
+  // Create a progress map for quick lookup
+  const progressMap = useMemo(() => {
+    const map: Record<string, { status: ClassStatus; progress: number; stars: 0 | 1 | 2 | 3 }> = {};
+    
+    if (classProgress) {
+      classProgress.forEach(cp => {
+        map[cp.classId] = {
+          status: cp.status as ClassStatus,
+          progress: cp.lessonsCompleted > 0 
+            ? Math.round((cp.lessonsCompleted / 7) * 100) // 7 lessons per class
+            : 0,
+          stars: (cp.starsEarned || 0) as 0 | 1 | 2 | 3,
+        };
+      });
+    }
+    
+    return map;
+  }, [classProgress]);
+
   // Determine class status based on progress and unlock requirements
   const getClassStatus = (classData: ClassData): { status: ClassStatus; progress: number; stars: 0 | 1 | 2 | 3 } => {
-    const progress = mockProgress[classData.id];
+    const progress = progressMap[classData.id];
     
     // If we have progress data, use it
     if (progress) {
-      return { status: progress.status, progress: progress.progress, stars: progress.stars };
+      return progress;
+    }
+    
+    // Check if this is class 1, 2, or 3 (always available for now)
+    const classNumber = parseInt(classData.id.split('-')[1]);
+    if (classNumber <= 3) {
+      return { status: 'available', progress: 0, stars: 0 };
     }
     
     // Check if previous class is completed (for sequential unlock)
     if (classData.requiredClassId) {
-      const requiredProgress = mockProgress[classData.requiredClassId];
+      const requiredProgress = progressMap[classData.requiredClassId];
       if (!requiredProgress || requiredProgress.status !== 'completed') {
         return { status: 'locked', progress: 0, stars: 0 };
       }
@@ -58,10 +76,8 @@ export default function ClassesPage() {
   };
 
   // Calculate overall progress stats
-  const completedClasses = classes.filter(c => mockProgress[c.id]?.status === 'completed').length;
-  const totalStars = Object.values(mockProgress)
-    .filter(p => classes.some(c => c.id === p.classId))
-    .reduce((sum, p) => sum + p.stars, 0);
+  const completedClasses = Object.values(progressMap).filter(p => p.status === 'completed').length;
+  const totalStars = Object.values(progressMap).reduce((sum, p) => sum + p.stars, 0);
   const maxStars = classes.length * 3;
 
   return (
