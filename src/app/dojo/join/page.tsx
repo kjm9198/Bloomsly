@@ -49,13 +49,13 @@ export default function JoinClassPage() {
   };
 
   return (
-    <div className="ml-64 min-h-screen bg-background">
+    <div className="min-h-screen bg-background">
       {/* Top Navbar */}
       <nav className="sticky top-0 z-40 bg-card border-b border-border shadow-sm">
-        <div className="px-8 py-4 flex items-center justify-between">
+        <div className="px-4 sm:px-8 py-4 flex items-center justify-between">
           <div>
-            <h1 className="text-2xl font-bold text-foreground">Dojo Classes</h1>
-            <p className="text-sm text-muted-foreground mt-1">Join a class to compete with classmates and earn points</p>
+            <h1 className="text-xl sm:text-2xl font-bold text-foreground">Dojo Classes</h1>
+            <p className="text-xs sm:text-sm text-muted-foreground mt-1">Join a class to compete with classmates and earn points</p>
           </div>
 
           <div className="flex items-center gap-4">
@@ -70,7 +70,7 @@ export default function JoinClassPage() {
         </div>
       </nav>
 
-      <div className="p-8 max-w-2xl mx-auto">
+      <div className="p-4 sm:p-8 max-w-2xl mx-auto">
         {/* Join Form Card */}
         <div className="bg-card rounded-xl border border-border shadow-sm p-8">
           <h2 className="text-2xl font-bold text-foreground mb-6">

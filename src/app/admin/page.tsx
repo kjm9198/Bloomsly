@@ -1,0 +1,515 @@
+"use client";
+
+import { useState } from "react";
+import { useQuery, useMutation } from "convex/react";
+import { api } from "../../../convex/_generated/api";
+import { useCurrentUser } from "@/hooks/use-current-user";
+import { useRouter } from "next/navigation";
+import { useI18n } from "@/providers/i18n-provider";
+import { Id } from "../../../convex/_generated/dataModel";
+import {
+  Shield,
+  Users,
+  Search,
+  Check,
+  Zap,
+  ToggleLeft,
+  ToggleRight,
+  RefreshCw,
+  BookOpen,
+  ChevronDown,
+  ChevronUp,
+  Clock,
+  Star,
+  Plus,
+  Eye,
+} from "lucide-react";
+
+interface UserData {
+  _id: Id<"users">;
+  email: string;
+  displayName: string;
+  username: string;
+  ageTrack: "junior" | "senior";
+  createdAt: number;
+  subscription: {
+    status: "none" | "active" | "canceled" | "expired" | "past_due";
+    currentPeriodEnd?: number;
+  };
+  adminOverride?: {
+    hasAccess: boolean;
+    reason: string;
+    grantedAt: number;
+    expiresAt?: number;
+  };
+  progress: {
+    totalXP: number;
+    currentLevel: number;
+  };
+  hasAccess: boolean;
+}
+
+interface Course {
+  _id: Id<"courses">;
+  name: string;
+  description: string;
+  icon: string;
+  color: string;
+  ageTrack: "junior" | "senior";
+  difficulty: "beginner" | "intermediate" | "advanced";
+  totalLessons: number;
+  estimatedHours: number;
+  isPublished: boolean;
+}
+
+interface Lesson {
+  _id: Id<"lessons">;
+  title: string;
+  description: string;
+  type: string;
+  order: number;
+  isFree?: boolean;
+  xpReward: number;
+}
+
+export default function AdminPage() {
+  const { user, isLoading: userLoading } = useCurrentUser();
+  const router = useRouter();
+  const { t, locale } = useI18n();
+  
+  const [searchQuery, setSearchQuery] = useState("");
+  const [filterAccess, setFilterAccess] = useState<"all" | "has-access" | "no-access">("all");
+  const [isUpdating, setIsUpdating] = useState<Id<"users"> | null>(null);
+  const [showUserManagement, setShowUserManagement] = useState(false);
+  const [selectedCourseId, setSelectedCourseId] = useState<Id<"courses"> | null>(null);
+  const [trackFilter, setTrackFilter] = useState<"all" | "junior" | "senior">("all");
+  
+  // Fetch admin data
+  const adminUsers = useQuery(api.subscriptions.adminGetUsers, {});
+  const courses = useQuery(api.subscriptions.getCourses, { language: locale });
+  const selectedCourseLessons = useQuery(
+    api.subscriptions.getCourseLessons,
+    selectedCourseId ? { courseId: selectedCourseId, language: locale } : "skip"
+  );
+  
+  // Mutations
+  const grantAccessMutation = useMutation(api.subscriptions.adminGrantAccess);
+  const revokeAccessMutation = useMutation(api.subscriptions.adminRevokeAccess);
+  const setLessonFreeMutation = useMutation(api.subscriptions.adminSetLessonFree);
+
+  // Redirect non-admins
+  if (!userLoading && user?.role !== "admin") {
+    router.push("/learn");
+    return null;
+  }
+
+  if (userLoading || !adminUsers) {
+    return (
+      <div className="min-h-screen bg-slate-900 flex items-center justify-center">
+        <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-emerald-500" />
+      </div>
+    );
+  }
+
+  // Filter users
+  const filteredUsers = adminUsers.filter((u: UserData) => {
+    const matchesSearch = 
+      u.email.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      u.displayName.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      u.username.toLowerCase().includes(searchQuery.toLowerCase());
+    
+    if (!matchesSearch) return false;
+    
+    if (filterAccess === "all") return true;
+    if (filterAccess === "has-access") return u.hasAccess;
+    if (filterAccess === "no-access") return !u.hasAccess;
+    
+    return true;
+  });
+
+  // Filter courses by track
+  const filteredCourses = courses?.filter((c: Course) => {
+    if (trackFilter === "all") return true;
+    return c.ageTrack === trackFilter;
+  }) || [];
+
+  // Stats
+  const totalUsers = adminUsers.length;
+  const usersWithAccess = adminUsers.filter((u: UserData) => u.hasAccess).length;
+
+  const handleToggleAccess = async (userId: Id<"users">, currentlyHasAccess: boolean) => {
+    setIsUpdating(userId);
+    try {
+      if (currentlyHasAccess) {
+        await revokeAccessMutation({ userId, reason: "Access revoked by admin" });
+      } else {
+        const oneMonthFromNow = Date.now() + (30 * 24 * 60 * 60 * 1000);
+        await grantAccessMutation({ 
+          userId, 
+          reason: "Access granted by admin (1 month)",
+          expiresAt: oneMonthFromNow
+        });
+      }
+    } catch (error) {
+      console.error("Failed to toggle access:", error);
+    }
+    setIsUpdating(null);
+  };
+
+  const handleToggleLessonFree = async (lessonId: Id<"lessons">, currentlyFree: boolean) => {
+    try {
+      await setLessonFreeMutation({ lessonId, isFree: !currentlyFree });
+    } catch (error) {
+      console.error("Failed to toggle lesson free status:", error);
+    }
+  };
+
+  const getColorClasses = (color: string) => {
+    const colors: Record<string, { bg: string; border: string; text: string }> = {
+      emerald: { bg: "bg-emerald-500/20", border: "border-emerald-500/30", text: "text-emerald-400" },
+      blue: { bg: "bg-blue-500/20", border: "border-blue-500/30", text: "text-blue-400" },
+      purple: { bg: "bg-purple-500/20", border: "border-purple-500/30", text: "text-purple-400" },
+      orange: { bg: "bg-orange-500/20", border: "border-orange-500/30", text: "text-orange-400" },
+      amber: { bg: "bg-amber-500/20", border: "border-amber-500/30", text: "text-amber-400" },
+      cyan: { bg: "bg-cyan-500/20", border: "border-cyan-500/30", text: "text-cyan-400" },
+    };
+    return colors[color] || colors.emerald;
+  };
+
+  return (
+    <div className="min-h-screen bg-slate-900 p-4 sm:p-6">
+      <div className="max-w-7xl mx-auto">
+        {/* Header */}
+        <div className="flex items-center justify-between mb-6">
+          <div className="flex items-center gap-3">
+            <div className="p-3 rounded-xl bg-gradient-to-br from-purple-500 to-pink-600">
+              <Shield className="w-6 h-6 text-white" />
+            </div>
+            <div>
+              <h1 className="text-2xl font-bold text-white">{t.admin.title}</h1>
+              <p className="text-slate-400 text-sm">Manage courses and user access</p>
+            </div>
+          </div>
+          
+          {/* Quick Stats */}
+          <div className="hidden sm:flex items-center gap-4">
+            <div className="flex items-center gap-2 px-3 py-1.5 bg-slate-800/50 rounded-lg">
+              <Users className="w-4 h-4 text-blue-400" />
+              <span className="text-white font-medium">{totalUsers}</span>
+              <span className="text-slate-400 text-sm">users</span>
+            </div>
+            <div className="flex items-center gap-2 px-3 py-1.5 bg-emerald-500/20 rounded-lg">
+              <Check className="w-4 h-4 text-emerald-400" />
+              <span className="text-emerald-400 font-medium">{usersWithAccess}</span>
+              <span className="text-emerald-400/70 text-sm">with access</span>
+            </div>
+          </div>
+        </div>
+
+        {/* ============================================ */}
+        {/* COURSES SECTION - Primary Focus */}
+        {/* ============================================ */}
+        <div className="mb-6">
+          <div className="flex items-center justify-between mb-4">
+            <h2 className="text-lg font-bold text-white flex items-center gap-2">
+              <BookOpen className="w-5 h-5 text-emerald-400" />
+              Courses
+            </h2>
+            <div className="flex gap-2">
+              {(["all", "junior", "senior"] as const).map((track) => (
+                <button
+                  key={track}
+                  onClick={() => setTrackFilter(track)}
+                  className={`px-3 py-1.5 rounded-lg text-sm font-medium transition-colors ${
+                    trackFilter === track
+                      ? "bg-emerald-500 text-white"
+                      : "bg-slate-800 text-slate-400 hover:bg-slate-700"
+                  }`}
+                >
+                  {track === "all" ? "All" : track === "junior" ? "🧒 Junior" : "👨‍💻 Senior"}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {/* Courses Grid */}
+          {!courses || courses.length === 0 ? (
+            <div className="bg-slate-800/50 border border-slate-700/50 rounded-xl p-8 text-center">
+              <BookOpen className="w-12 h-12 text-slate-500 mx-auto mb-3" />
+              <h3 className="text-white font-medium mb-2">No courses yet</h3>
+              <p className="text-slate-400 text-sm mb-4">
+                Run seedCourses from the Convex Dashboard to create demo courses.
+              </p>
+              <a
+                href="https://dashboard.convex.dev"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-2 px-4 py-2 bg-emerald-500 text-white rounded-lg font-medium hover:bg-emerald-600 transition-colors"
+              >
+                <Plus className="w-4 h-4" />
+                Open Convex Dashboard
+              </a>
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+              {filteredCourses.map((course: Course) => {
+                const colorClasses = getColorClasses(course.color);
+                const isSelected = selectedCourseId === course._id;
+                
+                return (
+                  <div
+                    key={course._id}
+                    onClick={() => setSelectedCourseId(isSelected ? null : course._id)}
+                    className={`
+                      cursor-pointer rounded-xl border transition-all
+                      ${isSelected 
+                        ? `${colorClasses.bg} ${colorClasses.border} ring-2 ring-offset-2 ring-offset-slate-900 ring-emerald-500` 
+                        : `bg-slate-800/50 border-slate-700/50 hover:${colorClasses.bg} hover:${colorClasses.border}`
+                      }
+                    `}
+                  >
+                    <div className="p-4">
+                      {/* Course Header */}
+                      <div className="flex items-start justify-between mb-3">
+                        <div className="flex items-center gap-3">
+                          <span className="text-3xl">{course.icon}</span>
+                          <div>
+                            <h3 className="text-white font-semibold">{course.name}</h3>
+                            <div className="flex items-center gap-2 mt-1">
+                              <span className={`px-2 py-0.5 rounded text-xs font-medium ${
+                                course.ageTrack === "junior" 
+                                  ? "bg-orange-500/20 text-orange-400"
+                                  : "bg-blue-500/20 text-blue-400"
+                              }`}>
+                                {course.ageTrack === "junior" ? "Junior" : "Senior"}
+                              </span>
+                              <span className={`px-2 py-0.5 rounded text-xs font-medium ${colorClasses.bg} ${colorClasses.text}`}>
+                                {course.difficulty}
+                              </span>
+                            </div>
+                          </div>
+                        </div>
+                        {course.isPublished ? (
+                          <span className="px-2 py-1 bg-emerald-500/20 text-emerald-400 rounded text-xs font-medium">
+                            Live
+                          </span>
+                        ) : (
+                          <span className="px-2 py-1 bg-slate-600/50 text-slate-400 rounded text-xs font-medium">
+                            Draft
+                          </span>
+                        )}
+                      </div>
+                      
+                      {/* Course Description */}
+                      <p className="text-slate-400 text-sm mb-3 line-clamp-2">{course.description}</p>
+                      
+                      {/* Course Stats */}
+                      <div className="flex items-center gap-4 text-xs text-slate-400">
+                        <div className="flex items-center gap-1">
+                          <BookOpen className="w-3.5 h-3.5" />
+                          <span>{course.totalLessons} lessons</span>
+                        </div>
+                        <div className="flex items-center gap-1">
+                          <Clock className="w-3.5 h-3.5" />
+                          <span>{course.estimatedHours}h</span>
+                        </div>
+                      </div>
+                      
+                      {/* Expand indicator */}
+                      <div className="flex items-center justify-center mt-3 pt-3 border-t border-slate-700/50">
+                        <span className={`text-xs ${colorClasses.text} flex items-center gap-1`}>
+                          {isSelected ? (
+                            <>Hide lessons <ChevronUp className="w-3 h-3" /></>
+                          ) : (
+                            <>View lessons <ChevronDown className="w-3 h-3" /></>
+                          )}
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </div>
+
+        {/* ============================================ */}
+        {/* LESSONS PANEL - Shows when course selected */}
+        {/* ============================================ */}
+        {selectedCourseId && selectedCourseLessons && (
+          <div className="mb-6 bg-slate-800/50 border border-slate-700/50 rounded-xl overflow-hidden">
+            <div className="p-4 border-b border-slate-700/50 flex items-center justify-between">
+              <h3 className="text-white font-semibold flex items-center gap-2">
+                <Eye className="w-4 h-4 text-emerald-400" />
+                Lessons in this course
+              </h3>
+              <span className="text-slate-400 text-sm">{selectedCourseLessons.length} lessons</span>
+            </div>
+            
+            <div className="divide-y divide-slate-700/50">
+              {selectedCourseLessons.length === 0 ? (
+                <div className="p-6 text-center text-slate-400">
+                  No lessons in this course yet.
+                </div>
+              ) : (
+                selectedCourseLessons.map((lesson: Lesson, index: number) => (
+                  <div key={lesson._id} className="p-4 flex items-center justify-between gap-4 hover:bg-slate-700/20">
+                    <div className="flex items-center gap-3 min-w-0">
+                      <span className="w-8 h-8 rounded-lg bg-slate-700 flex items-center justify-center text-slate-400 text-sm font-medium shrink-0">
+                        {index + 1}
+                      </span>
+                      <div className="min-w-0">
+                        <div className="flex items-center gap-2">
+                          <span className="text-white font-medium truncate">{lesson.title}</span>
+                          <span className={`px-2 py-0.5 rounded text-xs font-medium ${
+                            lesson.type === "quiz" ? "bg-purple-500/20 text-purple-400" :
+                            lesson.type === "python_challenge" ? "bg-cyan-500/20 text-cyan-400" :
+                            "bg-emerald-500/20 text-emerald-400"
+                          }`}>
+                            {lesson.type.replace("_", " ")}
+                          </span>
+                        </div>
+                        <p className="text-slate-400 text-sm truncate">{lesson.description}</p>
+                      </div>
+                    </div>
+                    
+                    <div className="flex items-center gap-3 shrink-0">
+                      <div className="flex items-center gap-1 text-yellow-400">
+                        <Zap className="w-4 h-4" />
+                        <span className="text-sm font-medium">{lesson.xpReward}</span>
+                      </div>
+                      
+                      {/* Free/Demo Toggle */}
+                      <button
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          handleToggleLessonFree(lesson._id, lesson.isFree || false);
+                        }}
+                        className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-medium transition-colors ${
+                          lesson.isFree 
+                            ? "bg-amber-500/20 text-amber-400 hover:bg-amber-500/30" 
+                            : "bg-slate-700 text-slate-400 hover:bg-slate-600"
+                        }`}
+                      >
+                        <Star className={`w-4 h-4 ${lesson.isFree ? "fill-amber-400" : ""}`} />
+                        {lesson.isFree ? "Demo" : "Paid"}
+                      </button>
+                    </div>
+                  </div>
+                ))
+              )}
+            </div>
+          </div>
+        )}
+
+        {/* ============================================ */}
+        {/* USER MANAGEMENT - Collapsible Section */}
+        {/* ============================================ */}
+        <div className="bg-slate-800/50 border border-slate-700/50 rounded-xl overflow-hidden">
+          {/* Collapsible Header */}
+          <button
+            onClick={() => setShowUserManagement(!showUserManagement)}
+            className="w-full p-4 flex items-center justify-between hover:bg-slate-700/20 transition-colors"
+          >
+            <div className="flex items-center gap-3">
+              <Users className="w-5 h-5 text-blue-400" />
+              <span className="text-white font-semibold">User Access Management</span>
+              <span className="px-2 py-0.5 bg-slate-700 text-slate-300 rounded text-sm">
+                {usersWithAccess}/{totalUsers} with access
+              </span>
+            </div>
+            {showUserManagement ? (
+              <ChevronUp className="w-5 h-5 text-slate-400" />
+            ) : (
+              <ChevronDown className="w-5 h-5 text-slate-400" />
+            )}
+          </button>
+          
+          {/* Collapsible Content */}
+          {showUserManagement && (
+            <>
+              {/* Search & Filter */}
+              <div className="p-4 border-t border-slate-700/50 flex flex-col sm:flex-row gap-3">
+                <div className="relative flex-1">
+                  <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-slate-400" />
+                  <input
+                    type="text"
+                    placeholder="Search users..."
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                    className="w-full pl-9 pr-4 py-2 bg-slate-700/50 border border-slate-600 rounded-lg text-white text-sm placeholder-slate-400 focus:outline-none focus:border-emerald-500"
+                  />
+                </div>
+                <div className="flex gap-2">
+                  {(["all", "has-access", "no-access"] as const).map((filter) => (
+                    <button
+                      key={filter}
+                      onClick={() => setFilterAccess(filter)}
+                      className={`px-3 py-2 rounded-lg text-sm font-medium transition-colors ${
+                        filterAccess === filter
+                          ? "bg-emerald-500 text-white"
+                          : "bg-slate-700 text-slate-400 hover:bg-slate-600"
+                      }`}
+                    >
+                      {filter === "all" ? "All" : filter === "has-access" ? "✓" : "✗"}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              {/* Users List - Compact */}
+              <div className="max-h-96 overflow-y-auto">
+                {filteredUsers.length === 0 ? (
+                  <div className="p-6 text-center text-slate-400">
+                    No users found.
+                  </div>
+                ) : (
+                  <div className="divide-y divide-slate-700/50">
+                    {filteredUsers.map((u: UserData) => (
+                      <div key={u._id} className="px-4 py-3 flex items-center justify-between gap-3 hover:bg-slate-700/20">
+                        <div className="flex items-center gap-3 min-w-0">
+                          <div className="w-8 h-8 rounded-full bg-gradient-to-br from-emerald-500 to-teal-600 flex items-center justify-center text-white font-bold text-sm shrink-0">
+                            {u.displayName[0]?.toUpperCase()}
+                          </div>
+                          <div className="min-w-0">
+                            <p className="text-white text-sm font-medium truncate">{u.displayName}</p>
+                            <p className="text-slate-400 text-xs truncate">{u.email}</p>
+                          </div>
+                        </div>
+                        
+                        <div className="flex items-center gap-2 shrink-0">
+                          {u.hasAccess && u.adminOverride?.expiresAt && (
+                            <span className="text-xs text-slate-500 hidden sm:inline">
+                              {new Date(u.adminOverride.expiresAt).toLocaleDateString()}
+                            </span>
+                          )}
+                          <button
+                            onClick={() => handleToggleAccess(u._id, u.hasAccess)}
+                            disabled={isUpdating === u._id}
+                            className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-medium transition-all ${
+                              u.hasAccess
+                                ? "bg-emerald-500/20 text-emerald-400 hover:bg-emerald-500/30"
+                                : "bg-slate-700 text-slate-400 hover:bg-slate-600"
+                            } ${isUpdating === u._id ? "opacity-50" : ""}`}
+                          >
+                            {isUpdating === u._id ? (
+                              <RefreshCw className="w-4 h-4 animate-spin" />
+                            ) : u.hasAccess ? (
+                              <ToggleRight className="w-4 h-4" />
+                            ) : (
+                              <ToggleLeft className="w-4 h-4" />
+                            )}
+                          </button>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            </>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}

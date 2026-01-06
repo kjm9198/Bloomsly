@@ -1,0 +1,850 @@
+// ============================================
+// Internationalization (i18n) System
+// Centralized translations for the learning platform
+// ============================================
+
+export type Locale = 'en' | 'vi' | 'pl';
+
+export interface Translations {
+  // Common UI elements
+  common: {
+    welcome: string;
+    welcomeBack: string;
+    loading: string;
+    error: string;
+    success: string;
+    save: string;
+    cancel: string;
+    confirm: string;
+    delete: string;
+    edit: string;
+    back: string;
+    next: string;
+    previous: string;
+    submit: string;
+    close: string;
+    search: string;
+    filter: string;
+    sortBy: string;
+    viewAll: string;
+    seeMore: string;
+    seeLess: string;
+  };
+  
+  // Navigation
+  nav: {
+    dashboard: string;
+    classes: string;
+    game: string;
+    achievements: string;
+    dojoClasses: string;
+    teacher: string;
+    profile: string;
+    settings: string;
+    signOut: string;
+    learningTrack: string;
+    interfaceLanguage: string;
+  };
+  
+  // Dashboard/Learn page
+  dashboard: {
+    title: string;
+    subtitle: string;
+    continueLesson: string;
+    startLesson: string;
+    yourProgress: string;
+    recentActivity: string;
+    streak: string;
+    streakDays: string;
+    dayStreak: string;
+    totalXP: string;
+    level: string;
+    lessonsCompleted: string;
+    classesCompleted: string;
+    xpToNextLevel: string;
+    keepItUp: string;
+    startYourStreak: string;
+  };
+  
+  // Lessons
+  lessons: {
+    chapter: string;
+    lesson: string;
+    quiz: string;
+    exercise: string;
+    theory: string;
+    practice: string;
+    vocabulary: string;
+    grammar: string;
+    reading: string;
+    writing: string;
+    listening: string;
+    speaking: string;
+    checkAnswer: string;
+    showHint: string;
+    tryAgain: string;
+    correct: string;
+    incorrect: string;
+    completed: string;
+    inProgress: string;
+    locked: string;
+    available: string;
+    xpEarned: string;
+    starsEarned: string;
+    perfectScore: string;
+    goodJob: string;
+    keepPracticing: string;
+    questionOf: string;
+    score: string;
+    timeSpent: string;
+    minutes: string;
+  };
+  
+  // Classes
+  classes: {
+    title: string;
+    allClasses: string;
+    myClasses: string;
+    classProgress: string;
+    lessonsCount: string;
+    estimatedTime: string;
+    xpReward: string;
+    startClass: string;
+    continueClass: string;
+    reviewClass: string;
+    classCompleted: string;
+    starsNeeded: string;
+  };
+  
+  // Achievements & Profile
+  achievements: {
+    title: string;
+    totalStars: string;
+    badges: string;
+    recentAchievements: string;
+    allAchievements: string;
+    unlocked: string;
+    locked: string;
+    progress: string;
+  };
+  
+  // Settings
+  settings: {
+    title: string;
+    account: string;
+    preferences: string;
+    notifications: string;
+    language: string;
+    interfaceLanguage: string;
+    learningLanguage: string;
+    theme: string;
+    darkMode: string;
+    lightMode: string;
+    systemMode: string;
+    dailyGoal: string;
+    soundEffects: string;
+  };
+  
+  // Dojo Classes
+  dojo: {
+    title: string;
+    joinClass: string;
+    createClass: string;
+    classCode: string;
+    enterCode: string;
+    students: string;
+    teacher: string;
+    points: string;
+    leaderboard: string;
+    awardPoints: string;
+  };
+  
+  // Errors
+  errors: {
+    notFound: string;
+    unauthorized: string;
+    serverError: string;
+    networkError: string;
+    invalidInput: string;
+    tryAgainLater: string;
+  };
+  
+  // Subscribe/Pricing page
+  subscribe: {
+    pro: string;
+    unlockPotential: string;
+    unlimitedAccess: string;
+    allCourses: string;
+    allCoursesDesc: string;
+    pythonChallenges: string;
+    pythonChallengesDesc: string;
+    unlimitedProgress: string;
+    unlimitedProgressDesc: string;
+    newContent: string;
+    newContentDesc: string;
+    lifetimeUpdates: string;
+    lifetimeUpdatesDesc: string;
+    fullAccess: string;
+    perMonth: string;
+    contactToStart: string;
+    howToSubscribe: string;
+    contactInfo: string;
+    contactForAccess: string;
+    youHaveAccess: string;
+    enjoyUnlimited: string;
+    goToCourses: string;
+    securePayment: string;
+    secureInfo: string;
+  };
+  
+  // Courses page
+  courses: {
+    title: string;
+    juniorTrack: string;
+    seniorTrack: string;
+    ages: string;
+    unlockAll: string;
+    start: string;
+    continue: string;
+    completed: string;
+    locked: string;
+    lessons: string;
+  };
+  
+  // Admin page
+  admin: {
+    title: string;
+    userManagement: string;
+    grantAccess: string;
+    revokeAccess: string;
+    email: string;
+    status: string;
+    actions: string;
+    searchUsers: string;
+    noUsers: string;
+    accessGranted: string;
+    accessRevoked: string;
+  };
+}
+
+// English translations (default)
+export const en: Translations = {
+  common: {
+    welcome: 'Welcome',
+    welcomeBack: 'Welcome back',
+    loading: 'Loading...',
+    error: 'Error',
+    success: 'Success',
+    save: 'Save',
+    cancel: 'Cancel',
+    confirm: 'Confirm',
+    delete: 'Delete',
+    edit: 'Edit',
+    back: 'Back',
+    next: 'Next',
+    previous: 'Previous',
+    submit: 'Submit',
+    close: 'Close',
+    search: 'Search',
+    filter: 'Filter',
+    sortBy: 'Sort by',
+    viewAll: 'View all',
+    seeMore: 'See more',
+    seeLess: 'See less',
+  },
+  nav: {
+    dashboard: 'Dashboard',
+    classes: 'Classes',
+    game: 'Game',
+    achievements: 'Achievements',
+    dojoClasses: 'Dojo Classes',
+    teacher: 'Teacher',
+    profile: 'Profile',
+    settings: 'Settings',
+    signOut: 'Sign out',
+    learningTrack: 'Learning Track',
+    interfaceLanguage: 'Language',
+  },
+  dashboard: {
+    title: 'Learn',
+    subtitle: 'Continue your learning journey',
+    continueLesson: 'Continue',
+    startLesson: 'Start',
+    yourProgress: 'Your Progress',
+    recentActivity: 'Recent Activity',
+    streak: 'Streak',
+    streakDays: 'days',
+    dayStreak: 'day streak!',
+    totalXP: 'Total XP',
+    level: 'Level',
+    lessonsCompleted: 'Lessons completed',
+    classesCompleted: 'Classes completed',
+    xpToNextLevel: 'XP to next level',
+    keepItUp: 'Keep it up!',
+    startYourStreak: 'Start your streak today!',
+  },
+  lessons: {
+    chapter: 'Chapter',
+    lesson: 'Lesson',
+    quiz: 'Quiz',
+    exercise: 'Exercise',
+    theory: 'Theory',
+    practice: 'Practice',
+    vocabulary: 'Vocabulary',
+    grammar: 'Grammar',
+    reading: 'Reading',
+    writing: 'Writing',
+    listening: 'Listening',
+    speaking: 'Speaking',
+    checkAnswer: 'Check Answer',
+    showHint: 'Show Hint',
+    tryAgain: 'Try Again',
+    correct: 'Correct!',
+    incorrect: 'Incorrect',
+    completed: 'Completed',
+    inProgress: 'In Progress',
+    locked: 'Locked',
+    available: 'Available',
+    xpEarned: 'XP Earned',
+    starsEarned: 'Stars Earned',
+    perfectScore: 'Perfect Score!',
+    goodJob: 'Good job!',
+    keepPracticing: 'Keep practicing!',
+    questionOf: 'Question {current} of {total}',
+    score: 'Score',
+    timeSpent: 'Time spent',
+    minutes: 'minutes',
+  },
+  classes: {
+    title: 'Classes',
+    allClasses: 'All Classes',
+    myClasses: 'My Classes',
+    classProgress: 'Class Progress',
+    lessonsCount: '{count} lessons',
+    estimatedTime: '{minutes} min',
+    xpReward: '{xp} XP',
+    startClass: 'Start Class',
+    continueClass: 'Continue',
+    reviewClass: 'Review',
+    classCompleted: 'Class Completed!',
+    starsNeeded: '{stars} stars needed',
+  },
+  achievements: {
+    title: 'Achievements',
+    totalStars: 'Total Stars',
+    badges: 'Badges',
+    recentAchievements: 'Recent Achievements',
+    allAchievements: 'All Achievements',
+    unlocked: 'Unlocked',
+    locked: 'Locked',
+    progress: 'Progress',
+  },
+  settings: {
+    title: 'Settings',
+    account: 'Account',
+    preferences: 'Preferences',
+    notifications: 'Notifications',
+    language: 'Language',
+    interfaceLanguage: 'Interface Language',
+    learningLanguage: 'Learning Language',
+    theme: 'Theme',
+    darkMode: 'Dark Mode',
+    lightMode: 'Light Mode',
+    systemMode: 'System',
+    dailyGoal: 'Daily Goal',
+    soundEffects: 'Sound Effects',
+  },
+  dojo: {
+    title: 'Dojo Classes',
+    joinClass: 'Join Class',
+    createClass: 'Create Class',
+    classCode: 'Class Code',
+    enterCode: 'Enter class code',
+    students: 'Students',
+    teacher: 'Teacher',
+    points: 'Points',
+    leaderboard: 'Leaderboard',
+    awardPoints: 'Award Points',
+  },
+  errors: {
+    notFound: 'Page not found',
+    unauthorized: 'You are not authorized to view this page',
+    serverError: 'Something went wrong',
+    networkError: 'Network error. Please check your connection.',
+    invalidInput: 'Invalid input',
+    tryAgainLater: 'Please try again later',
+  },
+  subscribe: {
+    pro: 'Sproutly Pro',
+    unlockPotential: 'Unlock Your Full Potential',
+    unlimitedAccess: 'Get unlimited access to all courses, challenges, and new content.',
+    allCourses: 'All Courses',
+    allCoursesDesc: 'Access every course in Junior & Senior tracks',
+    pythonChallenges: 'Python Challenges',
+    pythonChallengesDesc: 'Interactive robot coding exercises',
+    unlimitedProgress: 'Unlimited Progress',
+    unlimitedProgressDesc: 'Learn at your own pace, no limits',
+    newContent: 'New Content',
+    newContentDesc: 'Get access to new courses as they are released',
+    lifetimeUpdates: 'Lifetime Updates',
+    lifetimeUpdatesDesc: 'Once unlocked, enjoy continuous improvements',
+    fullAccess: 'Full Access',
+    perMonth: '/month',
+    contactToStart: 'Contact to get started',
+    howToSubscribe: 'How to Subscribe',
+    contactInfo: 'Contact us to arrange payment and get your account unlocked within 24 hours.',
+    contactForAccess: 'Contact for Access',
+    youHaveAccess: 'You have full access!',
+    enjoyUnlimited: 'Enjoy unlimited access to all courses. Happy learning!',
+    goToCourses: 'Go to Courses',
+    securePayment: 'Secure Payment',
+    secureInfo: 'Your access is activated instantly after confirmation.',
+  },
+  courses: {
+    title: 'Courses',
+    juniorTrack: 'Junior Track',
+    seniorTrack: 'Senior Track',
+    ages: 'Ages',
+    unlockAll: 'Unlock All Courses',
+    start: 'Start',
+    continue: 'Continue',
+    completed: 'Completed',
+    locked: 'Locked',
+    lessons: 'lessons',
+  },
+  admin: {
+    title: 'Admin Dashboard',
+    userManagement: 'User Management',
+    grantAccess: 'Grant Access',
+    revokeAccess: 'Revoke Access',
+    email: 'Email',
+    status: 'Status',
+    actions: 'Actions',
+    searchUsers: 'Search users...',
+    noUsers: 'No users found',
+    accessGranted: 'Access granted successfully',
+    accessRevoked: 'Access revoked successfully',
+  },
+};
+
+// Vietnamese translations
+export const vi: Translations = {
+  common: {
+    welcome: 'Chào mừng',
+    welcomeBack: 'Chào mừng trở lại',
+    loading: 'Đang tải...',
+    error: 'Lỗi',
+    success: 'Thành công',
+    save: 'Lưu',
+    cancel: 'Hủy',
+    confirm: 'Xác nhận',
+    delete: 'Xóa',
+    edit: 'Chỉnh sửa',
+    back: 'Quay lại',
+    next: 'Tiếp theo',
+    previous: 'Trước đó',
+    submit: 'Gửi',
+    close: 'Đóng',
+    search: 'Tìm kiếm',
+    filter: 'Lọc',
+    sortBy: 'Sắp xếp theo',
+    viewAll: 'Xem tất cả',
+    seeMore: 'Xem thêm',
+    seeLess: 'Thu gọn',
+  },
+  nav: {
+    dashboard: 'Bảng điều khiển',
+    classes: 'Lớp học',
+    game: 'Trò chơi',
+    achievements: 'Thành tích',
+    dojoClasses: 'Lớp Dojo',
+    teacher: 'Giáo viên',
+    profile: 'Hồ sơ',
+    settings: 'Cài đặt',
+    signOut: 'Đăng xuất',
+    learningTrack: 'Lộ trình học',
+    interfaceLanguage: 'Ngôn ngữ',
+  },
+  dashboard: {
+    title: 'Học',
+    subtitle: 'Tiếp tục hành trình học tập của bạn',
+    continueLesson: 'Tiếp tục',
+    startLesson: 'Bắt đầu',
+    yourProgress: 'Tiến độ của bạn',
+    recentActivity: 'Hoạt động gần đây',
+    streak: 'Chuỗi ngày',
+    streakDays: 'ngày',
+    dayStreak: 'ngày liên tiếp!',
+    totalXP: 'Tổng XP',
+    level: 'Cấp độ',
+    lessonsCompleted: 'Bài học đã hoàn thành',
+    classesCompleted: 'Lớp đã hoàn thành',
+    xpToNextLevel: 'XP đến cấp tiếp theo',
+    keepItUp: 'Tiếp tục phát huy!',
+    startYourStreak: 'Bắt đầu chuỗi ngày hôm nay!',
+  },
+  lessons: {
+    chapter: 'Chương',
+    lesson: 'Bài học',
+    quiz: 'Bài kiểm tra',
+    exercise: 'Bài tập',
+    theory: 'Lý thuyết',
+    practice: 'Thực hành',
+    vocabulary: 'Từ vựng',
+    grammar: 'Ngữ pháp',
+    reading: 'Đọc hiểu',
+    writing: 'Viết',
+    listening: 'Nghe',
+    speaking: 'Nói',
+    checkAnswer: 'Kiểm tra đáp án',
+    showHint: 'Hiện gợi ý',
+    tryAgain: 'Thử lại',
+    correct: 'Đúng rồi!',
+    incorrect: 'Sai rồi',
+    completed: 'Hoàn thành',
+    inProgress: 'Đang học',
+    locked: 'Đã khóa',
+    available: 'Có sẵn',
+    xpEarned: 'XP đạt được',
+    starsEarned: 'Sao đạt được',
+    perfectScore: 'Điểm tuyệt đối!',
+    goodJob: 'Làm tốt lắm!',
+    keepPracticing: 'Tiếp tục luyện tập!',
+    questionOf: 'Câu hỏi {current}/{total}',
+    score: 'Điểm',
+    timeSpent: 'Thời gian',
+    minutes: 'phút',
+  },
+  classes: {
+    title: 'Lớp học',
+    allClasses: 'Tất cả lớp',
+    myClasses: 'Lớp của tôi',
+    classProgress: 'Tiến độ lớp',
+    lessonsCount: '{count} bài học',
+    estimatedTime: '{minutes} phút',
+    xpReward: '{xp} XP',
+    startClass: 'Bắt đầu lớp',
+    continueClass: 'Tiếp tục',
+    reviewClass: 'Ôn tập',
+    classCompleted: 'Hoàn thành lớp!',
+    starsNeeded: 'Cần {stars} sao',
+  },
+  achievements: {
+    title: 'Thành tích',
+    totalStars: 'Tổng số sao',
+    badges: 'Huy hiệu',
+    recentAchievements: 'Thành tích gần đây',
+    allAchievements: 'Tất cả thành tích',
+    unlocked: 'Đã mở khóa',
+    locked: 'Đã khóa',
+    progress: 'Tiến độ',
+  },
+  settings: {
+    title: 'Cài đặt',
+    account: 'Tài khoản',
+    preferences: 'Tùy chọn',
+    notifications: 'Thông báo',
+    language: 'Ngôn ngữ',
+    interfaceLanguage: 'Ngôn ngữ giao diện',
+    learningLanguage: 'Ngôn ngữ học',
+    theme: 'Giao diện',
+    darkMode: 'Chế độ tối',
+    lightMode: 'Chế độ sáng',
+    systemMode: 'Hệ thống',
+    dailyGoal: 'Mục tiêu hàng ngày',
+    soundEffects: 'Hiệu ứng âm thanh',
+  },
+  dojo: {
+    title: 'Lớp Dojo',
+    joinClass: 'Tham gia lớp',
+    createClass: 'Tạo lớp',
+    classCode: 'Mã lớp',
+    enterCode: 'Nhập mã lớp',
+    students: 'Học sinh',
+    teacher: 'Giáo viên',
+    points: 'Điểm',
+    leaderboard: 'Bảng xếp hạng',
+    awardPoints: 'Thưởng điểm',
+  },
+  errors: {
+    notFound: 'Không tìm thấy trang',
+    unauthorized: 'Bạn không có quyền xem trang này',
+    serverError: 'Đã xảy ra lỗi',
+    networkError: 'Lỗi mạng. Vui lòng kiểm tra kết nối.',
+    invalidInput: 'Đầu vào không hợp lệ',
+    tryAgainLater: 'Vui lòng thử lại sau',
+  },
+  subscribe: {
+    pro: 'Sproutly Pro',
+    unlockPotential: 'Mở Khóa Tiềm Năng Của Bạn',
+    unlimitedAccess: 'Truy cập không giới hạn tất cả khóa học, thử thách và nội dung mới.',
+    allCourses: 'Tất Cả Khóa Học',
+    allCoursesDesc: 'Truy cập mọi khóa học Junior & Senior',
+    pythonChallenges: 'Thử Thách Python',
+    pythonChallengesDesc: 'Bài tập lập trình robot tương tác',
+    unlimitedProgress: 'Tiến Độ Không Giới Hạn',
+    unlimitedProgressDesc: 'Học theo tốc độ của bạn, không giới hạn',
+    newContent: 'Nội Dung Mới',
+    newContentDesc: 'Nhận quyền truy cập các khóa học mới khi phát hành',
+    lifetimeUpdates: 'Cập Nhật Trọn Đời',
+    lifetimeUpdatesDesc: 'Khi đã mở khóa, tận hưởng các cải tiến liên tục',
+    fullAccess: 'Truy Cập Đầy Đủ',
+    perMonth: '/tháng',
+    contactToStart: 'Liên hệ để bắt đầu',
+    howToSubscribe: 'Cách Đăng Ký',
+    contactInfo: 'Liên hệ chúng tôi để sắp xếp thanh toán và tài khoản của bạn sẽ được mở khóa trong 24 giờ.',
+    contactForAccess: 'Liên Hệ Để Truy Cập',
+    youHaveAccess: 'Bạn đã có quyền truy cập đầy đủ!',
+    enjoyUnlimited: 'Tận hưởng quyền truy cập không giới hạn tất cả khóa học. Chúc bạn học vui vẻ!',
+    goToCourses: 'Đi Đến Khóa Học',
+    securePayment: 'Thanh Toán An Toàn',
+    secureInfo: 'Quyền truy cập của bạn được kích hoạt ngay sau khi xác nhận.',
+  },
+  courses: {
+    title: 'Khóa Học',
+    juniorTrack: 'Lộ Trình Junior',
+    seniorTrack: 'Lộ Trình Senior',
+    ages: 'Độ tuổi',
+    unlockAll: 'Mở Khóa Tất Cả Khóa Học',
+    start: 'Bắt Đầu',
+    continue: 'Tiếp Tục',
+    completed: 'Hoàn Thành',
+    locked: 'Đã Khóa',
+    lessons: 'bài học',
+  },
+  admin: {
+    title: 'Bảng Điều Khiển Quản Trị',
+    userManagement: 'Quản Lý Người Dùng',
+    grantAccess: 'Cấp Quyền Truy Cập',
+    revokeAccess: 'Thu Hồi Quyền Truy Cập',
+    email: 'Email',
+    status: 'Trạng Thái',
+    actions: 'Hành Động',
+    searchUsers: 'Tìm kiếm người dùng...',
+    noUsers: 'Không tìm thấy người dùng',
+    accessGranted: 'Đã cấp quyền truy cập thành công',
+    accessRevoked: 'Đã thu hồi quyền truy cập thành công',
+  },
+};
+
+// Polish translations
+export const pl: Translations = {
+  common: {
+    welcome: 'Witaj',
+    welcomeBack: 'Witaj ponownie',
+    loading: 'Ładowanie...',
+    error: 'Błąd',
+    success: 'Sukces',
+    save: 'Zapisz',
+    cancel: 'Anuluj',
+    confirm: 'Potwierdź',
+    delete: 'Usuń',
+    edit: 'Edytuj',
+    back: 'Wróć',
+    next: 'Dalej',
+    previous: 'Poprzedni',
+    submit: 'Wyślij',
+    close: 'Zamknij',
+    search: 'Szukaj',
+    filter: 'Filtruj',
+    sortBy: 'Sortuj według',
+    viewAll: 'Zobacz wszystko',
+    seeMore: 'Zobacz więcej',
+    seeLess: 'Zobacz mniej',
+  },
+  nav: {
+    dashboard: 'Panel',
+    classes: 'Klasy',
+    game: 'Gra',
+    achievements: 'Osiągnięcia',
+    dojoClasses: 'Klasy Dojo',
+    teacher: 'Nauczyciel',
+    profile: 'Profil',
+    settings: 'Ustawienia',
+    signOut: 'Wyloguj się',
+    learningTrack: 'Ścieżka nauki',
+    interfaceLanguage: 'Język',
+  },
+  dashboard: {
+    title: 'Nauka',
+    subtitle: 'Kontynuuj swoją przygodę z nauką',
+    continueLesson: 'Kontynuuj',
+    startLesson: 'Rozpocznij',
+    yourProgress: 'Twój postęp',
+    recentActivity: 'Ostatnia aktywność',
+    streak: 'Seria',
+    streakDays: 'dni',
+    dayStreak: 'dni serii!',
+    totalXP: 'Łączne XP',
+    level: 'Poziom',
+    lessonsCompleted: 'Ukończone lekcje',
+    classesCompleted: 'Ukończone klasy',
+    xpToNextLevel: 'XP do następnego poziomu',
+    keepItUp: 'Tak trzymaj!',
+    startYourStreak: 'Rozpocznij swoją serię dzisiaj!',
+  },
+  lessons: {
+    chapter: 'Rozdział',
+    lesson: 'Lekcja',
+    quiz: 'Quiz',
+    exercise: 'Ćwiczenie',
+    theory: 'Teoria',
+    practice: 'Praktyka',
+    vocabulary: 'Słownictwo',
+    grammar: 'Gramatyka',
+    reading: 'Czytanie',
+    writing: 'Pisanie',
+    listening: 'Słuchanie',
+    speaking: 'Mówienie',
+    checkAnswer: 'Sprawdź odpowiedź',
+    showHint: 'Pokaż podpowiedź',
+    tryAgain: 'Spróbuj ponownie',
+    correct: 'Poprawnie!',
+    incorrect: 'Niepoprawnie',
+    completed: 'Ukończono',
+    inProgress: 'W trakcie',
+    locked: 'Zablokowane',
+    available: 'Dostępne',
+    xpEarned: 'Zdobyte XP',
+    starsEarned: 'Zdobyte gwiazdki',
+    perfectScore: 'Idealny wynik!',
+    goodJob: 'Świetna robota!',
+    keepPracticing: 'Ćwicz dalej!',
+    questionOf: 'Pytanie {current} z {total}',
+    score: 'Wynik',
+    timeSpent: 'Czas',
+    minutes: 'minut',
+  },
+  classes: {
+    title: 'Klasy',
+    allClasses: 'Wszystkie klasy',
+    myClasses: 'Moje klasy',
+    classProgress: 'Postęp klasy',
+    lessonsCount: '{count} lekcji',
+    estimatedTime: '{minutes} min',
+    xpReward: '{xp} XP',
+    startClass: 'Rozpocznij klasę',
+    continueClass: 'Kontynuuj',
+    reviewClass: 'Powtórz',
+    classCompleted: 'Klasa ukończona!',
+    starsNeeded: 'Potrzeba {stars} gwiazdek',
+  },
+  achievements: {
+    title: 'Osiągnięcia',
+    totalStars: 'Łączna liczba gwiazdek',
+    badges: 'Odznaki',
+    recentAchievements: 'Ostatnie osiągnięcia',
+    allAchievements: 'Wszystkie osiągnięcia',
+    unlocked: 'Odblokowane',
+    locked: 'Zablokowane',
+    progress: 'Postęp',
+  },
+  settings: {
+    title: 'Ustawienia',
+    account: 'Konto',
+    preferences: 'Preferencje',
+    notifications: 'Powiadomienia',
+    language: 'Język',
+    interfaceLanguage: 'Język interfejsu',
+    learningLanguage: 'Język nauki',
+    theme: 'Motyw',
+    darkMode: 'Tryb ciemny',
+    lightMode: 'Tryb jasny',
+    systemMode: 'Systemowy',
+    dailyGoal: 'Cel dzienny',
+    soundEffects: 'Efekty dźwiękowe',
+  },
+  dojo: {
+    title: 'Klasy Dojo',
+    joinClass: 'Dołącz do klasy',
+    createClass: 'Utwórz klasę',
+    classCode: 'Kod klasy',
+    enterCode: 'Wprowadź kod klasy',
+    students: 'Uczniowie',
+    teacher: 'Nauczyciel',
+    points: 'Punkty',
+    leaderboard: 'Ranking',
+    awardPoints: 'Przyznaj punkty',
+  },
+  errors: {
+    notFound: 'Strona nie znaleziona',
+    unauthorized: 'Nie masz uprawnień do tej strony',
+    serverError: 'Coś poszło nie tak',
+    networkError: 'Błąd sieci. Sprawdź połączenie.',
+    invalidInput: 'Nieprawidłowe dane',
+    tryAgainLater: 'Spróbuj ponownie później',
+  },
+  subscribe: {
+    pro: 'Sproutly Pro',
+    unlockPotential: 'Odblokuj Swój Pełny Potencjał',
+    unlimitedAccess: 'Uzyskaj nieograniczony dostęp do wszystkich kursów, wyzwań i nowych treści.',
+    allCourses: 'Wszystkie Kursy',
+    allCoursesDesc: 'Dostęp do każdego kursu w ścieżkach Junior i Senior',
+    pythonChallenges: 'Wyzwania Python',
+    pythonChallengesDesc: 'Interaktywne ćwiczenia programowania robotów',
+    unlimitedProgress: 'Nieograniczony Postęp',
+    unlimitedProgressDesc: 'Ucz się we własnym tempie, bez ograniczeń',
+    newContent: 'Nowe Treści',
+    newContentDesc: 'Uzyskaj dostęp do nowych kursów w momencie ich wydania',
+    lifetimeUpdates: 'Dożywotnie Aktualizacje',
+    lifetimeUpdatesDesc: 'Po odblokowaniu ciesz się ciągłymi ulepszeniami',
+    fullAccess: 'Pełny Dostęp',
+    perMonth: '/miesiąc',
+    contactToStart: 'Skontaktuj się, aby rozpocząć',
+    howToSubscribe: 'Jak Zasubskrybować',
+    contactInfo: 'Skontaktuj się z nami, aby ustalić płatność, a Twoje konto zostanie odblokowane w ciągu 24 godzin.',
+    contactForAccess: 'Kontakt w Sprawie Dostępu',
+    youHaveAccess: 'Masz pełny dostęp!',
+    enjoyUnlimited: 'Ciesz się nieograniczonym dostępem do wszystkich kursów. Miłej nauki!',
+    goToCourses: 'Przejdź do Kursów',
+    securePayment: 'Bezpieczna Płatność',
+    secureInfo: 'Twój dostęp jest aktywowany natychmiast po potwierdzeniu.',
+  },
+  courses: {
+    title: 'Kursy',
+    juniorTrack: 'Ścieżka Junior',
+    seniorTrack: 'Ścieżka Senior',
+    ages: 'Wiek',
+    unlockAll: 'Odblokuj Wszystkie Kursy',
+    start: 'Rozpocznij',
+    continue: 'Kontynuuj',
+    completed: 'Ukończone',
+    locked: 'Zablokowane',
+    lessons: 'lekcji',
+  },
+  admin: {
+    title: 'Panel Administratora',
+    userManagement: 'Zarządzanie Użytkownikami',
+    grantAccess: 'Przyznaj Dostęp',
+    revokeAccess: 'Cofnij Dostęp',
+    email: 'Email',
+    status: 'Status',
+    actions: 'Akcje',
+    searchUsers: 'Szukaj użytkowników...',
+    noUsers: 'Nie znaleziono użytkowników',
+    accessGranted: 'Dostęp przyznany pomyślnie',
+    accessRevoked: 'Dostęp cofnięty pomyślnie',
+  },
+};
+
+// All translations
+export const translations: Record<Locale, Translations> = {
+  en,
+  vi,
+  pl,
+};
+
+// Get translation for a specific locale
+export function getTranslation(locale: Locale): Translations {
+  return translations[locale] || en;
+}
+
+// Default locale
+export const DEFAULT_LOCALE: Locale = 'en';
+
+// Available locales for display
+export const AVAILABLE_LOCALES: { code: Locale; name: string; nativeName: string; flag: string }[] = [
+  { code: 'en', name: 'English', nativeName: 'English', flag: '🇬🇧' },
+  { code: 'vi', name: 'Vietnamese', nativeName: 'Tiếng Việt', flag: '🇻🇳' },
+  { code: 'pl', name: 'Polish', nativeName: 'Polski', flag: '🇵🇱' },
+];

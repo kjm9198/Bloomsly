@@ -3,6 +3,7 @@ import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import { ConvexClientProvider } from "@/providers/convex-clerk-provider";
 import { ThemeProvider } from "next-themes";
+import { I18nProvider } from "@/providers/i18n-provider";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -15,12 +16,12 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Small Giants - Master English & IT Skills",
+  title: "Sproutly - Master CS & IT Skills",
   description:
-    "Web-based language learning platform focused on English and IT skills with AI-powered exercises and horizontal level progression.",
+    "Web-based learning platform for Computer Science and IT skills with AI-powered exercises and progressive learning paths.",
   keywords:
-    "english learning, IT skills, programming, language learning, interactive lessons",
-  authors: [{ name: "Small Giants Team" }],
+    "coding, programming, computer science, IT skills, interactive lessons, learn to code",
+  authors: [{ name: "Sproutly Team" }],
 };
 
 export default function RootLayout({
@@ -40,7 +41,9 @@ export default function RootLayout({
           disableTransitionOnChange
         >
           <ConvexClientProvider>
-            {children}
+            <I18nProvider>
+              {children}
+            </I18nProvider>
           </ConvexClientProvider>
         </ThemeProvider>
       </body>

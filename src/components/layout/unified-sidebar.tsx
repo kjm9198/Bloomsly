@@ -1,98 +1,75 @@
 'use client';
 
-import { useState, useCallback, useSyncExternalStore } from 'react';
+import { useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { useClerk, useUser } from '@clerk/nextjs';
+import { useClerk } from '@clerk/nextjs';
 import { useCurrentUser } from '@/hooks/use-current-user';
 import { 
   LayoutDashboard, 
   Trophy, 
-  Users, 
-  GraduationCap, 
+  // Users, // HIDDEN: Dojo features
+  // GraduationCap, // HIDDEN: Teacher features
   LogOut,
-  BookOpen,
+  Gamepad2,
   ChevronLeft,
+  ChevronRight,
   ChevronDown,
   Settings,
-  Flame
+  Flame,
+  Globe
 } from 'lucide-react';
+import { useI18n } from '@/providers/i18n-provider';
+import { Locale } from '@/lib/i18n';
 
 interface UnifiedSidebarProps {
-  selectedTrack?: 'english' | 'cs';
-  onTrackChange?: (track: 'english' | 'cs') => void;
   isCollapsed?: boolean;
   onCollapsedChange?: (collapsed: boolean) => void;
 }
 
-const SIDEBAR_COLLAPSED_KEY = 'sidebar-collapsed';
-
-// Custom hook to sync with localStorage
-function useLocalStorageCollapsed() {
-  const subscribe = useCallback((callback: () => void) => {
-    window.addEventListener('storage', callback);
-    return () => window.removeEventListener('storage', callback);
-  }, []);
-  
-  const getSnapshot = useCallback(() => {
-    return localStorage.getItem(SIDEBAR_COLLAPSED_KEY) === 'true';
-  }, []);
-  
-  const getServerSnapshot = useCallback(() => false, []);
-  
-  return useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
-}
-
 export function UnifiedSidebar({ 
-  selectedTrack = 'english', 
-  onTrackChange,
   isCollapsed: controlledCollapsed,
   onCollapsedChange
 }: UnifiedSidebarProps) {
   const { signOut } = useClerk();
-  const { user: clerkUser } = useUser();
-  const { user: convexUser } = useCurrentUser();
+  const { user } = useCurrentUser();
   const pathname = usePathname();
-  
-  const storedCollapsed = useLocalStorageCollapsed();
-  const [localCollapsed, setLocalCollapsed] = useState(storedCollapsed);
+  const { t, locale, setLocale } = useI18n();
+  const [internalCollapsed, setInternalCollapsed] = useState(false);
   const [showProfileMenu, setShowProfileMenu] = useState(false);
+  const [showLanguageMenu, setShowLanguageMenu] = useState(false);
 
-  // Use controlled state if provided, else local state
-  const isCollapsed = controlledCollapsed ?? localCollapsed;
-  
-  // Toggle collapse and persist
-  const toggleCollapsed = () => {
-    const newValue = !isCollapsed;
-    localStorage.setItem(SIDEBAR_COLLAPSED_KEY, String(newValue));
-    if (onCollapsedChange) {
-      onCollapsedChange(newValue);
-    } else {
-      setLocalCollapsed(newValue);
-    }
-  };
+  // Use controlled or internal state
+  const isCollapsed = controlledCollapsed ?? internalCollapsed;
+  const setIsCollapsed = onCollapsedChange ?? setInternalCollapsed;
 
-  const isTeacher = convexUser?.role === 'teacher';
-  
-  // Get user display name from Clerk (priority: firstName > username > email)
-  const userName = clerkUser?.firstName || 
-                   clerkUser?.username || 
-                   clerkUser?.emailAddresses?.[0]?.emailAddress?.split('@')[0] || 
-                   convexUser?.displayName || 
-                   'Student';
-  const userEmail = clerkUser?.emailAddresses?.[0]?.emailAddress || convexUser?.email || '';
-  const userInitials = userName.split(' ').map(n => n[0]).join('').toUpperCase().slice(0, 2) || 'ST';
+  const isAdmin = user?.role === 'admin';
+  const userName = user?.displayName || user?.username || 'Student';
+  const userEmail = user?.email || 'student@example.com';
+  const userInitials = userName.split(' ').map((n: string) => n[0]).join('').toUpperCase().slice(0, 2);
 
-  // Mock streak data - in production, fetch from Convex
-  const streakDays = 5;
-  const dailyGoal = { completed: 2, total: 3 };
+  // Get streak data from user progress
+  const progress = user?.progress;
+  const streakDays = progress?.currentStreak ?? 0;
+  const dailyGoal = { completed: 0, total: 3 };
+
+  // Language options
+  const languages: { code: Locale; name: string; nativeName: string; flag: string }[] = [
+    { code: 'en', name: 'English', nativeName: 'English', flag: '🇬🇧' },
+    { code: 'vi', name: 'Vietnamese', nativeName: 'Tiếng Việt', flag: '🇻🇳' },
+    { code: 'pl', name: 'Polish', nativeName: 'Polski', flag: '🇵🇱' },
+  ];
+
+  const currentLanguage = languages.find(l => l.code === locale) || languages[0];
 
   const navItems = [
-    { href: '/learn', icon: LayoutDashboard, label: 'Dashboard', show: true },
-    { href: '/classes', icon: BookOpen, label: 'Classes', show: true },
-    { href: '/profile', icon: Trophy, label: 'Achievements', show: true },
-    { href: '/dojo/join', icon: Users, label: 'Dojo Classes', show: true },
-    { href: '/teacher', icon: GraduationCap, label: 'Teacher', show: isTeacher },
+    { href: '/learn', icon: LayoutDashboard, label: t.nav.dashboard, show: true },
+    { href: '/classes', icon: Gamepad2, label: t.nav.game, show: true },
+    { href: '/profile', icon: Trophy, label: t.nav.achievements, show: true },
+    // HIDDEN: Dojo features (kept for future use)
+    // { href: '/dojo/join', icon: Users, label: t.nav.dojoClasses, show: true },
+    // { href: '/teacher', icon: GraduationCap, label: t.nav.teacher, show: isTeacher },
+    { href: '/admin', icon: Settings, label: 'Admin', show: isAdmin },
   ].filter(item => item.show);
 
   const isActive = (href: string) => pathname === href || pathname.startsWith(href + '/');
@@ -100,42 +77,42 @@ export function UnifiedSidebar({
   return (
     <aside className={`
       ${isCollapsed ? 'w-16' : 'w-56'} 
-      bg-[#0A1628] flex flex-col h-screen transition-all duration-300 ease-in-out
+      bg-[#0A1628] flex flex-col h-screen transition-all duration-300 ease-in-out relative
     `}>
-      {/* Logo/Brand with Collapse Toggle */}
-      <div className={`px-3 py-5 flex items-center ${isCollapsed ? 'justify-center' : 'justify-between'}`}>
+      {/* Collapse Toggle Button - positioned at right edge */}
+      <button
+        onClick={() => setIsCollapsed(!isCollapsed)}
+        className="absolute -right-3 top-8 w-6 h-6 bg-slate-700 hover:bg-slate-600 rounded-full flex items-center justify-center transition-colors shadow-lg z-50 border border-slate-600"
+        aria-label={isCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+      >
         {isCollapsed ? (
-          <div className="w-9 h-9 rounded-lg bg-linear-to-br from-blue-500 to-purple-600 flex items-center justify-center text-white font-bold text-sm">
-            SG
+          <ChevronRight className="w-3 h-3 text-white" />
+        ) : (
+          <ChevronLeft className="w-3 h-3 text-white" />
+        )}
+      </button>
+
+      {/* Logo/Brand */}
+      <div className={`px-4 pt-6 pb-4 ${isCollapsed ? 'flex flex-col items-center' : ''}`}>
+        {isCollapsed ? (
+          <div className="w-10 h-10 rounded-lg bg-gradient-to-br from-emerald-500 to-teal-600 flex items-center justify-center text-xl">
+            🌱
           </div>
         ) : (
-          <>
-            <h1 className="text-lg font-bold text-white tracking-tight">
-              Small Giants
+          <div className="flex items-center gap-2 px-2">
+            <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-emerald-500 to-teal-600 flex items-center justify-center text-white font-bold text-sm">
+              🌱
+            </div>
+            <h1 className="text-xl font-bold text-white tracking-tight">
+              Sproutly
             </h1>
-            <button
-              onClick={toggleCollapsed}
-              className="w-7 h-7 bg-slate-700/50 hover:bg-slate-600 rounded-md flex items-center justify-center transition-colors"
-              aria-label="Collapse sidebar"
-            >
-              <ChevronLeft className="w-4 h-4 text-slate-400" />
-            </button>
-          </>
-        )}
-        {isCollapsed && (
-          <button
-            onClick={toggleCollapsed}
-            className="absolute top-5 left-1/2 -translate-x-1/2 w-9 h-9 rounded-lg bg-linear-to-br from-blue-500 to-purple-600 flex items-center justify-center text-white font-bold text-sm hover:opacity-90 transition-opacity"
-            aria-label="Expand sidebar"
-          >
-            SG
-          </button>
+          </div>
         )}
       </div>
 
-      {/* Main Navigation - Centered */}
+      {/* Navigation */}
       <nav className="flex-1 flex flex-col justify-center px-2">
-        <div className="space-y-3">
+        <div className="space-y-2">
           {navItems.map((item) => {
             const Icon = item.icon;
             const active = isActive(item.href);
@@ -148,13 +125,13 @@ export function UnifiedSidebar({
                   relative flex items-center gap-3 px-3 py-3 rounded-lg text-sm font-medium transition-all duration-200 group
                   ${isCollapsed ? 'justify-center' : ''}
                   ${active
-                    ? 'text-white bg-white/10'
+                    ? 'text-white bg-emerald-600/20 border-l-2 border-emerald-500'
                     : 'text-slate-400 hover:text-white hover:bg-white/5'
                   }
                 `}
                 title={isCollapsed ? item.label : undefined}
               >
-                <Icon className="w-5 h-5 shrink-0" strokeWidth={1.5} />
+                <Icon className={`w-5 h-5 shrink-0 ${active ? 'text-emerald-400' : ''}`} strokeWidth={1.5} />
                 {!isCollapsed && <span>{item.label}</span>}
                 
                 {/* Tooltip for collapsed state */}
@@ -171,45 +148,68 @@ export function UnifiedSidebar({
 
       {/* Bottom Section */}
       <div className="border-t border-slate-800/50">
-        {/* Learning Track Selector */}
-        <div className={`px-2 py-3 ${isCollapsed ? 'flex flex-col items-center gap-2' : ''}`}>
+        {/* Language Selector */}
+        <div className={`px-2 py-3 ${isCollapsed ? 'flex flex-col items-center' : ''}`}>
           {!isCollapsed && (
             <p className="text-[10px] font-semibold text-slate-500 uppercase tracking-widest mb-2 px-3">
-              Learning Track
+              {t.nav.interfaceLanguage || 'Interface Language'}
             </p>
           )}
-          <div className={`flex ${isCollapsed ? 'flex-col' : ''} gap-1.5`}>
+          
+          <div className="relative">
             <button
-              onClick={() => onTrackChange?.('english')}
+              onClick={() => setShowLanguageMenu(!showLanguageMenu)}
               className={`
-                ${isCollapsed ? 'w-10 h-10' : 'flex-1'} 
-                flex items-center justify-center gap-1.5 px-2 py-2 rounded-md text-xs font-medium transition-all duration-200
-                ${selectedTrack === 'english'
-                  ? 'bg-blue-600 text-white'
-                  : 'text-slate-400 hover:text-white hover:bg-white/5'
-                }
+                ${isCollapsed ? 'w-10 h-10 justify-center' : 'w-full justify-between px-3'} 
+                flex items-center gap-2 py-2 rounded-lg text-sm font-medium transition-all duration-200
+                bg-slate-800/50 hover:bg-slate-700/50 text-white
               `}
-              title={isCollapsed ? 'English' : undefined}
+              title={isCollapsed ? currentLanguage.nativeName : undefined}
             >
-              <span>🇬🇧</span>
-              {!isCollapsed && <span>English</span>}
+              <div className="flex items-center gap-2">
+                <span className="text-lg">{currentLanguage.flag}</span>
+                {!isCollapsed && <span>{currentLanguage.nativeName}</span>}
+              </div>
+              {!isCollapsed && (
+                <ChevronDown className={`w-4 h-4 text-slate-400 transition-transform duration-200 ${showLanguageMenu ? 'rotate-180' : ''}`} />
+              )}
             </button>
-            <button
-              onClick={() => onTrackChange?.('cs')}
-              className={`
-                ${isCollapsed ? 'w-10 h-10' : 'flex-1'} 
-                flex items-center justify-center gap-1.5 px-2 py-2 rounded-md text-xs font-medium transition-all duration-200
-                ${selectedTrack === 'cs'
-                  ? 'bg-emerald-600 text-white'
-                  : 'text-slate-400 hover:text-white hover:bg-white/5'
-                }
-              `}
-              title={isCollapsed ? 'Computer Science' : undefined}
-            >
-              <span>💻</span>
-              {!isCollapsed && <span>CS</span>}
-            </button>
+
+            {/* Language Dropdown */}
+            {showLanguageMenu && (
+              <div className={`absolute ${isCollapsed ? 'left-full ml-2 bottom-0' : 'bottom-full left-0 right-0 mb-2'} bg-slate-800 rounded-lg border border-slate-700 overflow-hidden shadow-xl z-50`}>
+                {languages.map((lang) => (
+                  <button
+                    key={lang.code}
+                    onClick={() => {
+                      setLocale(lang.code);
+                      setShowLanguageMenu(false);
+                    }}
+                    className={`
+                      w-full flex items-center gap-3 px-4 py-2.5 text-sm transition-colors
+                      ${locale === lang.code 
+                        ? 'bg-emerald-600/20 text-emerald-400' 
+                        : 'text-slate-300 hover:text-white hover:bg-slate-700/50'
+                      }
+                    `}
+                  >
+                    <span className="text-lg">{lang.flag}</span>
+                    <span>{lang.nativeName}</span>
+                    {locale === lang.code && (
+                      <span className="ml-auto text-emerald-400">✓</span>
+                    )}
+                  </button>
+                ))}
+              </div>
+            )}
           </div>
+
+          {/* Compact language buttons when collapsed */}
+          {isCollapsed && (
+            <div className="absolute left-full ml-2 px-2 py-1 bg-slate-800 text-white text-sm rounded-md opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all whitespace-nowrap z-50 shadow-lg">
+              <Globe className="w-4 h-4" />
+            </div>
+          )}
         </div>
 
         {/* Streak/Goal Card */}
@@ -226,7 +226,7 @@ export function UnifiedSidebar({
               </div>
             </div>
           ) : (
-            <div className="bg-linear-to-r from-orange-500/20 to-yellow-500/10 rounded-lg p-3 border border-orange-500/20">
+            <div className="bg-gradient-to-r from-orange-500/20 to-yellow-500/10 rounded-lg p-3 border border-orange-500/20">
               <div className="flex items-center gap-2 mb-2">
                 <div className="w-8 h-8 rounded-full bg-orange-500/30 flex items-center justify-center">
                   <Flame className="w-4 h-4 text-orange-400" />
@@ -238,7 +238,7 @@ export function UnifiedSidebar({
               </div>
               <div className="h-1.5 bg-slate-700 rounded-full overflow-hidden">
                 <div 
-                  className="h-full bg-linear-to-r from-orange-500 to-yellow-500 rounded-full transition-all duration-500"
+                  className="h-full bg-gradient-to-r from-orange-500 to-yellow-500 rounded-full transition-all duration-500"
                   style={{ width: `${(dailyGoal.completed / dailyGoal.total) * 100}%` }}
                 />
               </div>
@@ -252,7 +252,7 @@ export function UnifiedSidebar({
             <div className="relative group">
               <button
                 onClick={() => setShowProfileMenu(!showProfileMenu)}
-                className="w-10 h-10 rounded-full bg-linear-to-br from-blue-500 to-purple-600 flex items-center justify-center text-white font-semibold text-sm relative"
+                className="w-10 h-10 rounded-full bg-gradient-to-br from-emerald-500 to-teal-600 flex items-center justify-center text-white font-semibold text-sm relative"
               >
                 {userInitials}
                 <span className="absolute bottom-0 right-0 w-2.5 h-2.5 bg-green-500 rounded-full border-2 border-[#0A1628]" />
@@ -269,7 +269,7 @@ export function UnifiedSidebar({
                 className="w-full flex items-center gap-3 p-2 rounded-lg hover:bg-white/5 transition-colors"
               >
                 {/* Avatar */}
-                <div className="w-10 h-10 rounded-full bg-linear-to-br from-blue-500 to-purple-600 flex items-center justify-center text-white font-semibold text-sm relative shrink-0">
+                <div className="w-10 h-10 rounded-full bg-gradient-to-br from-emerald-500 to-teal-600 flex items-center justify-center text-white font-semibold text-sm relative shrink-0">
                   {userInitials}
                   <span className="absolute bottom-0 right-0 w-2.5 h-2.5 bg-green-500 rounded-full border-2 border-[#0A1628]" />
                 </div>
@@ -292,7 +292,7 @@ export function UnifiedSidebar({
                     onClick={() => setShowProfileMenu(false)}
                   >
                     <Trophy className="w-4 h-4" />
-                    <span>Profile</span>
+                    <span>{t.nav.profile}</span>
                   </Link>
                   <Link
                     href="/settings"
@@ -300,7 +300,7 @@ export function UnifiedSidebar({
                     onClick={() => setShowProfileMenu(false)}
                   >
                     <Settings className="w-4 h-4" />
-                    <span>Settings</span>
+                    <span>{t.nav.settings}</span>
                   </Link>
                   <div className="border-t border-slate-700" />
                   <button
@@ -311,7 +311,7 @@ export function UnifiedSidebar({
                     className="w-full flex items-center gap-3 px-4 py-2.5 text-sm text-red-400 hover:text-red-300 hover:bg-red-500/10 transition-colors"
                   >
                     <LogOut className="w-4 h-4" />
-                    <span>Log out</span>
+                    <span>{t.nav.signOut}</span>
                   </button>
                 </div>
               )}

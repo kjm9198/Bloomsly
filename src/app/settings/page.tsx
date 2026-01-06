@@ -1,31 +1,18 @@
 "use client";
 
-import { useState } from "react";
-import Link from "next/link";
-import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { useCurrentUser } from "@/hooks/use-current-user";
-import { CollapsibleSidebar } from "@/components/layout/collapsible-sidebar";
 import { UnifiedSidebar } from "@/components/layout/unified-sidebar";
 import { ModeToggle } from "@/components/ui/mode-toggle";
 import { useTheme } from "next-themes";
+import { Settings, Bell, Globe, Shield, Palette } from "lucide-react";
+import { useI18n } from "@/providers/i18n-provider";
+import { Locale, AVAILABLE_LOCALES } from "@/lib/i18n";
 
 export default function SettingsPage() {
   const { user, isLoading } = useCurrentUser();
   const { theme } = useTheme();
-  const [selectedTrack, setSelectedTrack] = useState<'english' | 'cs'>('english');
-  const [notifications, setNotifications] = useState(true);
-  const [soundEffects, setSoundEffects] = useState(true);
-  const [autoSave, setAutoSave] = useState(true);
-
-  const calculateLevel = (xp: number) => Math.floor(xp / 1000) + 1;
-  const calculateNextLevelXP = (level: number) => level * 1000;
-  
-  // Track progress for potential future use
-  const trackProgress = user ? (selectedTrack === 'english' ? user.englishTrackProgress : user.csTrackProgress) : null;
-  void trackProgress; // Suppress unused warning
-  void calculateLevel;
-  void calculateNextLevelXP;
+  const { locale, setLocale, t } = useI18n();
 
   if (isLoading) {
     return (
@@ -39,91 +26,71 @@ export default function SettingsPage() {
   }
 
   return (
-    <div className="flex h-screen bg-gray-50 dark:bg-gray-950">
-      {/* Left Sidebar with Collapse */}
-      <CollapsibleSidebar side="left">
-        <UnifiedSidebar selectedTrack={selectedTrack} onTrackChange={setSelectedTrack} />
-      </CollapsibleSidebar>
-
-      {/* Main Content */}
-      <main className="flex-1 overflow-y-auto bg-gray-50 dark:bg-gray-950">
+    <div className="flex h-screen bg-background">
+      <UnifiedSidebar />
+      
+      <main className="flex-1 overflow-y-auto">
         {/* Top Navbar */}
-        <nav className="bg-white dark:bg-gray-900 border-b border-gray-200 dark:border-gray-800 px-6 py-3 flex items-center justify-between sticky top-0 z-40">
-          <div className="flex items-center gap-4">
-            <h2 className="text-xl font-semibold text-gray-900 dark:text-white">
-              Settings
-            </h2>
-          </div>
-          
-          <div className="flex items-center gap-4">
-            <Button variant="ghost" size="icon">
-              🔔
-            </Button>
+        <nav className="bg-white dark:bg-gray-900 border-b border-gray-200 dark:border-gray-800 px-4 sm:px-6 py-3 flex items-center justify-between sticky top-0 z-40">
+          <div className="flex items-center gap-3">
+            <div className="flex items-center gap-2">
+              <Settings className="w-5 h-5 text-gray-500" />
+              <h2 className="text-lg sm:text-xl font-semibold text-gray-900 dark:text-white">
+                {t.settings.title}
+              </h2>
+            </div>
           </div>
         </nav>
 
-        <div className="p-5 max-w-4xl mx-auto">
-          {/* Back Button */}
-          <Button variant="ghost" size="sm" asChild className="mb-6">
-            <Link href="/profile" className="gap-1 text-blue-600 hover:text-blue-700">
-              ← Back to Profile
-            </Link>
-          </Button>
-
-          <div className="space-y-6">
-          {/* Account Settings */}
+        <div className="p-4 sm:p-6 space-y-4 sm:space-y-6 max-w-4xl mx-auto">
+          {/* Account Section */}
           <Card>
             <CardHeader>
-              <CardTitle>Account Information</CardTitle>
-              <CardDescription>
-                Your basic account details and information
-              </CardDescription>
+              <div className="flex items-center gap-2">
+                <Shield className="w-5 h-5 text-blue-500" />
+                <CardTitle className="text-lg">{t.settings.account}</CardTitle>
+              </div>
+              <CardDescription>{t.settings.title}</CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
-              <div>
-                <label className="text-sm font-medium text-foreground">Display Name</label>
-                <input
-                  type="text"
-                  defaultValue={user?.displayName || ""}
-                  className="w-full mt-1 px-3 py-2 border border-border rounded-lg focus:outline-none focus:border-purple-500 focus:ring-2 focus:ring-purple-200"
-                  placeholder="Your display name"
-                />
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <div>
+                  <p className="font-medium text-gray-900 dark:text-white">Email</p>
+                  <p className="text-sm text-gray-500 dark:text-gray-400">{user?.email || 'Not set'}</p>
+                </div>
               </div>
-              <div>
-                <label className="text-sm font-medium text-foreground">Email</label>
-                <input
-                  type="email"
-                  defaultValue={user?.email || ""}
-                  className="w-full mt-1 px-3 py-2 border border-border rounded-lg bg-muted text-muted-foreground cursor-not-allowed"
-                  placeholder="your.email@example.com"
-                  disabled
-                />
-                <p className="text-xs text-muted-foreground mt-1">
-                  Email cannot be changed
-                </p>
+              <div className="h-px bg-gray-200 dark:bg-gray-700" />
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <div>
+                  <p className="font-medium text-gray-900 dark:text-white">Username</p>
+                  <p className="text-sm text-gray-500 dark:text-gray-400">@{user?.username || 'student'}</p>
+                </div>
               </div>
-              <div className="pt-4">
-                <Button variant="primary">
-                  Save Changes
-                </Button>
+              <div className="h-px bg-gray-200 dark:bg-gray-700" />
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <div>
+                  <p className="font-medium text-gray-900 dark:text-white">Display Name</p>
+                  <p className="text-sm text-gray-500 dark:text-gray-400">{user?.displayName || 'Student'}</p>
+                </div>
               </div>
             </CardContent>
           </Card>
 
-          {/* Appearance */}
+          {/* Appearance Section */}
           <Card>
             <CardHeader>
-              <CardTitle>Appearance</CardTitle>
-              <CardDescription>
-                Customize how the app looks
-              </CardDescription>
+              <div className="flex items-center gap-2">
+                <Palette className="w-5 h-5 text-purple-500" />
+                <CardTitle className="text-lg">{t.settings.theme}</CardTitle>
+              </div>
+              <CardDescription>{t.settings.preferences}</CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
-              <div className="flex items-center justify-between py-2">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div>
-                  <p className="font-medium text-gray-900 dark:text-white">Theme</p>
-                  <p className="text-sm text-gray-600 dark:text-gray-400">
-                    Choose your preferred theme: {theme || 'system'}
+                  <p className="font-medium text-gray-900 dark:text-white">{t.settings.theme}</p>
+                  <p className="text-sm text-gray-500 dark:text-gray-400">
+                    {theme === 'dark' ? t.settings.darkMode : theme === 'light' ? t.settings.lightMode : t.settings.systemMode}
                   </p>
                 </div>
                 <ModeToggle />
@@ -131,132 +98,91 @@ export default function SettingsPage() {
             </CardContent>
           </Card>
 
+          {/* Notifications Section */}
+          <Card>
+            <CardHeader>
+              <div className="flex items-center gap-2">
+                <Bell className="w-5 h-5 text-yellow-500" />
+                <CardTitle className="text-lg">{t.settings.notifications}</CardTitle>
+              </div>
+              <CardDescription>{t.settings.preferences}</CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              <div className="flex items-center justify-between">
+                <div>
+                  <p className="font-medium text-gray-900 dark:text-white">{t.settings.dailyGoal}</p>
+                  <p className="text-sm text-gray-500 dark:text-gray-400">{t.dashboard.keepItUp}</p>
+                </div>
+                <label className="relative inline-flex items-center cursor-pointer">
+                  <input type="checkbox" className="sr-only peer" defaultChecked />
+                  <div className="w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-blue-300 dark:peer-focus:ring-blue-800 rounded-full peer dark:bg-gray-700 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all dark:border-gray-600 peer-checked:bg-blue-600"></div>
+                </label>
+              </div>
+              <div className="h-px bg-gray-200 dark:bg-gray-700" />
+              <div className="flex items-center justify-between">
+                <div>
+                  <p className="font-medium text-gray-900 dark:text-white">{t.dashboard.streak}</p>
+                  <p className="text-sm text-gray-500 dark:text-gray-400">{t.dashboard.startYourStreak}</p>
+                </div>
+                <label className="relative inline-flex items-center cursor-pointer">
+                  <input type="checkbox" className="sr-only peer" defaultChecked />
+                  <div className="w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-blue-300 dark:peer-focus:ring-blue-800 rounded-full peer dark:bg-gray-700 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all dark:border-gray-600 peer-checked:bg-blue-600"></div>
+                </label>
+              </div>
+            </CardContent>
+          </Card>
+
+          {/* Language Section */}
+          <Card>
+            <CardHeader>
+              <div className="flex items-center gap-2">
+                <Globe className="w-5 h-5 text-green-500" />
+                <CardTitle className="text-lg">{t.settings.language}</CardTitle>
+              </div>
+              <CardDescription>{t.settings.interfaceLanguage}</CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <div>
+                  <p className="font-medium text-gray-900 dark:text-white">{t.settings.interfaceLanguage}</p>
+                  <p className="text-sm text-gray-500 dark:text-gray-400">
+                    {AVAILABLE_LOCALES.find(l => l.code === locale)?.nativeName || 'English'}
+                  </p>
+                </div>
+                <select 
+                  className="px-3 py-2 bg-gray-100 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg text-sm focus:ring-2 focus:ring-blue-500"
+                  value={locale}
+                  onChange={(e) => setLocale(e.target.value as Locale)}
+                >
+                  {AVAILABLE_LOCALES.map((lang) => (
+                    <option key={lang.code} value={lang.code}>
+                      {lang.flag} {lang.nativeName}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            </CardContent>
+          </Card>
+
           {/* Learning Preferences */}
           <Card>
             <CardHeader>
-              <CardTitle>Learning Preferences</CardTitle>
-              <CardDescription>
-                Customize your learning experience
-              </CardDescription>
+              <CardTitle className="text-lg">{t.settings.preferences}</CardTitle>
+              <CardDescription>{t.settings.soundEffects}</CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
-              <div className="flex items-center justify-between py-2">
+              <div className="flex items-center justify-between">
                 <div>
-                  <p className="font-medium text-gray-900 dark:text-white">Notifications</p>
-                  <p className="text-sm text-gray-600 dark:text-gray-400">
-                    Receive notifications about lessons and achievements
-                  </p>
+                  <p className="font-medium text-gray-900 dark:text-white">{t.settings.soundEffects}</p>
+                  <p className="text-sm text-gray-500 dark:text-gray-400">{t.settings.preferences}</p>
                 </div>
-                <button
-                  onClick={() => setNotifications(!notifications)}
-                  className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors ${
-                    notifications ? "bg-purple-600" : "bg-gray-300"
-                  }`}
-                >
-                  <span
-                    className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${
-                      notifications ? "translate-x-6" : "translate-x-1"
-                    }`}
-                  />
-                </button>
-              </div>
-
-              <div className="flex items-center justify-between py-2">
-                <div>
-                  <p className="font-medium text-gray-900 dark:text-white">Sound Effects</p>
-                  <p className="text-sm text-gray-600 dark:text-gray-400">
-                    Play sounds for correct and incorrect answers
-                  </p>
-                </div>
-                <button
-                  onClick={() => setSoundEffects(!soundEffects)}
-                  className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors ${
-                    soundEffects ? "bg-purple-600" : "bg-gray-300"
-                  }`}
-                >
-                  <span
-                    className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${
-                      soundEffects ? "translate-x-6" : "translate-x-1"
-                    }`}
-                  />
-                </button>
-              </div>
-
-              <div className="flex items-center justify-between py-2">
-                <div>
-                  <p className="font-medium text-gray-900 dark:text-white">Auto-save Progress</p>
-                  <p className="text-sm text-gray-600 dark:text-gray-400">
-                    Automatically save your lesson progress
-                  </p>
-                </div>
-                <button
-                  onClick={() => setAutoSave(!autoSave)}
-                  className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors ${
-                    autoSave ? "bg-purple-600" : "bg-gray-300"
-                  }`}
-                >
-                  <span
-                    className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${
-                      autoSave ? "translate-x-6" : "translate-x-1"
-                    }`}
-                  />
-                </button>
+                <label className="relative inline-flex items-center cursor-pointer">
+                  <input type="checkbox" className="sr-only peer" defaultChecked />
+                  <div className="w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-blue-300 dark:peer-focus:ring-blue-800 rounded-full peer dark:bg-gray-700 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all dark:border-gray-600 peer-checked:bg-blue-600"></div>
+                </label>
               </div>
             </CardContent>
           </Card>
-
-          {/* Privacy & Security */}
-          <Card>
-            <CardHeader>
-              <CardTitle>Privacy & Security</CardTitle>
-              <CardDescription>
-                Manage your privacy and security settings
-              </CardDescription>
-            </CardHeader>
-            <CardContent className="space-y-4">
-              <div className="flex items-center justify-between py-2">
-                <div>
-                  <p className="font-medium text-gray-900 dark:text-white">Profile Visibility</p>
-                  <p className="text-sm text-gray-600 dark:text-gray-400">
-                    Show your profile to other students
-                  </p>
-                </div>
-                <select className="px-3 py-2 border border-border rounded-lg focus:outline-none focus:border-purple-500">
-                  <option>Public</option>
-                  <option>Friends Only</option>
-                  <option>Private</option>
-                </select>
-              </div>
-
-              <div className="pt-4 space-y-2">
-                <Button variant="outline" className="w-full">
-                  Change Password
-                </Button>
-                <Button variant="outline" className="w-full">
-                  Download My Data
-                </Button>
-              </div>
-            </CardContent>
-          </Card>
-
-          {/* Danger Zone */}
-          <Card className="border-red-200">
-            <CardHeader>
-              <CardTitle className="text-red-600">Danger Zone</CardTitle>
-              <CardDescription>
-                Irreversible actions that affect your account
-              </CardDescription>
-            </CardHeader>
-            <CardContent className="space-y-3">
-              <Button variant="outline" className="w-full border-red-300 text-red-600 hover:bg-red-50">
-                Reset All Progress
-              </Button>
-              <Button variant="outline" className="w-full border-red-300 text-red-600 hover:bg-red-50">
-                Delete Account
-              </Button>
-            </CardContent>
-          </Card>
-          </div>
         </div>
       </main>
     </div>

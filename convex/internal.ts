@@ -11,8 +11,9 @@ export const createOrUpdateUserInternal = internalMutation({
     email: v.string(),
     username: v.string(),
     displayName: v.string(),
-    role: v.union(v.literal("student"), v.literal("teacher")),
+    role: v.union(v.literal("student"), v.literal("admin")),
     avatar: v.optional(v.string()),
+    ageTrack: v.optional(v.union(v.literal("junior"), v.literal("senior"))),
   },
   async handler(ctx, args) {
     const existingUser = await ctx.db
@@ -36,21 +37,17 @@ export const createOrUpdateUserInternal = internalMutation({
       role: args.role,
       avatar: args.avatar,
       createdAt: Date.now(),
-      englishTrackProgress: {
-        currentLevel: 1,
-        totalXP: 0,
-        completedLessons: [],
-        completedClasses: [],
-        currentStreak: 0,
-        lastActiveDate: Date.now(),
+      ageTrack: args.ageTrack || "junior", // Default to junior
+      interfaceLanguage: "en",
+      subscription: {
+        status: "none",
       },
-      csTrackProgress: {
+      progress: {
         currentLevel: 1,
         totalXP: 0,
-        completedLessons: [],
-        completedClasses: [],
         currentStreak: 0,
-        lastActiveDate: Date.now(),
+        longestStreak: 0,
+        lastActiveDate: new Date().toISOString().split('T')[0],
       },
       achievements: [],
       dojoClasses: [],

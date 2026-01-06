@@ -1,0 +1,201 @@
+import { mutation } from "./_generated/server";
+import { v } from "convex/values";
+
+// ============================================
+// One-time admin setup - Run this once to make yourself admin
+// Usage: npx convex run adminSetup:makeAdmin --args '{"email": "your-email@example.com"}'
+// ============================================
+
+// Create user AND make admin in one step (for when user doesn't exist in DB yet)
+export const createAndMakeAdmin = mutation({
+  args: {
+    email: v.string(),
+    clerkId: v.string(),
+    displayName: v.optional(v.string()),
+  },
+  async handler(ctx, args) {
+    // Check if user already exists
+    const user = await ctx.db
+      .query("users")
+      .withIndex("by_email", (q) => q.eq("email", args.email))
+      .first();
+
+    if (!user) {
+      // Create the user with proper schema
+      const userId = await ctx.db.insert("users", {
+        clerkId: args.clerkId,
+        email: args.email,
+        username: args.email.split("@")[0],
+        displayName: args.displayName || args.email.split("@")[0],
+        role: "admin",
+        createdAt: Date.now(),
+        ageTrack: "senior",
+        interfaceLanguage: "en",
+        subscription: {
+          status: "active", // Admin gets full access
+        },
+        progress: {
+          currentLevel: 1,
+          totalXP: 0,
+          currentStreak: 0,
+          longestStreak: 0,
+          lastActiveDate: new Date().toISOString().split("T")[0],
+        },
+        achievements: [],
+        dojoClasses: [],
+      });
+
+      return {
+        success: true,
+        message: `Created user ${args.email} and made them admin!`,
+        userId,
+        created: true,
+      };
+    }
+
+    // User exists, just make them admin
+    await ctx.db.patch(user._id, {
+      role: "admin",
+    });
+
+    return {
+      success: true,
+      message: `User ${args.email} already existed. Made them admin!`,
+      userId: user._id,
+      created: false,
+    };
+  },
+});
+
+export const makeAdmin = mutation({
+  args: {
+    email: v.string(),
+  },
+  async handler(ctx, args) {
+    // Find user by email
+    const user = await ctx.db
+      .query("users")
+      .withIndex("by_email", (q) => q.eq("email", args.email))
+      .first();
+
+    if (!user) {
+      return { 
+        success: false, 
+        message: `User with email ${args.email} not found. Make sure you've signed up first!` 
+      };
+    }
+
+    // Update user to admin role
+    await ctx.db.patch(user._id, {
+      role: "admin",
+    });
+
+    return { 
+      success: true, 
+      message: `Successfully made ${args.email} an admin!`,
+      userId: user._id,
+    };
+  },
+});
+
+// List all users (for admin to see who to unlock)
+export const listUsers = mutation({
+  args: {},
+  async handler(ctx) {
+    const users = await ctx.db.query("users").collect();
+    
+    return users.map(u => ({
+      id: u._id,
+      email: u.email,
+      displayName: u.displayName,
+      role: u.role,
+      hasAccess: u.adminOverride?.hasAccess || u.subscription?.status === "active",
+    }));
+  },
+});
+
+// Quick grant access to a user by email (for running from terminal)
+export const grantAccessByEmail = mutation({
+  args: {
+    email: v.string(),
+    reason: v.string(),
+  },
+  async handler(ctx, args) {
+    // Find the user
+    const targetUser = await ctx.db
+      .query("users")
+      .withIndex("by_email", (q) => q.eq("email", args.email))
+      .first();
+
+    if (!targetUser) {
+      return { success: false, message: `User with email ${args.email} not found` };
+    }
+
+    // Find any admin user to use as grantedBy
+    const adminUser = await ctx.db
+      .query("users")
+      .filter((q) => q.eq(q.field("role"), "admin"))
+      .first();
+
+    if (!adminUser) {
+      return { success: false, message: "No admin user found. Run makeAdmin first!" };
+    }
+
+    // Grant access
+    await ctx.db.patch(targetUser._id, {
+      adminOverride: {
+        hasAccess: true,
+        grantedBy: adminUser._id,
+        reason: args.reason,
+        grantedAt: Date.now(),
+      },
+    });
+
+    return { 
+      success: true, 
+      message: `Access granted to ${args.email} (${targetUser.displayName})`,
+    };
+  },
+});
+
+// Revoke access by email
+export const revokeAccessByEmail = mutation({
+  args: {
+    email: v.string(),
+  },
+  async handler(ctx, args) {
+    const targetUser = await ctx.db
+      .query("users")
+      .withIndex("by_email", (q) => q.eq("email", args.email))
+      .first();
+
+    if (!targetUser) {
+      return { success: false, message: `User with email ${args.email} not found` };
+    }
+
+    // Find admin
+    const adminUser = await ctx.db
+      .query("users")
+      .filter((q) => q.eq(q.field("role"), "admin"))
+      .first();
+
+    if (!adminUser) {
+      return { success: false, message: "No admin user found" };
+    }
+
+    // Revoke access
+    await ctx.db.patch(targetUser._id, {
+      adminOverride: {
+        hasAccess: false,
+        grantedBy: adminUser._id,
+        reason: "Access revoked",
+        grantedAt: Date.now(),
+      },
+    });
+
+    return { 
+      success: true, 
+      message: `Access revoked from ${args.email}`,
+    };
+  },
+});

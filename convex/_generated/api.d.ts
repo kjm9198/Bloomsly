@@ -8,9 +8,13 @@
  * @module
  */
 
+import type * as adminSetup from "../adminSetup.js";
 import type * as functions from "../functions.js";
 import type * as http from "../http.js";
 import type * as internal_ from "../internal.js";
+import type * as seedContent from "../seedContent.js";
+import type * as seedCourses from "../seedCourses.js";
+import type * as subscriptions from "../subscriptions.js";
 
 import type {
   ApiFromModules,
@@ -19,9 +23,13 @@ import type {
 } from "convex/server";
 
 declare const fullApi: ApiFromModules<{
+  adminSetup: typeof adminSetup;
   functions: typeof functions;
   http: typeof http;
   internal: typeof internal_;
+  seedContent: typeof seedContent;
+  seedCourses: typeof seedCourses;
+  subscriptions: typeof subscriptions;
 }>;
 
 /**

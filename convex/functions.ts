@@ -1,56 +1,102 @@
-import { mutation, query } from "./_generated/server";
+import { query, mutation } from "./_generated/server";
 import { v } from "convex/values";
 
+// Type for interface language
+type InterfaceLanguage = "en" | "vi" | "pl";
+
+// Helper to get localized text
+function getLocalizedText(
+  text: { en: string; vi: string; pl: string },
+  lang: InterfaceLanguage
+): string {
+  return text[lang] || text.en;
+}
+
 // ============================================
-// XP & LEVELING SYSTEM
+// User Queries & Mutations
 // ============================================
 
-// XP rewards configuration
-const XP_REWARDS = {
-  THEORY_LESSON: 50,      // Complete a theory lesson
-  EXERCISE_LESSON: 50,    // Complete an exercise lesson
-  PRACTICE_QUIZ: 25,      // Complete a practice quiz
-  FINAL_QUIZ: 100,        // Complete class final quiz
-  PERFECT_BONUS: 20,      // 95%+ on any quiz
-  FIRST_TIME_BONUS: 10,   // First time completing a lesson
-};
+export const getCurrentUser = query({
+  args: {},
+  async handler(ctx) {
+    const identity = await ctx.auth.getUserIdentity();
+    if (!identity) return null;
 
-// Calculate level from total XP (progressive curve)
-// Level 1: 0 XP, Level 2: 100 XP, Level 3: 250 XP, Level 4: 450 XP...
-// Formula: XP_needed = 50 * level * (level + 1) / 2
-function calculateLevel(totalXP: number): number {
-  let level = 1;
-  let xpNeeded = 0;
-  while (xpNeeded <= totalXP) {
-    level++;
-    xpNeeded = 50 * level * (level + 1) / 2;
-  }
-  return level - 1;
-}
+    const user = await ctx.db
+      .query("users")
+      .withIndex("by_clerkId", (q) => q.eq("clerkId", identity.subject))
+      .first();
 
-// Get XP needed for next level
-function xpForLevel(level: number): number {
-  return 50 * level * (level + 1) / 2;
-}
+    return user;
+  },
+});
 
-// Calculate stars from quiz score
-// 60-79% = 1 star, 80-94% = 2 stars, 95-100% = 3 stars
-function calculateStars(score: number): number {
-  if (score >= 95) return 3;
-  if (score >= 80) return 2;
-  if (score >= 60) return 1;
-  return 0;
-}
+// Auto-sync user from Clerk to Convex
+// Call this when user signs in to ensure they exist in DB
+export const syncCurrentUser = mutation({
+  args: {},
+  async handler(ctx) {
+    const identity = await ctx.auth.getUserIdentity();
+    if (!identity) return null;
 
-// User mutations
+    // Check if user already exists
+    const existingUser = await ctx.db
+      .query("users")
+      .withIndex("by_clerkId", (q) => q.eq("clerkId", identity.subject))
+      .first();
+
+    if (existingUser) {
+      // Update display name if changed
+      if (existingUser.displayName !== identity.name) {
+        await ctx.db.patch(existingUser._id, {
+          displayName: identity.name || existingUser.displayName,
+        });
+      }
+      return existingUser;
+    }
+
+    // Create new user from Clerk identity
+    const email = identity.email || "";
+    const username = identity.nickname || email.split("@")[0] || "user";
+    const displayName = identity.name || username;
+
+    const userId = await ctx.db.insert("users", {
+      clerkId: identity.subject,
+      email: email,
+      username: username,
+      displayName: displayName,
+      role: "student",
+      avatar: identity.pictureUrl,
+      createdAt: Date.now(),
+      ageTrack: "senior",
+      interfaceLanguage: "en",
+      subscription: {
+        status: "none",
+      },
+      progress: {
+        currentLevel: 1,
+        totalXP: 0,
+        currentStreak: 0,
+        longestStreak: 0,
+        lastActiveDate: new Date().toISOString().split('T')[0],
+      },
+      achievements: [],
+      dojoClasses: [],
+    });
+
+    return await ctx.db.get(userId);
+  },
+});
+
 export const createOrUpdateUser = mutation({
   args: {
     clerkId: v.string(),
     email: v.string(),
     username: v.string(),
     displayName: v.string(),
-    role: v.union(v.literal("student"), v.literal("teacher")),
+    role: v.union(v.literal("student"), v.literal("admin")),
     avatar: v.optional(v.string()),
+    ageTrack: v.optional(v.union(v.literal("junior"), v.literal("senior"))),
   },
   async handler(ctx, args) {
     const existingUser = await ctx.db
@@ -62,7 +108,6 @@ export const createOrUpdateUser = mutation({
       await ctx.db.patch(existingUser._id, {
         displayName: args.displayName,
         avatar: args.avatar,
-        email: args.email,
       });
       return existingUser._id;
     }
@@ -75,26 +120,17 @@ export const createOrUpdateUser = mutation({
       role: args.role,
       avatar: args.avatar,
       createdAt: Date.now(),
-      englishTrackProgress: {
+      ageTrack: args.ageTrack || "junior",
+      interfaceLanguage: "en",
+      subscription: {
+        status: "none",
+      },
+      progress: {
         currentLevel: 1,
         totalXP: 0,
-        completedLessons: [],
-        completedClasses: [],
         currentStreak: 0,
-        lastActiveDate: Date.now(),
-      },
-      csTrackProgress: {
-        currentLevel: 1,
-        totalXP: 0,
-        completedLessons: [],
-        completedClasses: [],
-        currentStreak: 0,
-        lastActiveDate: Date.now(),
-      },
-      dailyActivity: {
-        date: new Date().toISOString().split('T')[0],
-        lessonsCompleted: 0,
-        xpEarned: 0,
+        longestStreak: 0,
+        lastActiveDate: new Date().toISOString().split('T')[0],
       },
       achievements: [],
       dojoClasses: [],
@@ -102,608 +138,1076 @@ export const createOrUpdateUser = mutation({
   },
 });
 
-// User queries
-export const getUserByClerkId = query({
-  args: { clerkId: v.string() },
-  async handler(ctx, args) {
-    return await ctx.db
-      .query("users")
-      .withIndex("by_clerkId", (q) => q.eq("clerkId", args.clerkId))
-      .first();
-  },
-});
-
-export const getUserById = query({
-  args: { userId: v.id("users") },
-  async handler(ctx, args) {
-    return await ctx.db.get(args.userId);
-  },
-});
-
-// ============================================
-// CLASS PROGRESS
-// ============================================
-
-export const getClassProgress = query({
+export const updateInterfaceLanguage = mutation({
   args: {
     userId: v.id("users"),
-    track: v.union(v.literal("english"), v.literal("cs")),
+    language: v.union(v.literal("en"), v.literal("vi"), v.literal("pl")),
   },
   async handler(ctx, args) {
-    return await ctx.db
-      .query("classProgress")
-      .withIndex("by_user_track", (q) =>
-        q.eq("userId", args.userId).eq("track", args.track)
-      )
-      .collect();
-  },
-});
-
-export const getSingleClassProgress = query({
-  args: {
-    userId: v.id("users"),
-    classId: v.string(),
-  },
-  async handler(ctx, args) {
-    return await ctx.db
-      .query("classProgress")
-      .withIndex("by_user_class", (q) =>
-        q.eq("userId", args.userId).eq("classId", args.classId)
-      )
-      .first();
-  },
-});
-
-// Initialize or get class progress
-export const initializeClassProgress = mutation({
-  args: {
-    userId: v.id("users"),
-    classId: v.string(),
-    track: v.union(v.literal("english"), v.literal("cs")),
-    totalLessons: v.number(),
-    isFirstClass: v.boolean(),
-  },
-  async handler(ctx, args) {
-    const existing = await ctx.db
-      .query("classProgress")
-      .withIndex("by_user_class", (q) =>
-        q.eq("userId", args.userId).eq("classId", args.classId)
-      )
-      .first();
-
-    if (existing) return existing._id;
-
-    return await ctx.db.insert("classProgress", {
-      userId: args.userId,
-      classId: args.classId,
-      track: args.track,
-      status: args.isFirstClass ? "available" : "locked",
-      lessonsCompleted: 0,
-      totalLessons: args.totalLessons,
-      averageQuizScore: 0,
-      starsEarned: 0,
-      totalXPEarned: 0,
-      startedAt: undefined,
-      completedAt: undefined,
+    await ctx.db.patch(args.userId, {
+      interfaceLanguage: args.language,
     });
   },
 });
 
 // ============================================
-// LESSON PROGRESS & XP AWARDS
+// Levels Queries
 // ============================================
 
-export const getLessonProgress = query({
+export const getLevels = query({
+  args: {
+    language: v.optional(v.union(v.literal("en"), v.literal("vi"), v.literal("pl"))),
+  },
+  async handler(ctx, args) {
+    const lang = args.language || "en";
+    const levels = await ctx.db
+      .query("levels")
+      .withIndex("by_order")
+      .collect();
+
+    return levels.map(level => ({
+      ...level,
+      name: getLocalizedText(level.name, lang),
+      description: getLocalizedText(level.description, lang),
+    }));
+  },
+});
+
+export const getLevel = query({
+  args: {
+    levelId: v.id("levels"),
+    language: v.optional(v.union(v.literal("en"), v.literal("vi"), v.literal("pl"))),
+  },
+  async handler(ctx, args) {
+    const lang = args.language || "en";
+    const level = await ctx.db.get(args.levelId);
+    if (!level) return null;
+
+    return {
+      ...level,
+      name: getLocalizedText(level.name, lang),
+      description: getLocalizedText(level.description, lang),
+    };
+  },
+});
+
+// ============================================
+// Classes Queries
+// ============================================
+
+export const getClasses = query({
+  args: {
+    language: v.optional(v.union(v.literal("en"), v.literal("vi"), v.literal("pl"))),
+  },
+  async handler(ctx, args) {
+    const lang = args.language || "en";
+    const classes = await ctx.db
+      .query("classes")
+      .withIndex("by_order")
+      .collect();
+
+    return classes.map(cls => ({
+      ...cls,
+      name: getLocalizedText(cls.name, lang),
+      description: getLocalizedText(cls.description, lang),
+    }));
+  },
+});
+
+export const getClassesByLevel = query({
+  args: {
+    levelCode: v.string(),
+    language: v.optional(v.union(v.literal("en"), v.literal("vi"), v.literal("pl"))),
+  },
+  async handler(ctx, args) {
+    const lang = args.language || "en";
+    const classes = await ctx.db
+      .query("classes")
+      .withIndex("by_level_code", (q) => q.eq("levelCode", args.levelCode))
+      .collect();
+
+    return classes
+      .sort((a, b) => a.order - b.order)
+      .map(cls => ({
+        ...cls,
+        name: getLocalizedText(cls.name, lang),
+        description: getLocalizedText(cls.description, lang),
+      }));
+  },
+});
+
+export const getClass = query({
+  args: {
+    classId: v.id("classes"),
+    language: v.optional(v.union(v.literal("en"), v.literal("vi"), v.literal("pl"))),
+  },
+  async handler(ctx, args) {
+    const lang = args.language || "en";
+    const cls = await ctx.db.get(args.classId);
+    if (!cls) return null;
+
+    return {
+      ...cls,
+      name: getLocalizedText(cls.name, lang),
+      description: getLocalizedText(cls.description, lang),
+    };
+  },
+});
+
+// ============================================
+// Lessons Queries
+// ============================================
+
+export const getLessonsByClass = query({
+  args: {
+    classId: v.id("classes"),
+    language: v.optional(v.union(v.literal("en"), v.literal("vi"), v.literal("pl"))),
+  },
+  async handler(ctx, args) {
+    const lang = args.language || "en";
+    // Legacy function - filter manually since index was removed
+    const allLessons = await ctx.db
+      .query("lessons")
+      .collect();
+    
+    const lessons = allLessons.filter(l => l.classId === args.classId);
+
+    return lessons
+      .sort((a, b) => a.order - b.order)
+      .map(lesson => ({
+        ...lesson,
+        title: getLocalizedText(lesson.title, lang),
+        description: getLocalizedText(lesson.description, lang),
+        content: lesson.content ? lesson.content[lang] || lesson.content.en : undefined,
+        codeExamples: lesson.codeExamples?.map(ex => ({
+          code: ex.code,
+          language: ex.language,
+          explanation: getLocalizedText(ex.explanation, lang),
+        })),
+        questions: lesson.questions?.map(q => ({
+          ...q,
+          question: getLocalizedText(q.question, lang),
+          options: q.options?.map(opt => getLocalizedText(opt, lang)),
+          explanation: q.explanation ? getLocalizedText(q.explanation, lang) : undefined,
+        })),
+      }));
+  },
+});
+
+export const getLesson = query({
+  args: {
+    lessonId: v.id("lessons"),
+    language: v.optional(v.union(v.literal("en"), v.literal("vi"), v.literal("pl"))),
+  },
+  async handler(ctx, args) {
+    const lang = args.language || "en";
+    const lesson = await ctx.db.get(args.lessonId);
+    if (!lesson) return null;
+
+    return {
+      ...lesson,
+      title: getLocalizedText(lesson.title, lang),
+      description: getLocalizedText(lesson.description, lang),
+      content: lesson.content ? lesson.content[lang] || lesson.content.en : undefined,
+      codeExamples: lesson.codeExamples?.map(ex => ({
+        code: ex.code,
+        language: ex.language,
+        explanation: getLocalizedText(ex.explanation, lang),
+      })),
+      questions: lesson.questions?.map(q => ({
+        ...q,
+        question: getLocalizedText(q.question, lang),
+        options: q.options?.map(opt => getLocalizedText(opt, lang)),
+        explanation: q.explanation ? getLocalizedText(q.explanation, lang) : undefined,
+      })),
+    };
+  },
+});
+
+// Get Python Challenge by ID
+export const getPythonChallenge = query({
+  args: {
+    challengeId: v.id("pythonChallenges"),
+    language: v.optional(v.union(v.literal("en"), v.literal("vi"), v.literal("pl"))),
+  },
+  async handler(ctx, args) {
+    const lang = args.language || "en";
+    const challenge = await ctx.db.get(args.challengeId);
+    if (!challenge) return null;
+
+    return {
+      ...challenge,
+      title: getLocalizedText(challenge.title, lang),
+      description: getLocalizedText(challenge.description, lang),
+      steps: challenge.steps.map(step => ({
+        ...step,
+        instruction: getLocalizedText(step.instruction, lang),
+        hints: step.hints.map(hint => getLocalizedText(hint, lang)),
+      })),
+    };
+  },
+});
+
+// ============================================
+// Progress Queries & Mutations
+// ============================================
+
+export const getUserClassProgress = query({
   args: {
     userId: v.id("users"),
-    track: v.union(v.literal("english"), v.literal("cs")),
   },
   async handler(ctx, args) {
     return await ctx.db
-      .query("lessonProgress")
-      .withIndex("by_user_track", (q) =>
-        q.eq("userId", args.userId).eq("track", args.track)
-      )
+      .query("classProgress")
+      .withIndex("by_user", (q) => q.eq("userId", args.userId))
       .collect();
   },
 });
 
-export const getSingleLessonProgress = query({
+export const getUserLessonProgressForClass = query({
   args: {
     userId: v.id("users"),
-    lessonId: v.string(),
+    classId: v.id("classes"),
   },
   async handler(ctx, args) {
-    return await ctx.db
+    // Legacy function - filter manually since by_user_class index was removed from lessonProgress
+    const allProgress = await ctx.db
       .query("lessonProgress")
-      .withIndex("by_user_lesson", (q) =>
-        q.eq("userId", args.userId).eq("lessonId", args.lessonId)
-      )
-      .first();
+      .withIndex("by_user", (q) => q.eq("userId", args.userId))
+      .collect();
+    
+    return allProgress.filter(p => p.classId === args.classId);
   },
 });
 
-export const getLessonsForClass = query({
+export const initializeUserProgress = mutation({
   args: {
     userId: v.id("users"),
-    classId: v.string(),
+    classId: v.id("classes"),
   },
   async handler(ctx, args) {
-    return await ctx.db
-      .query("lessonProgress")
-      .withIndex("by_user_class", (q) =>
+    const existingProgress = await ctx.db
+      .query("classProgress")
+      .withIndex("by_user_class", (q) => 
         q.eq("userId", args.userId).eq("classId", args.classId)
       )
-      .collect();
+      .first();
+
+    if (existingProgress) return existingProgress._id;
+
+    const cls = await ctx.db.get(args.classId);
+    if (!cls) throw new Error("Class not found");
+
+    return await ctx.db.insert("classProgress", {
+      userId: args.userId,
+      classId: args.classId,
+      status: "available",
+      lessonsCompleted: 0,
+      totalLessons: cls.totalLessons,
+      bestQuizScore: 0,
+      quizAttempts: 0,
+      starsEarned: 0,
+      xpEarned: 0,
+    });
   },
 });
 
-// Complete a lesson and award XP
 export const completeLesson = mutation({
   args: {
     userId: v.id("users"),
-    lessonId: v.string(),
-    classId: v.string(),
-    track: v.union(v.literal("english"), v.literal("cs")),
-    lessonType: v.union(v.literal("theory"), v.literal("exercise"), v.literal("quiz")),
-    score: v.number(), // 0-100
-    timeSpent: v.number(), // in seconds
+    lessonId: v.id("lessons"),
+    score: v.optional(v.number()),
+    timeSpentSeconds: v.number(),
   },
   async handler(ctx, args) {
-    const user = await ctx.db.get(args.userId);
-    if (!user) throw new Error("User not found");
+    const lesson = await ctx.db.get(args.lessonId);
+    if (!lesson) throw new Error("Lesson not found");
 
-    // Check if already completed
-    const existing = await ctx.db
+    // Get or create lesson progress
+    const lessonProgress = await ctx.db
       .query("lessonProgress")
-      .withIndex("by_user_lesson", (q) =>
+      .withIndex("by_user_lesson", (q) => 
         q.eq("userId", args.userId).eq("lessonId", args.lessonId)
       )
       .first();
 
-    const isFirstCompletion = !existing || existing.status !== "completed";
-    
-    // Calculate XP reward
-    let xpReward = 0;
-    if (isFirstCompletion) {
-      // Base XP based on lesson type
-      if (args.lessonType === "theory" || args.lessonType === "exercise") {
-        xpReward = XP_REWARDS.THEORY_LESSON;
-      } else if (args.lessonType === "quiz") {
-        // Check if this is a final quiz (ends with '-quiz' or is last lesson)
-        xpReward = args.lessonId.includes("final") 
-          ? XP_REWARDS.FINAL_QUIZ 
-          : XP_REWARDS.PRACTICE_QUIZ;
-      }
-      
-      // Perfect score bonus for quizzes
-      if (args.lessonType === "quiz" && args.score >= 95) {
-        xpReward += XP_REWARDS.PERFECT_BONUS;
-      }
-      
-      // First time bonus
-      xpReward += XP_REWARDS.FIRST_TIME_BONUS;
-    }
+    const xpEarned = lesson.xpReward;
 
-    // Update or create lesson progress
-    if (existing) {
-      await ctx.db.patch(existing._id, {
+    if (lessonProgress) {
+      await ctx.db.patch(lessonProgress._id, {
         status: "completed",
-        score: Math.max(existing.score, args.score),
-        xpEarned: existing.xpEarned + xpReward,
-        attempts: existing.attempts + 1,
+        score: args.score,
+        attempts: lessonProgress.attempts + 1,
+        xpEarned: lessonProgress.xpEarned + xpEarned,
+        timeSpentSeconds: lessonProgress.timeSpentSeconds + args.timeSpentSeconds,
         completedAt: Date.now(),
-        timeSpent: existing.timeSpent + args.timeSpent,
       });
     } else {
       await ctx.db.insert("lessonProgress", {
         userId: args.userId,
         lessonId: args.lessonId,
-        classId: args.classId,
-        track: args.track,
-        lessonType: args.lessonType,
+        classId: lesson.classId, // Optional, may be undefined for new lessons
+        courseId: lesson.courseId, // Optional, for new lessons
         status: "completed",
         score: args.score,
-        xpEarned: xpReward,
         attempts: 1,
+        xpEarned,
+        timeSpentSeconds: args.timeSpentSeconds,
+        startedAt: Date.now(),
         completedAt: Date.now(),
-        timeSpent: args.timeSpent,
       });
     }
 
-    // Update user's track progress
-    if (isFirstCompletion && xpReward > 0) {
-      const trackKey = args.track === "english" ? "englishTrackProgress" : "csTrackProgress";
-      const currentProgress = user[trackKey];
-      const newTotalXP = currentProgress.totalXP + xpReward;
-      const newLevel = calculateLevel(newTotalXP);
-      
-      // Update streak
+    // Update user's total XP and streak
+    const user = await ctx.db.get(args.userId);
+    if (user) {
       const today = new Date().toISOString().split('T')[0];
-      const lastActive = new Date(currentProgress.lastActiveDate).toISOString().split('T')[0];
       const yesterday = new Date(Date.now() - 86400000).toISOString().split('T')[0];
       
-      let newStreak = currentProgress.currentStreak;
-      if (lastActive === yesterday) {
-        newStreak += 1; // Continue streak
-      } else if (lastActive !== today) {
-        newStreak = 1; // Start new streak
+      let newStreak = user.progress.currentStreak;
+      if (user.progress.lastActiveDate === yesterday) {
+        newStreak += 1;
+      } else if (user.progress.lastActiveDate !== today) {
+        newStreak = 1;
       }
-      // If lastActive is today, keep current streak
 
       await ctx.db.patch(args.userId, {
-        [trackKey]: {
-          ...currentProgress,
-          totalXP: newTotalXP,
-          currentLevel: newLevel,
-          completedLessons: [...new Set([...currentProgress.completedLessons, args.lessonId])],
+        progress: {
+          ...user.progress,
+          totalXP: user.progress.totalXP + xpEarned,
           currentStreak: newStreak,
-          lastActiveDate: Date.now(),
-        },
-        dailyActivity: {
-          date: today,
-          lessonsCompleted: (user.dailyActivity?.date === today ? user.dailyActivity.lessonsCompleted : 0) + 1,
-          xpEarned: (user.dailyActivity?.date === today ? user.dailyActivity.xpEarned : 0) + xpReward,
+          longestStreak: Math.max(user.progress.longestStreak, newStreak),
+          lastActiveDate: today,
         },
       });
+    }
 
-      // Update class progress
+    // Update class progress (legacy) - only if lesson has classId
+    if (lesson.classId) {
       const classProgress = await ctx.db
         .query("classProgress")
-        .withIndex("by_user_class", (q) =>
-          q.eq("userId", args.userId).eq("classId", args.classId)
+        .withIndex("by_user_class", (q) => 
+          q.eq("userId", args.userId).eq("classId", lesson.classId!)
         )
         .first();
 
       if (classProgress) {
-        const newLessonsCompleted = classProgress.lessonsCompleted + 1;
-        const isClassComplete = newLessonsCompleted >= classProgress.totalLessons;
+        // Get all lesson progress for this class by filtering
+        const allUserProgress = await ctx.db
+          .query("lessonProgress")
+          .withIndex("by_user", (q) => q.eq("userId", args.userId))
+          .collect();
         
-        // Recalculate average quiz score if this was a quiz
-        let newAvgScore = classProgress.averageQuizScore;
-        if (args.lessonType === "quiz") {
-          // Get all quiz scores for this class
-          const allLessons = await ctx.db
-            .query("lessonProgress")
-            .withIndex("by_user_class", (q) =>
-              q.eq("userId", args.userId).eq("classId", args.classId)
-            )
-            .collect();
-          
-          const quizScores = allLessons
-            .filter(l => l.lessonType === "quiz" && l.status === "completed")
-            .map(l => l.score);
-          
-          if (quizScores.length > 0) {
-            newAvgScore = quizScores.reduce((a, b) => a + b, 0) / quizScores.length;
-          }
-        }
+        const lessonsInClass = allUserProgress.filter(
+          p => p.classId === lesson.classId && p.status === "completed"
+        );
+
+        const lessonsCompleted = lessonsInClass.length;
+        const isCompleted = lessonsCompleted >= classProgress.totalLessons;
+
+        // Calculate stars from quiz scores
+        const quizScores = lessonsInClass
+          .filter(lp => lp.score !== undefined)
+          .map(lp => lp.score as number);
+        const avgScore = quizScores.length > 0 
+          ? quizScores.reduce((a, b) => a + b, 0) / quizScores.length 
+          : 0;
+        const stars = avgScore >= 95 ? 3 : avgScore >= 80 ? 2 : avgScore >= 60 ? 1 : 0;
 
         await ctx.db.patch(classProgress._id, {
-          lessonsCompleted: newLessonsCompleted,
-          status: isClassComplete ? "completed" : "in_progress",
-          averageQuizScore: newAvgScore,
-          starsEarned: calculateStars(newAvgScore),
-          totalXPEarned: classProgress.totalXPEarned + xpReward,
-          completedAt: isClassComplete ? Date.now() : undefined,
-          startedAt: classProgress.startedAt || Date.now(),
+          lessonsCompleted,
+          status: isCompleted ? "completed" : "in_progress",
+          starsEarned: stars,
+          bestQuizScore: Math.max(classProgress.bestQuizScore, args.score || 0),
+          xpEarned: classProgress.xpEarned + xpEarned,
+          completedAt: isCompleted ? Date.now() : undefined,
         });
-
-        // If class completed, unlock next class
-        if (isClassComplete) {
-          // Add to user's completed classes
-          const trackProgress = user[trackKey];
-          await ctx.db.patch(args.userId, {
-            [trackKey]: {
-              ...trackProgress,
-              totalXP: newTotalXP,
-              currentLevel: newLevel,
-              completedClasses: [...new Set([...trackProgress.completedClasses, args.classId])],
-              completedLessons: [...new Set([...trackProgress.completedLessons, args.lessonId])],
-              currentStreak: newStreak,
-              lastActiveDate: Date.now(),
-            },
-          });
-
-          // Unlock next class
-          const classNum = parseInt(args.classId.split('-')[1]);
-          const nextClassId = `${args.track === 'english' ? 'eng' : 'cs'}-${classNum + 1}`;
-          
-          const nextClassProgress = await ctx.db
-            .query("classProgress")
-            .withIndex("by_user_class", (q) =>
-              q.eq("userId", args.userId).eq("classId", nextClassId)
-            )
-            .first();
-
-          if (nextClassProgress && nextClassProgress.status === "locked") {
-            await ctx.db.patch(nextClassProgress._id, {
-              status: "available",
-            });
-          }
-        }
       }
     }
 
-    return {
-      xpEarned: xpReward,
-      isFirstCompletion,
-      newLevel: calculateLevel(user[args.track === "english" ? "englishTrackProgress" : "csTrackProgress"].totalXP + xpReward),
-    };
+    return { xpEarned };
   },
 });
-
-// Start a lesson (mark as in_progress)
-export const startLesson = mutation({
-  args: {
-    userId: v.id("users"),
-    lessonId: v.string(),
-    classId: v.string(),
-    track: v.union(v.literal("english"), v.literal("cs")),
-    lessonType: v.union(v.literal("theory"), v.literal("exercise"), v.literal("quiz")),
-  },
-  async handler(ctx, args) {
-    const existing = await ctx.db
-      .query("lessonProgress")
-      .withIndex("by_user_lesson", (q) =>
-        q.eq("userId", args.userId).eq("lessonId", args.lessonId)
-      )
-      .first();
-
-    if (existing) {
-      if (existing.status !== "completed") {
-        await ctx.db.patch(existing._id, { status: "in_progress" });
-      }
-      return existing._id;
-    }
-
-    return await ctx.db.insert("lessonProgress", {
-      userId: args.userId,
-      lessonId: args.lessonId,
-      classId: args.classId,
-      track: args.track,
-      lessonType: args.lessonType,
-      status: "in_progress",
-      score: 0,
-      xpEarned: 0,
-      attempts: 0,
-      timeSpent: 0,
-    });
-  },
-});
-
-// ============================================
-// QUIZ TRACKING
-// ============================================
-
-export const saveQuizAnswer = mutation({
-  args: {
-    userId: v.id("users"),
-    lessonId: v.string(),
-    questionId: v.string(),
-    userAnswer: v.string(),
-    correctAnswer: v.string(),
-    isCorrect: v.boolean(),
-    attemptNumber: v.number(),
-  },
-  async handler(ctx, args) {
-    return await ctx.db.insert("quizAnswers", {
-      userId: args.userId,
-      lessonId: args.lessonId,
-      questionId: args.questionId,
-      userAnswer: args.userAnswer,
-      correctAnswer: args.correctAnswer,
-      isCorrect: args.isCorrect,
-      attemptNumber: args.attemptNumber,
-      answeredAt: Date.now(),
-    });
-  },
-});
-
-export const getQuizAnswers = query({
-  args: {
-    userId: v.id("users"),
-    lessonId: v.string(),
-  },
-  async handler(ctx, args) {
-    return await ctx.db
-      .query("quizAnswers")
-      .withIndex("by_user_lesson", (q) =>
-        q.eq("userId", args.userId).eq("lessonId", args.lessonId)
-      )
-      .collect();
-  },
-});
-
-// ============================================
-// USER STATS
-// ============================================
 
 export const getUserStats = query({
-  args: { userId: v.id("users") },
+  args: {
+    userId: v.id("users"),
+  },
   async handler(ctx, args) {
     const user = await ctx.db.get(args.userId);
     if (!user) return null;
 
-    const englishProgress = user.englishTrackProgress;
-    const csProgress = user.csTrackProgress;
+    const classProgressList = await ctx.db
+      .query("classProgress")
+      .withIndex("by_user", (q) => q.eq("userId", args.userId))
+      .collect();
+
+    const completedClasses = classProgressList.filter(cp => cp.status === "completed").length;
+    const totalLessonsCompleted = classProgressList.reduce((acc, cp) => acc + cp.lessonsCompleted, 0);
+    const totalStars = classProgressList.reduce((acc, cp) => acc + cp.starsEarned, 0);
 
     return {
-      english: {
-        level: englishProgress.currentLevel,
-        totalXP: englishProgress.totalXP,
-        xpToNextLevel: xpForLevel(englishProgress.currentLevel + 1) - englishProgress.totalXP,
-        completedLessons: englishProgress.completedLessons.length,
-        completedClasses: englishProgress.completedClasses.length,
-        streak: englishProgress.currentStreak,
-      },
-      cs: {
-        level: csProgress.currentLevel,
-        totalXP: csProgress.totalXP,
-        xpToNextLevel: xpForLevel(csProgress.currentLevel + 1) - csProgress.totalXP,
-        completedLessons: csProgress.completedLessons.length,
-        completedClasses: csProgress.completedClasses.length,
-        streak: csProgress.currentStreak,
-      },
-      dailyActivity: user.dailyActivity,
-      achievements: user.achievements,
+      totalXP: user.progress.totalXP,
+      currentStreak: user.progress.currentStreak,
+      longestStreak: user.progress.longestStreak,
+      currentLevel: user.progress.currentLevel,
+      completedClasses,
+      totalLessonsCompleted,
+      totalStars,
+      interfaceLanguage: user.interfaceLanguage,
     };
   },
 });
 
+// ============================================
+// Database Seeding
+// ============================================
+
+export const seedDatabase = mutation({
+  args: {},
+  async handler(ctx) {
+    // Check if already seeded
+    const existingLevels = await ctx.db.query("levels").first();
+    if (existingLevels) {
+      return { message: "Database already seeded" };
+    }
+
+    // Seed difficulty levels
+    const levels = [
+      {
+        code: "beginner",
+        name: {
+          en: "Beginner",
+          vi: "Người mới bắt đầu",
+          pl: "Początkujący",
+        },
+        description: {
+          en: "Start your coding journey with fundamentals",
+          vi: "Bắt đầu hành trình lập trình với những kiến thức cơ bản",
+          pl: "Rozpocznij swoją przygodę z programowaniem od podstaw",
+        },
+        order: 1,
+        color: "emerald",
+        icon: "🌱",
+        requiredXP: 0,
+      },
+      {
+        code: "intermediate",
+        name: {
+          en: "Intermediate",
+          vi: "Trung cấp",
+          pl: "Średniozaawansowany",
+        },
+        description: {
+          en: "Build upon basics with more complex concepts",
+          vi: "Xây dựng dựa trên nền tảng với các khái niệm phức tạp hơn",
+          pl: "Rozwijaj podstawy z bardziej złożonymi koncepcjami",
+        },
+        order: 2,
+        color: "blue",
+        icon: "🌿",
+        requiredXP: 5000,
+      },
+      {
+        code: "advanced",
+        name: {
+          en: "Advanced",
+          vi: "Nâng cao",
+          pl: "Zaawansowany",
+        },
+        description: {
+          en: "Master advanced programming techniques",
+          vi: "Thành thạo các kỹ thuật lập trình nâng cao",
+          pl: "Opanuj zaawansowane techniki programowania",
+        },
+        order: 3,
+        color: "purple",
+        icon: "🌳",
+        requiredXP: 15000,
+      },
+      {
+        code: "expert",
+        name: {
+          en: "Expert",
+          vi: "Chuyên gia",
+          pl: "Ekspert",
+        },
+        description: {
+          en: "Tackle real-world projects and challenges",
+          vi: "Giải quyết các dự án và thử thách thực tế",
+          pl: "Podejmij prawdziwe projekty i wyzwania",
+        },
+        order: 4,
+        color: "amber",
+        icon: "🏆",
+        requiredXP: 30000,
+      },
+    ];
+
+    for (const level of levels) {
+      await ctx.db.insert("levels", level);
+    }
+
+    return { message: "Database seeded successfully" };
+  },
+});
+
+// ============================================
 // Dojo Classes
+// ============================================
+
 export const createDojoClass = mutation({
   args: {
-    teacherId: v.id("users"),
     name: v.string(),
-    color: v.string(),
+    description: v.string(),
+    teacherId: v.id("users"),
     icon: v.string(),
+    color: v.string(),
+    maxStudents: v.number(),
   },
   async handler(ctx, args) {
-    const classCode = Math.random()
-      .toString(36)
-      .substring(2, 8)
-      .toUpperCase();
+    // Generate unique code
+    const code = Math.random().toString(36).substring(2, 8).toUpperCase();
 
-    return await ctx.db.insert("dojoClasses", {
+    const dojoClassId = await ctx.db.insert("dojoClasses", {
       name: args.name,
-      classCode: classCode,
+      description: args.description,
+      code,
       teacherId: args.teacherId,
-      color: args.color,
       icon: args.icon,
-      studentIds: [],
+      color: args.color,
+      isActive: true,
+      maxStudents: args.maxStudents,
       createdAt: Date.now(),
     });
+
+    // Add teacher as member
+    await ctx.db.insert("dojoClassMembers", {
+      dojoClassId,
+      userId: args.teacherId,
+      role: "teacher",
+      points: 0,
+      joinedAt: Date.now(),
+    });
+
+    return { dojoClassId, code };
   },
 });
 
 export const joinDojoClass = mutation({
   args: {
-    classCode: v.string(),
-    studentId: v.id("users"),
+    code: v.string(),
+    userId: v.id("users"),
   },
   async handler(ctx, args) {
     const dojoClass = await ctx.db
       .query("dojoClasses")
-      .withIndex("by_classCode", (q) => q.eq("classCode", args.classCode))
+      .withIndex("by_code", (q) => q.eq("code", args.code.toUpperCase()))
       .first();
 
     if (!dojoClass) {
       throw new Error("Class not found");
     }
 
-    if (dojoClass.studentIds.includes(args.studentId)) {
-      return dojoClass._id;
+    if (!dojoClass.isActive) {
+      throw new Error("Class is not accepting new students");
     }
 
-    await ctx.db.patch(dojoClass._id, {
-      studentIds: [...dojoClass.studentIds, args.studentId],
-    });
-
-    const student = await ctx.db.get(args.studentId);
-    if (student) {
-      await ctx.db.patch(args.studentId, {
-        dojoClasses: [...student.dojoClasses, dojoClass._id],
-      });
-    }
-
-    return dojoClass._id;
-  },
-});
-
-export const getClassByCode = query({
-  args: { classCode: v.string() },
-  async handler(ctx, args) {
-    return await ctx.db
-      .query("dojoClasses")
-      .withIndex("by_classCode", (q) => q.eq("classCode", args.classCode))
-      .first();
-  },
-});
-
-export const getTeacherClasses = query({
-  args: { teacherId: v.id("users") },
-  async handler(ctx, args) {
-    return await ctx.db
-      .query("dojoClasses")
-      .withIndex("by_teacherId", (q) => q.eq("teacherId", args.teacherId))
-      .collect();
-  },
-});
-
-export const getStudentDojoClasses = query({
-  args: { studentId: v.id("users") },
-  async handler(ctx, args) {
-    const student = await ctx.db.get(args.studentId);
-    if (!student || !student.dojoClasses.length) {
-      return [];
-    }
-
-    // Fetch all enrolled classes
-    const classes = await Promise.all(
-      student.dojoClasses.map(classId => ctx.db.get(classId))
-    );
-
-    return classes.filter(c => c !== null);
-  },
-});
-
-// Class Points
-export const awardClassPoints = mutation({
-  args: {
-    classId: v.id("dojoClasses"),
-    studentId: v.id("users"),
-    points: v.number(),
-    awardedBy: v.id("users"),
-    reason: v.optional(v.string()),
-  },
-  async handler(ctx, args) {
-    const existing = await ctx.db
-      .query("classPoints")
-      .withIndex("by_class_student", (q) =>
-        q.eq("classId", args.classId).eq("studentId", args.studentId)
+    // Check if already a member
+    const existingMember = await ctx.db
+      .query("dojoClassMembers")
+      .withIndex("by_class_user", (q) => 
+        q.eq("dojoClassId", dojoClass._id).eq("userId", args.userId)
       )
       .first();
 
-    if (existing) {
-      return await ctx.db.patch(existing._id, {
-        points: existing.points + args.points,
-        awardedAt: Date.now(),
+    if (existingMember) {
+      throw new Error("Already a member of this class");
+    }
+
+    // Check max students
+    const members = await ctx.db
+      .query("dojoClassMembers")
+      .withIndex("by_class", (q) => q.eq("dojoClassId", dojoClass._id))
+      .collect();
+
+    if (members.length >= dojoClass.maxStudents) {
+      throw new Error("Class is full");
+    }
+
+    await ctx.db.insert("dojoClassMembers", {
+      dojoClassId: dojoClass._id,
+      userId: args.userId,
+      role: "student",
+      points: 0,
+      joinedAt: Date.now(),
+    });
+
+    // Update user's dojoClasses array
+    const user = await ctx.db.get(args.userId);
+    if (user) {
+      await ctx.db.patch(args.userId, {
+        dojoClasses: [...user.dojoClasses, dojoClass._id],
       });
     }
 
-    return await ctx.db.insert("classPoints", {
-      classId: args.classId,
+    return { success: true, className: dojoClass.name };
+  },
+});
+
+export const getDojoClass = query({
+  args: {
+    dojoClassId: v.id("dojoClasses"),
+  },
+  async handler(ctx, args) {
+    return await ctx.db.get(args.dojoClassId);
+  },
+});
+
+export const getDojoClassByCode = query({
+  args: {
+    code: v.string(),
+  },
+  async handler(ctx, args) {
+    return await ctx.db
+      .query("dojoClasses")
+      .withIndex("by_code", (q) => q.eq("code", args.code.toUpperCase()))
+      .first();
+  },
+});
+
+export const getDojoClassMembers = query({
+  args: {
+    dojoClassId: v.id("dojoClasses"),
+  },
+  async handler(ctx, args) {
+    const members = await ctx.db
+      .query("dojoClassMembers")
+      .withIndex("by_class", (q) => q.eq("dojoClassId", args.dojoClassId))
+      .collect();
+
+    // Get user details for each member
+    const membersWithDetails = await Promise.all(
+      members.map(async (member) => {
+        const user = await ctx.db.get(member.userId);
+        return {
+          ...member,
+          user: user ? {
+            displayName: user.displayName,
+            username: user.username,
+            avatar: user.avatar,
+          } : null,
+        };
+      })
+    );
+
+    return membersWithDetails;
+  },
+});
+
+export const getUserDojoClasses = query({
+  args: {
+    userId: v.id("users"),
+  },
+  async handler(ctx, args) {
+    const memberships = await ctx.db
+      .query("dojoClassMembers")
+      .withIndex("by_user", (q) => q.eq("userId", args.userId))
+      .collect();
+
+    const classes = await Promise.all(
+      memberships.map(async (membership) => {
+        const dojoClass = await ctx.db.get(membership.dojoClassId);
+        return {
+          ...dojoClass,
+          role: membership.role,
+          points: membership.points,
+        };
+      })
+    );
+
+    return classes.filter(Boolean);
+  },
+});
+
+export const awardPoints = mutation({
+  args: {
+    dojoClassId: v.id("dojoClasses"),
+    studentId: v.id("users"),
+    teacherId: v.id("users"),
+    points: v.number(),
+    reason: v.string(),
+  },
+  async handler(ctx, args) {
+    // Verify teacher is actually a teacher of this class
+    const teacherMembership = await ctx.db
+      .query("dojoClassMembers")
+      .withIndex("by_class_user", (q) => 
+        q.eq("dojoClassId", args.dojoClassId).eq("userId", args.teacherId)
+      )
+      .first();
+
+    if (!teacherMembership || teacherMembership.role !== "teacher") {
+      throw new Error("Not authorized to award points");
+    }
+
+    // Update student's points in this class
+    const studentMembership = await ctx.db
+      .query("dojoClassMembers")
+      .withIndex("by_class_user", (q) => 
+        q.eq("dojoClassId", args.dojoClassId).eq("userId", args.studentId)
+      )
+      .first();
+
+    if (!studentMembership) {
+      throw new Error("Student not found in class");
+    }
+
+    await ctx.db.patch(studentMembership._id, {
+      points: studentMembership.points + args.points,
+    });
+
+    // Record the award
+    await ctx.db.insert("pointAwards", {
+      dojoClassId: args.dojoClassId,
       studentId: args.studentId,
+      teacherId: args.teacherId,
       points: args.points,
-      awardedBy: args.awardedBy,
       reason: args.reason,
       awardedAt: Date.now(),
+    });
+
+    return { success: true };
+  },
+});
+
+// ============================================
+// Game Access Management (Admin Only)
+// ============================================
+
+// Get all users with their game access (for admin panel)
+export const adminGetUsersWithGameAccess = query({
+  args: {},
+  async handler(ctx) {
+    const identity = await ctx.auth.getUserIdentity();
+    if (!identity) return [];
+
+    // Check if current user is admin
+    const currentUser = await ctx.db
+      .query("users")
+      .withIndex("by_clerkId", (q) => q.eq("clerkId", identity.subject))
+      .first();
+
+    if (!currentUser || currentUser.role !== "admin") {
+      return [];
+    }
+
+    // Get all users
+    const users = await ctx.db.query("users").collect();
+
+    // Get all game access entries
+    const allGameAccess = await ctx.db.query("gameAccess").collect();
+
+    // Map users with their game access
+    return users.map((user) => {
+      const userAccess = allGameAccess.filter(
+        (access) => access.userId === user._id
+      );
+      return {
+        _id: user._id,
+        email: user.email,
+        displayName: user.displayName,
+        username: user.username,
+        role: user.role,
+        ageTrack: user.ageTrack,
+        createdAt: user.createdAt,
+        progress: user.progress,
+        gameAccess: userAccess,
+      };
     });
   },
 });
 
-export const getClassLeaderboard = query({
-  args: { classId: v.id("dojoClasses") },
+// Get game access for a specific user
+export const getUserGameAccess = query({
+  args: {
+    userId: v.optional(v.id("users")),
+    gameId: v.optional(v.string()),
+  },
   async handler(ctx, args) {
-    const points = await ctx.db
-      .query("classPoints")
-      .withIndex("by_classId", (q) => q.eq("classId", args.classId))
-      .collect();
+    const identity = await ctx.auth.getUserIdentity();
+    if (!identity) return [];
 
-    // Group by student and sum points
-    const studentPoints: Record<string, { studentId: string; points: number }> = {};
-    for (const point of points) {
-      const studentIdStr = point.studentId.toString();
-      if (!studentPoints[studentIdStr]) {
-        studentPoints[studentIdStr] = {
-          studentId: studentIdStr,
-          points: 0,
-        };
-      }
-      studentPoints[studentIdStr].points += point.points;
+    // Get current user
+    const currentUser = await ctx.db
+      .query("users")
+      .withIndex("by_clerkId", (q) => q.eq("clerkId", identity.subject))
+      .first();
+
+    if (!currentUser) return [];
+
+    // If userId is provided and current user is admin, get that user's access
+    // Otherwise get current user's access
+    const targetUserId = 
+      args.userId && currentUser.role === "admin" 
+        ? args.userId 
+        : currentUser._id;
+
+    let accessQuery = ctx.db
+      .query("gameAccess")
+      .withIndex("by_user", (q) => q.eq("userId", targetUserId));
+
+    const accessList = await accessQuery.collect();
+
+    // Filter by gameId if provided
+    if (args.gameId) {
+      return accessList.filter((access) => access.gameId === args.gameId);
     }
 
-    return Object.values(studentPoints).sort((a, b) => b.points - a.points);
+    return accessList;
+  },
+});
+
+// Check if user has access to a specific game/unit
+export const checkGameAccess = query({
+  args: {
+    gameId: v.string(),
+    unitIndex: v.number(),
+  },
+  async handler(ctx, args) {
+    const identity = await ctx.auth.getUserIdentity();
+    if (!identity) return { hasAccess: false, isAdmin: false };
+
+    const currentUser = await ctx.db
+      .query("users")
+      .withIndex("by_clerkId", (q) => q.eq("clerkId", identity.subject))
+      .first();
+
+    if (!currentUser) return { hasAccess: false, isAdmin: false };
+
+    // Admins always have access
+    if (currentUser.role === "admin") {
+      return { hasAccess: true, isAdmin: true };
+    }
+
+    // Check for specific unit access
+    const specificAccess = await ctx.db
+      .query("gameAccess")
+      .withIndex("by_user_game_unit", (q) => 
+        q.eq("userId", currentUser._id)
+          .eq("gameId", args.gameId)
+          .eq("unitIndex", args.unitIndex)
+      )
+      .first();
+
+    if (specificAccess) {
+      // Check if expired
+      if (specificAccess.expiresAt && specificAccess.expiresAt < Date.now()) {
+        return { hasAccess: false, isAdmin: false };
+      }
+      return { hasAccess: true, isAdmin: false };
+    }
+
+    // Check for "all units" access (unitIndex -1)
+    const allUnitsAccess = await ctx.db
+      .query("gameAccess")
+      .withIndex("by_user_game_unit", (q) => 
+        q.eq("userId", currentUser._id)
+          .eq("gameId", args.gameId)
+          .eq("unitIndex", -1)
+      )
+      .first();
+
+    if (allUnitsAccess) {
+      if (allUnitsAccess.expiresAt && allUnitsAccess.expiresAt < Date.now()) {
+        return { hasAccess: false, isAdmin: false };
+      }
+      return { hasAccess: true, isAdmin: false };
+    }
+
+    return { hasAccess: false, isAdmin: false };
+  },
+});
+
+// Grant game access to a user (Admin only)
+export const adminGrantGameAccess = mutation({
+  args: {
+    userId: v.id("users"),
+    gameId: v.string(),
+    unitIndex: v.number(), // -1 for all units
+    expiresAt: v.optional(v.number()),
+    reason: v.optional(v.string()),
+  },
+  async handler(ctx, args) {
+    const identity = await ctx.auth.getUserIdentity();
+    if (!identity) throw new Error("Not authenticated");
+
+    const currentUser = await ctx.db
+      .query("users")
+      .withIndex("by_clerkId", (q) => q.eq("clerkId", identity.subject))
+      .first();
+
+    if (!currentUser || currentUser.role !== "admin") {
+      throw new Error("Not authorized - admin only");
+    }
+
+    // Check if access already exists
+    const existingAccess = await ctx.db
+      .query("gameAccess")
+      .withIndex("by_user_game_unit", (q) => 
+        q.eq("userId", args.userId)
+          .eq("gameId", args.gameId)
+          .eq("unitIndex", args.unitIndex)
+      )
+      .first();
+
+    if (existingAccess) {
+      // Update existing access
+      await ctx.db.patch(existingAccess._id, {
+        grantedBy: currentUser._id,
+        grantedAt: Date.now(),
+        expiresAt: args.expiresAt,
+        reason: args.reason,
+      });
+      return existingAccess._id;
+    }
+
+    // Create new access
+    return await ctx.db.insert("gameAccess", {
+      userId: args.userId,
+      gameId: args.gameId,
+      unitIndex: args.unitIndex,
+      grantedBy: currentUser._id,
+      grantedAt: Date.now(),
+      expiresAt: args.expiresAt,
+      reason: args.reason,
+    });
+  },
+});
+
+// Revoke game access from a user (Admin only)
+export const adminRevokeGameAccess = mutation({
+  args: {
+    userId: v.id("users"),
+    gameId: v.string(),
+    unitIndex: v.number(),
+  },
+  async handler(ctx, args) {
+    const identity = await ctx.auth.getUserIdentity();
+    if (!identity) throw new Error("Not authenticated");
+
+    const currentUser = await ctx.db
+      .query("users")
+      .withIndex("by_clerkId", (q) => q.eq("clerkId", identity.subject))
+      .first();
+
+    if (!currentUser || currentUser.role !== "admin") {
+      throw new Error("Not authorized - admin only");
+    }
+
+    const existingAccess = await ctx.db
+      .query("gameAccess")
+      .withIndex("by_user_game_unit", (q) => 
+        q.eq("userId", args.userId)
+          .eq("gameId", args.gameId)
+          .eq("unitIndex", args.unitIndex)
+      )
+      .first();
+
+    if (existingAccess) {
+      await ctx.db.delete(existingAccess._id);
+      return { success: true };
+    }
+
+    return { success: false, message: "Access not found" };
+  },
+});
+
+// Bulk grant game access (Admin only) - grant all units at once
+export const adminGrantAllGameAccess = mutation({
+  args: {
+    userId: v.id("users"),
+    gameId: v.string(),
+    expiresAt: v.optional(v.number()),
+    reason: v.optional(v.string()),
+  },
+  async handler(ctx, args) {
+    const identity = await ctx.auth.getUserIdentity();
+    if (!identity) throw new Error("Not authenticated");
+
+    const currentUser = await ctx.db
+      .query("users")
+      .withIndex("by_clerkId", (q) => q.eq("clerkId", identity.subject))
+      .first();
+
+    if (!currentUser || currentUser.role !== "admin") {
+      throw new Error("Not authorized - admin only");
+    }
+
+    // Grant access with unitIndex -1 (all units)
+    const existingAccess = await ctx.db
+      .query("gameAccess")
+      .withIndex("by_user_game_unit", (q) => 
+        q.eq("userId", args.userId)
+          .eq("gameId", args.gameId)
+          .eq("unitIndex", -1)
+      )
+      .first();
+
+    if (existingAccess) {
+      await ctx.db.patch(existingAccess._id, {
+        grantedBy: currentUser._id,
+        grantedAt: Date.now(),
+        expiresAt: args.expiresAt,
+        reason: args.reason,
+      });
+      return existingAccess._id;
+    }
+
+    return await ctx.db.insert("gameAccess", {
+      userId: args.userId,
+      gameId: args.gameId,
+      unitIndex: -1,
+      grantedBy: currentUser._id,
+      grantedAt: Date.now(),
+      expiresAt: args.expiresAt,
+      reason: args.reason,
+    });
+  },
+});
+
+// Revoke all game access for a user (Admin only)
+export const adminRevokeAllGameAccess = mutation({
+  args: {
+    userId: v.id("users"),
+    gameId: v.string(),
+  },
+  async handler(ctx, args) {
+    const identity = await ctx.auth.getUserIdentity();
+    if (!identity) throw new Error("Not authenticated");
+
+    const currentUser = await ctx.db
+      .query("users")
+      .withIndex("by_clerkId", (q) => q.eq("clerkId", identity.subject))
+      .first();
+
+    if (!currentUser || currentUser.role !== "admin") {
+      throw new Error("Not authorized - admin only");
+    }
+
+    // Get all access entries for this user and game
+    const accessEntries = await ctx.db
+      .query("gameAccess")
+      .withIndex("by_user_game", (q) => 
+        q.eq("userId", args.userId).eq("gameId", args.gameId)
+      )
+      .collect();
+
+    // Delete all of them
+    for (const entry of accessEntries) {
+      await ctx.db.delete(entry._id);
+    }
+
+    return { success: true, deletedCount: accessEntries.length };
   },
 });

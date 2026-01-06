@@ -1,23 +1,20 @@
 'use client';
 
 import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
-import { useCurrentUser } from '@/hooks/use-current-user';
+import { useCurrentUser, useProgress } from '@/hooks/use-current-user';
 
 export function RightSidebar() {
   const { user } = useCurrentUser();
+  const progress = useProgress();
   
-  // Calculate combined stats from both tracks
-  const totalXP = user 
-    ? user.englishTrackProgress.totalXP + user.csTrackProgress.totalXP 
-    : 0;
-  const maxStreak = user
-    ? Math.max(user.englishTrackProgress.currentStreak, user.csTrackProgress.currentStreak)
-    : 0;
+  // Get stats from single progress
+  const totalXP = progress?.totalXP || 0;
+  const currentStreak = progress?.currentStreak || 0;
   const calculateLevel = (xp: number) => Math.floor(xp / 1000) + 1;
   const level = calculateLevel(totalXP);
   
   const displayName = user?.displayName || 'Student';
-  const initials = displayName.split(' ').map(n => n[0]).join('').toUpperCase().slice(0, 2);
+  const initials = displayName.split(' ').map((n: string) => n[0]).join('').toUpperCase().slice(0, 2);
 
   return (
     <aside className="hidden xl:flex w-80 bg-sidebar border-l border-sidebar-border flex-col overflow-y-auto p-5 gap-4 shadow-sm">
@@ -31,7 +28,7 @@ export function RightSidebar() {
             <div className="flex-1">
               <p className="font-semibold text-foreground">{displayName}</p>
               <span className="inline-flex text-xs font-medium text-purple-700 bg-purple-50 px-2 py-1 rounded-full border border-purple-200 mt-1">
-                {user?.role === 'teacher' ? 'Teacher' : 'Student'}
+                {user?.role === 'admin' ? 'Admin' : 'Student'}
               </span>
             </div>
           </div>
@@ -46,7 +43,7 @@ export function RightSidebar() {
               <span className="text-sm text-muted-foreground">Current Streak</span>
               <span className="font-bold text-orange-600 flex items-center gap-1">
                 <span>🔥</span>
-                {maxStreak} {maxStreak === 1 ? 'day' : 'days'}
+                {currentStreak} {currentStreak === 1 ? 'day' : 'days'}
               </span>
             </div>
             <div className="flex items-center justify-between">
