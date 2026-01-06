@@ -1161,8 +1161,8 @@ export default function GamePage() {
     // Admin has all unlocked
     if (isAdmin) return [0, 1, 2, 3];
     
-    // Default: only first unit unlocked
-    if (!userGameAccess || userGameAccess.length === 0) return [0];
+    // Default: NO units unlocked (must be granted by admin)
+    if (!userGameAccess || userGameAccess.length === 0) return [];
     
     // Check for "all units" access (-1)
     const hasAllAccess = userGameAccess.some(
@@ -1171,8 +1171,8 @@ export default function GamePage() {
     );
     if (hasAllAccess) return [0, 1, 2, 3];
     
-    // Get specific unlocked units
-    const unlockedIndices = new Set<number>([0]); // Unit 0 always unlocked
+    // Get specific unlocked units (NO default free units)
+    const unlockedIndices = new Set<number>();
     userGameAccess.forEach(access => {
       if (!access.expiresAt || access.expiresAt > Date.now()) {
         unlockedIndices.add(access.unitIndex);
@@ -1395,6 +1395,25 @@ export default function GamePage() {
             {/* ===== LEVEL CARDS GRID ===== */}
             <div className="px-8 pb-12">
               <div className="max-w-7xl mx-auto">
+                {/* No access message for users without any game access */}
+                {unlockedUnits.length === 0 && !isAdmin && (
+                  <div className="flex flex-col items-center justify-center py-16 px-8">
+                    <div className="w-24 h-24 bg-slate-800/80 rounded-full flex items-center justify-center mb-6 border border-slate-700">
+                      <Lock className="w-12 h-12 text-slate-500" />
+                    </div>
+                    <h3 className="text-2xl font-bold text-white mb-3">Access Required</h3>
+                    <p className="text-slate-400 text-center max-w-md mb-6">
+                      You don't have access to any levels yet. Please contact your teacher or administrator to get access to the coding games.
+                    </p>
+                    <div className="bg-slate-800/60 rounded-2xl p-6 border border-slate-700/50 max-w-sm">
+                      <p className="text-sm text-slate-300 text-center">
+                        <span className="text-emerald-400 font-semibold">💡 Tip:</span> Ask your teacher to grant you access to specific units or all levels.
+                      </p>
+                    </div>
+                  </div>
+                )}
+                
+                {(unlockedUnits.length > 0 || isAdmin) && (
                 <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-5">
                   {displayLevels.map((levelIndex) => {
                     const level = DEMO_LEVELS[levelIndex];
@@ -1494,6 +1513,7 @@ export default function GamePage() {
                     );
                   })}
                 </div>
+                )}
               </div>
             </div>
           </div>
