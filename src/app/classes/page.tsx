@@ -780,6 +780,778 @@ const DEMO_LEVELS = [
     theme: "dungeon" as const,
     characterSprite: "explorer" as const,
   },
+
+  // ========================================
+  // NEW LEVELS - EXPANDED CURRICULUM
+  // ========================================
+
+  // ===== BASIC MOVEMENT EXPANSION (Unit 1 - indices 12-16) =====
+  {
+    id: "level-1-4",
+    title: "🐣 Baby Steps",
+    description: "Your very first command - just move forward once!",
+    intro: {
+      concept: "Single Commands",
+      why: "Before we can run, we must learn to walk! Every programmer starts with the simplest command possible.",
+      howItWorks: [
+        "move_forward() - Makes the robot take ONE step forward",
+        "The robot moves in the direction it's facing (the arrow shows the direction)",
+        "Press 'Run Code' to execute your command",
+        "Watch the robot move to the flag!",
+      ],
+      example: "move_forward()\n\n# This single command moves the robot 1 step!",
+    },
+    grid: {
+      width: 3,
+      height: 1,
+      characterStart: { x: 0, y: 0 },
+      characterDirection: "right" as const,
+      goals: [{ x: 1, y: 0, type: "flag" }],
+      obstacles: [],
+      collectibles: [],
+    },
+    steps: [
+      {
+        order: 1,
+        instruction: {
+          en: "Type move_forward() and press Run! The robot will move 1 step to reach the flag.",
+          vi: "Gõ move_forward() và nhấn Chạy! Robot sẽ di chuyển 1 bước đến cờ.",
+          pl: "Wpisz move_forward() i naciśnij Uruchom! Robot przesunie się o 1 krok do flagi.",
+        },
+        expectedPattern: "move_forward",
+        hints: [
+          {
+            en: "💡 Just type: move_forward()",
+            vi: "💡 Chỉ cần gõ: move_forward()",
+            pl: "💡 Po prostu wpisz: move_forward()",
+          },
+        ],
+        starterCode: "# Your first code! Type the command below:\n",
+      },
+    ],
+    solution: "move_forward()",
+    availableCommands: ["move_forward()"],
+    successConditions: { reachGoal: true },
+    xpReward: 20,
+    theme: "forest" as const,
+    characterSprite: "robot" as const,
+  },
+  {
+    id: "level-1-5",
+    title: "🚶 Walking Straight",
+    description: "Practice moving multiple times in a row!",
+    intro: {
+      concept: "Sequential Commands",
+      why: "You can write multiple commands! Each command runs one after another, from top to bottom.",
+      howItWorks: [
+        "Write commands on separate lines",
+        "The robot executes them in order: first line, then second line, etc.",
+        "Each move_forward() moves ONE step",
+        "Count the steps needed and write that many commands!",
+      ],
+      example: "move_forward()\nmove_forward()\nmove_forward()\n\n# Three commands = three steps!",
+    },
+    grid: {
+      width: 4,
+      height: 1,
+      characterStart: { x: 0, y: 0 },
+      characterDirection: "right" as const,
+      goals: [{ x: 3, y: 0, type: "flag" }],
+      obstacles: [],
+      collectibles: [{ x: 1, y: 0, type: "coin" }],
+    },
+    steps: [
+      {
+        order: 1,
+        instruction: {
+          en: "Write move_forward() THREE times to reach the flag! Put each command on its own line.",
+          vi: "Viết move_forward() BA lần để đến cờ! Đặt mỗi lệnh trên một dòng riêng.",
+          pl: "Napisz move_forward() TRZY razy, aby dotrzeć do flagi! Każde polecenie w osobnej linii.",
+        },
+        expectedPattern: "move_forward",
+        hints: [
+          {
+            en: "💡 Write move_forward() on line 1, then again on line 2, then again on line 3",
+            vi: "💡 Viết move_forward() ở dòng 1, sau đó lại ở dòng 2, rồi ở dòng 3",
+            pl: "💡 Napisz move_forward() w linii 1, potem znowu w linii 2, potem w linii 3",
+          },
+        ],
+        starterCode: "# Move 3 times - write the command 3 times:\n",
+      },
+    ],
+    solution: "move_forward()\nmove_forward()\nmove_forward()",
+    availableCommands: ["move_forward()"],
+    successConditions: { reachGoal: true },
+    xpReward: 30,
+    theme: "forest" as const,
+    characterSprite: "robot" as const,
+  },
+  {
+    id: "level-1-6",
+    title: "↪️ Your First Turn",
+    description: "Learn to change direction!",
+    intro: {
+      concept: "Turning",
+      why: "The robot can only move FORWARD. To go sideways, we need to TURN first, then move!",
+      howItWorks: [
+        "turn_right() - Rotates the robot 90° clockwise (like a clock hand)",
+        "turn_left() - Rotates the robot 90° counter-clockwise",
+        "After turning, move_forward() goes in the NEW direction",
+        "The robot starts facing RIGHT. Turn right = face DOWN",
+      ],
+      example: "turn_right()    # Now facing down\nmove_forward()  # Move down\n\n# Two commands: turn then move!",
+    },
+    grid: {
+      width: 3,
+      height: 3,
+      characterStart: { x: 1, y: 0 },
+      characterDirection: "right" as const,
+      goals: [{ x: 1, y: 1, type: "flag" }],
+      obstacles: [],
+      collectibles: [],
+    },
+    steps: [
+      {
+        order: 1,
+        instruction: {
+          en: "The flag is BELOW you! Turn right (to face down), then move forward once.",
+          vi: "Cờ ở DƯỚI bạn! Quay phải (để quay xuống), sau đó di chuyển tiến một lần.",
+          pl: "Flaga jest PONIŻEJ! Skręć w prawo (aby stanąć twarzą w dół), potem idź do przodu raz.",
+        },
+        expectedPattern: "turn.*move",
+        hints: [
+          {
+            en: "💡 First: turn_right() Then: move_forward()",
+            vi: "💡 Đầu tiên: turn_right() Sau đó: move_forward()",
+            pl: "💡 Najpierw: turn_right() Potem: move_forward()",
+          },
+        ],
+        starterCode: "# Turn to face down, then move:\n",
+      },
+    ],
+    solution: "turn_right()\nmove_forward()",
+    availableCommands: ["move_forward()", "turn_right()", "turn_left()"],
+    successConditions: { reachGoal: true },
+    xpReward: 35,
+    theme: "forest" as const,
+    characterSprite: "robot" as const,
+  },
+  {
+    id: "level-1-7",
+    title: "🔲 The Square Corner",
+    description: "Navigate an L-shaped path!",
+    intro: {
+      concept: "Combining Movement & Turns",
+      why: "Real paths aren't always straight! Now you'll combine moving AND turning to navigate corners.",
+      howItWorks: [
+        "First, move right to reach the corner",
+        "Then, turn right to face downward",
+        "Finally, move down to reach the flag",
+        "Think of it like walking through a hallway with a turn!",
+      ],
+      example: "move_forward()  # Go right\nmove_forward()  # Go right again\nturn_right()    # Turn to face down\nmove_forward()  # Go down",
+    },
+    grid: {
+      width: 4,
+      height: 3,
+      characterStart: { x: 0, y: 0 },
+      characterDirection: "right" as const,
+      goals: [{ x: 2, y: 2, type: "flag" }],
+      obstacles: [],
+      collectibles: [{ x: 2, y: 0, type: "star" }],
+    },
+    steps: [
+      {
+        order: 1,
+        instruction: {
+          en: "Go RIGHT 2 steps, then TURN RIGHT, then go DOWN 2 steps to reach the flag!",
+          vi: "Đi PHẢI 2 bước, sau đó QUAY PHẢI, rồi đi XUỐNG 2 bước để đến cờ!",
+          pl: "Idź W PRAWO 2 kroki, potem SKRĘĆ W PRAWO, potem idź W DÓŁ 2 kroki do flagi!",
+        },
+        expectedPattern: "move_forward|turn_right",
+        hints: [
+          {
+            en: "💡 Write: move_forward() twice, then turn_right(), then move_forward() twice more",
+            vi: "💡 Viết: move_forward() hai lần, sau đó turn_right(), rồi move_forward() hai lần nữa",
+            pl: "💡 Napisz: move_forward() dwa razy, potem turn_right(), potem move_forward() jeszcze dwa razy",
+          },
+        ],
+        starterCode: "# Right 2, Turn, Down 2:\n",
+      },
+    ],
+    solution: "move_forward()\nmove_forward()\nturn_right()\nmove_forward()\nmove_forward()",
+    availableCommands: ["move_forward()", "turn_right()", "turn_left()"],
+    successConditions: { reachGoal: true },
+    xpReward: 40,
+    theme: "forest" as const,
+    characterSprite: "robot" as const,
+  },
+  {
+    id: "level-1-8",
+    title: "🔁 Loop Introduction",
+    description: "Learn the magic of loops - repeat without retyping!",
+    intro: {
+      concept: "For Loops",
+      why: "Writing the same command 10 times is boring! Loops let you repeat code automatically - a programmer's best friend!",
+      howItWorks: [
+        "for i in range(5): - Means 'repeat the next line 5 times'",
+        "The indented code (4 spaces before it) is what gets repeated",
+        "range(5) = repeat 5 times, range(3) = repeat 3 times",
+        "This saves you from writing move_forward() many times!",
+      ],
+      example: "for i in range(4):\n    move_forward()\n\n# This runs move_forward() 4 times!\n# Same as writing move_forward() 4 separate times!",
+    },
+    grid: {
+      width: 5,
+      height: 1,
+      characterStart: { x: 0, y: 0 },
+      characterDirection: "right" as const,
+      goals: [{ x: 4, y: 0, type: "flag" }],
+      obstacles: [],
+      collectibles: [{ x: 2, y: 0, type: "coin" }],
+    },
+    steps: [
+      {
+        order: 1,
+        instruction: {
+          en: "Use a loop to move 4 times! Type: for i in range(4): then press Enter and add 4 spaces before move_forward()",
+          vi: "Dùng vòng lặp để di chuyển 4 lần! Gõ: for i in range(4): sau đó nhấn Enter và thêm 4 dấu cách trước move_forward()",
+          pl: "Użyj pętli, aby ruszyć się 4 razy! Wpisz: for i in range(4): potem Enter i 4 spacje przed move_forward()",
+        },
+        expectedPattern: "for.*range.*4",
+        hints: [
+          {
+            en: "💡 for i in range(4):\n    move_forward()\n\nDon't forget the 4 spaces!",
+            vi: "💡 for i in range(4):\n    move_forward()\n\nĐừng quên 4 dấu cách!",
+            pl: "💡 for i in range(4):\n    move_forward()\n\nNie zapomnij o 4 spacjach!",
+          },
+        ],
+        starterCode: "# Use a loop to move 4 times:\n",
+      },
+    ],
+    solution: "for i in range(4):\n    move_forward()",
+    availableCommands: ["move_forward()", "for i in range(n):"],
+    successConditions: { reachGoal: true },
+    xpReward: 50,
+    theme: "forest" as const,
+    characterSprite: "robot" as const,
+  },
+
+  // ===== PATTERN RECOGNITION EXPANSION (Unit 2 - indices 17-19) =====
+  {
+    id: "level-2-4",
+    title: "🔢 Count & Move",
+    description: "Practice counting steps in different directions!",
+    intro: {
+      concept: "Planning Ahead",
+      why: "Good programmers plan before they code! Count the steps in each direction before writing your loops.",
+      howItWorks: [
+        "Look at the grid and count: How many steps right? How many down?",
+        "Write a loop for each direction",
+        "Remember to turn between directions!",
+        "Tip: Count the squares between the robot and the goal",
+      ],
+      example: "# Count: 3 right, then 2 down\nfor i in range(3):\n    move_forward()\nturn_right()\nfor i in range(2):\n    move_forward()",
+    },
+    grid: {
+      width: 6,
+      height: 5,
+      characterStart: { x: 0, y: 0 },
+      characterDirection: "right" as const,
+      goals: [{ x: 4, y: 3, type: "gem" }],
+      obstacles: [],
+      collectibles: [
+        { x: 2, y: 0, type: "coin" },
+        { x: 4, y: 0, type: "coin" },
+        { x: 4, y: 1, type: "coin" },
+      ],
+    },
+    steps: [
+      {
+        order: 1,
+        instruction: {
+          en: "Count the steps: Go RIGHT 4 steps, then DOWN 3 steps. Use two loops!",
+          vi: "Đếm các bước: Đi PHẢI 4 bước, sau đó XUỐNG 3 bước. Dùng hai vòng lặp!",
+          pl: "Policz kroki: Idź W PRAWO 4 kroki, potem W DÓŁ 3 kroki. Użyj dwóch pętli!",
+        },
+        expectedPattern: "for.*range",
+        hints: [
+          {
+            en: "💡 First loop: for i in range(4): move_forward()\nThen: turn_right()\nSecond loop: for i in range(3): move_forward()",
+            vi: "💡 Vòng lặp 1: for i in range(4): move_forward()\nSau đó: turn_right()\nVòng lặp 2: for i in range(3): move_forward()",
+            pl: "💡 Pierwsza pętla: for i in range(4): move_forward()\nPotem: turn_right()\nDruga pętla: for i in range(3): move_forward()",
+          },
+        ],
+        starterCode: "# Count the steps: right 4, down 3\n",
+      },
+    ],
+    solution: "for i in range(4):\n    move_forward()\nturn_right()\nfor i in range(3):\n    move_forward()",
+    availableCommands: ["move_forward()", "turn_left()", "turn_right()", "for i in range(n):"],
+    successConditions: { reachGoal: true },
+    xpReward: 80,
+    theme: "space" as const,
+    characterSprite: "astronaut" as const,
+  },
+  {
+    id: "level-2-5",
+    title: "📦 Box Pattern",
+    description: "Walk around a square!",
+    intro: {
+      concept: "Square Pattern",
+      why: "A square has 4 equal sides and 4 turns. This pattern appears in many real programs!",
+      howItWorks: [
+        "Walk around a square: side → turn → side → turn → side → turn → side",
+        "Each side is 3 steps long",
+        "Always turn in the same direction (right)",
+        "After 4 sides and 4 turns, you're back where you started!",
+      ],
+      example: "# Walk one side then turn - repeat 4 times\nfor i in range(3):\n    move_forward()\nturn_right()\n# Repeat this 3 more times!",
+    },
+    grid: {
+      width: 5,
+      height: 5,
+      characterStart: { x: 0, y: 0 },
+      characterDirection: "right" as const,
+      goals: [{ x: 0, y: 0, type: "flag" }],
+      obstacles: [],
+      collectibles: [
+        { x: 3, y: 0, type: "star" },
+        { x: 3, y: 3, type: "star" },
+        { x: 0, y: 3, type: "star" },
+      ],
+    },
+    steps: [
+      {
+        order: 1,
+        instruction: {
+          en: "Walk in a complete square (3 steps per side) and return to start! Collect all stars along the way.",
+          vi: "Đi thành một hình vuông hoàn chỉnh (3 bước mỗi cạnh) và quay về điểm xuất phát! Thu thập tất cả ngôi sao.",
+          pl: "Przejdź cały kwadrat (3 kroki na stronę) i wróć na start! Zbierz wszystkie gwiazdy po drodze.",
+        },
+        expectedPattern: "for.*range",
+        hints: [
+          {
+            en: "💡 Repeat 4 times: go 3 steps, then turn right",
+            vi: "💡 Lặp lại 4 lần: đi 3 bước, rồi quay phải",
+            pl: "💡 Powtórz 4 razy: idź 3 kroki, potem skręć w prawo",
+          },
+        ],
+        starterCode: "# Walk a square: 4 sides, each 3 steps\n# After each side, turn right\n",
+      },
+    ],
+    solution: "for i in range(3):\n    move_forward()\nturn_right()\nfor i in range(3):\n    move_forward()\nturn_right()\nfor i in range(3):\n    move_forward()\nturn_right()\nfor i in range(3):\n    move_forward()",
+    availableCommands: ["move_forward()", "turn_right()", "turn_left()", "for i in range(n):"],
+    successConditions: { reachGoal: true, collectAll: true },
+    xpReward: 100,
+    theme: "space" as const,
+    characterSprite: "astronaut" as const,
+  },
+  {
+    id: "level-2-6",
+    title: "🪜 Staircase",
+    description: "Climb the stairs step by step!",
+    intro: {
+      concept: "Staircase Pattern",
+      why: "Stairs are a repeating pattern: go horizontal, then vertical, repeat! Finding patterns saves coding time.",
+      howItWorks: [
+        "Each 'stair' is: 1 step right + 1 step down",
+        "The pattern repeats for each stair",
+        "Notice how the same two moves repeat",
+        "Count the stairs: right, down, right, down...",
+      ],
+      example: "# One stair = right 1, turn, down 1\nmove_forward()  # Right\nturn_right()\nmove_forward()  # Down\nturn_left()     # Face right again",
+    },
+    grid: {
+      width: 5,
+      height: 5,
+      characterStart: { x: 0, y: 0 },
+      characterDirection: "right" as const,
+      goals: [{ x: 4, y: 4, type: "flag" }],
+      obstacles: [],
+      collectibles: [
+        { x: 1, y: 1, type: "coin" },
+        { x: 2, y: 2, type: "coin" },
+        { x: 3, y: 3, type: "coin" },
+      ],
+    },
+    steps: [
+      {
+        order: 1,
+        instruction: {
+          en: "Climb down the stairs! Pattern: right 1, down 1, right 1, down 1... Repeat until you reach the flag!",
+          vi: "Leo xuống cầu thang! Mẫu: phải 1, xuống 1, phải 1, xuống 1... Lặp lại cho đến khi đến cờ!",
+          pl: "Zejdź po schodach! Wzór: prawo 1, dół 1, prawo 1, dół 1... Powtarzaj aż dotrzesz do flagi!",
+        },
+        expectedPattern: "move_forward|turn",
+        hints: [
+          {
+            en: "💡 Pattern: move_forward(), turn_right(), move_forward(), turn_left() - repeat this 4 times!",
+            vi: "💡 Mẫu: move_forward(), turn_right(), move_forward(), turn_left() - lặp lại 4 lần!",
+            pl: "💡 Wzór: move_forward(), turn_right(), move_forward(), turn_left() - powtórz 4 razy!",
+          },
+        ],
+        starterCode: "# Staircase pattern: right, down, right, down...\n",
+      },
+    ],
+    solution: "move_forward()\nturn_right()\nmove_forward()\nturn_left()\nmove_forward()\nturn_right()\nmove_forward()\nturn_left()\nmove_forward()\nturn_right()\nmove_forward()\nturn_left()\nmove_forward()\nturn_right()\nmove_forward()",
+    availableCommands: ["move_forward()", "turn_left()", "turn_right()", "for i in range(n):"],
+    successConditions: { reachGoal: true },
+    xpReward: 110,
+    theme: "dungeon" as const,
+    characterSprite: "explorer" as const,
+  },
+
+  // ===== PROBLEM SOLVING EXPANSION (Unit 3 - indices 20-22) =====
+  {
+    id: "level-3-4",
+    title: "🚧 Obstacle Course",
+    description: "Navigate around multiple obstacles!",
+    intro: {
+      concept: "Obstacle Avoidance",
+      why: "In real programming, we often face obstacles. Learning to navigate around them is key to solving problems!",
+      howItWorks: [
+        "Rocks and walls block your path - plan around them!",
+        "Look for gaps between obstacles",
+        "Sometimes the longer path is the only path",
+        "Plan your entire route before coding",
+      ],
+      example: "# When blocked, go around:\n# Instead of straight, go up + over + down\nturn_left()\nmove_forward()\nturn_right()\n# ... continue around",
+    },
+    grid: {
+      width: 7,
+      height: 5,
+      characterStart: { x: 0, y: 2 },
+      characterDirection: "right" as const,
+      goals: [{ x: 6, y: 2, type: "flag" }],
+      obstacles: [
+        { x: 2, y: 1, type: "rock" },
+        { x: 2, y: 2, type: "rock" },
+        { x: 2, y: 3, type: "rock" },
+        { x: 4, y: 0, type: "wall" },
+        { x: 4, y: 1, type: "wall" },
+        { x: 4, y: 2, type: "wall" },
+      ],
+      collectibles: [
+        { x: 3, y: 4, type: "star" },
+        { x: 5, y: 3, type: "star" },
+      ],
+    },
+    steps: [
+      {
+        order: 1,
+        instruction: {
+          en: "Two walls block your way! Go around the bottom: right 2, down 2, right 2, up 1, right 2",
+          vi: "Hai bức tường chặn đường! Đi vòng phía dưới: phải 2, xuống 2, phải 2, lên 1, phải 2",
+          pl: "Dwie ściany blokują drogę! Obejdź dołem: prawo 2, dół 2, prawo 2, góra 1, prawo 2",
+        },
+        expectedPattern: "for.*range|move_forward",
+        hints: [
+          {
+            en: "💡 Path: right 2, turn down, down 2, turn right, right 2, turn up, up 1, turn right, right 2",
+            vi: "💡 Đường: phải 2, quay xuống, xuống 2, quay phải, phải 2, quay lên, lên 1, quay phải, phải 2",
+            pl: "💡 Ścieżka: prawo 2, skręć dół, dół 2, skręć prawo, prawo 2, skręć góra, góra 1, skręć prawo, prawo 2",
+          },
+        ],
+        starterCode: "# Navigate around the obstacles!\n",
+      },
+    ],
+    solution: "for i in range(2):\n    move_forward()\nturn_right()\nfor i in range(2):\n    move_forward()\nturn_left()\nfor i in range(2):\n    move_forward()\nturn_left()\nmove_forward()\nturn_right()\nfor i in range(2):\n    move_forward()",
+    availableCommands: ["move_forward()", "turn_left()", "turn_right()", "for i in range(n):"],
+    successConditions: { reachGoal: true },
+    xpReward: 130,
+    theme: "dungeon" as const,
+    characterSprite: "explorer" as const,
+  },
+  {
+    id: "level-3-5",
+    title: "💎 Gem Hunter",
+    description: "Plan a route to collect all gems!",
+    intro: {
+      concept: "Multi-Goal Planning",
+      why: "Real programs often have multiple objectives. You need to find a path that achieves ALL goals efficiently!",
+      howItWorks: [
+        "You must collect ALL gems before reaching the flag",
+        "Plan a route that visits each gem",
+        "The order matters - some routes are shorter!",
+        "Visualize the path before writing code",
+      ],
+      example: "# Visit each gem in order:\n# Start → Gem 1 → Gem 2 → Gem 3 → Flag\n# Plan the most efficient route!",
+    },
+    grid: {
+      width: 6,
+      height: 4,
+      characterStart: { x: 0, y: 0 },
+      characterDirection: "right" as const,
+      goals: [{ x: 5, y: 3, type: "flag" }],
+      obstacles: [],
+      collectibles: [
+        { x: 2, y: 0, type: "gem" },
+        { x: 4, y: 0, type: "gem" },
+        { x: 0, y: 3, type: "gem" },
+      ],
+    },
+    steps: [
+      {
+        order: 1,
+        instruction: {
+          en: "Collect all 3 gems then reach the flag! One route: right 2 (gem 1), right 2 (gem 2), back to start, down 3 (gem 3), right 5 (flag)",
+          vi: "Thu thập cả 3 viên ngọc rồi đến cờ! Một lộ trình: phải 2 (ngọc 1), phải 2 (ngọc 2), quay lại, xuống 3 (ngọc 3), phải 5 (cờ)",
+          pl: "Zbierz wszystkie 3 klejnoty i dotrzyj do flagi! Trasa: prawo 2 (klejnot 1), prawo 2 (klejnot 2), wróć, dół 3 (klejnot 3), prawo 5 (flaga)",
+        },
+        expectedPattern: "for.*range",
+        hints: [
+          {
+            en: "💡 Efficient route: right 4 (both top gems), down 3, left 4, collect gem, right 5 to flag",
+            vi: "💡 Lộ trình hiệu quả: phải 4 (cả hai ngọc trên), xuống 3, trái 4, lấy ngọc, phải 5 đến cờ",
+            pl: "💡 Efektywna trasa: prawo 4 (oba górne klejnoty), dół 3, lewo 4, zbierz klejnot, prawo 5 do flagi",
+          },
+        ],
+        starterCode: "# Collect all gems then reach the flag!\n",
+      },
+    ],
+    solution: "for i in range(4):\n    move_forward()\nturn_right()\nfor i in range(3):\n    move_forward()\nturn_right()\nfor i in range(4):\n    move_forward()\nturn_right()\nturn_right()\nfor i in range(5):\n    move_forward()",
+    availableCommands: ["move_forward()", "turn_left()", "turn_right()", "for i in range(n):"],
+    successConditions: { reachGoal: true, collectAll: true },
+    xpReward: 150,
+    theme: "crystal" as const,
+    characterSprite: "explorer" as const,
+  },
+  {
+    id: "level-3-6",
+    title: "🌊 Water & Fire",
+    description: "Navigate between dangers!",
+    intro: {
+      concept: "Dangerous Terrain",
+      why: "Sometimes you're caught between multiple dangers. Finding the safe path requires careful analysis!",
+      howItWorks: [
+        "Fire 🔥 and Water 💧 are both dangerous!",
+        "You must find the safe path between them",
+        "The safe path is narrow - be precise!",
+        "One wrong move and you fail",
+      ],
+      example: "# Navigate carefully!\n# Stay on safe tiles\n# Plan each move precisely",
+    },
+    grid: {
+      width: 7,
+      height: 5,
+      characterStart: { x: 0, y: 2 },
+      characterDirection: "right" as const,
+      goals: [{ x: 6, y: 2, type: "flag" }],
+      obstacles: [
+        { x: 1, y: 0, type: "fire" }, { x: 2, y: 0, type: "fire" }, { x: 3, y: 0, type: "fire" },
+        { x: 1, y: 1, type: "fire" }, { x: 3, y: 1, type: "fire" },
+        { x: 1, y: 3, type: "water" }, { x: 3, y: 3, type: "water" },
+        { x: 1, y: 4, type: "water" }, { x: 2, y: 4, type: "water" }, { x: 3, y: 4, type: "water" },
+        { x: 4, y: 1, type: "fire" }, { x: 5, y: 1, type: "fire" },
+        { x: 4, y: 3, type: "water" }, { x: 5, y: 3, type: "water" },
+      ],
+      collectibles: [
+        { x: 2, y: 2, type: "star" },
+        { x: 4, y: 2, type: "star" },
+      ],
+    },
+    steps: [
+      {
+        order: 1,
+        instruction: {
+          en: "The safe path is through the middle (row 2)! Go straight right 6 steps.",
+          vi: "Đường an toàn là qua giữa (hàng 2)! Đi thẳng phải 6 bước.",
+          pl: "Bezpieczna ścieżka jest przez środek (rząd 2)! Idź prosto w prawo 6 kroków.",
+        },
+        expectedPattern: "for.*range.*6|move_forward",
+        hints: [
+          {
+            en: "💡 Simple solution: for i in range(6): move_forward()",
+            vi: "💡 Giải pháp đơn giản: for i in range(6): move_forward()",
+            pl: "💡 Proste rozwiązanie: for i in range(6): move_forward()",
+          },
+        ],
+        starterCode: "# Navigate the narrow safe path!\n",
+      },
+    ],
+    solution: "for i in range(6):\n    move_forward()",
+    availableCommands: ["move_forward()", "turn_left()", "turn_right()", "for i in range(n):"],
+    successConditions: { reachGoal: true },
+    xpReward: 140,
+    theme: "dungeon" as const,
+    characterSprite: "explorer" as const,
+  },
+
+  // ===== ADVANCED EXPANSION (Unit 4 - indices 23-25) =====
+  {
+    id: "level-4-4",
+    title: "🏰 Castle Maze",
+    description: "Navigate the castle corridors!",
+    intro: {
+      concept: "Complex Navigation",
+      why: "Mazes require you to think multiple steps ahead. Planning the entire path before coding is crucial!",
+      howItWorks: [
+        "The maze has walls forming corridors",
+        "Only one path leads to the goal",
+        "Trace the path with your finger first",
+        "Then write the code step by step",
+      ],
+      example: "# Break the maze into sections:\n# Section 1: down 2\n# Section 2: right 3\n# Section 3: up 2\n# ... and so on",
+    },
+    grid: {
+      width: 8,
+      height: 6,
+      characterStart: { x: 0, y: 0 },
+      characterDirection: "right" as const,
+      goals: [{ x: 7, y: 5, type: "gem" }],
+      obstacles: [
+        { x: 1, y: 0, type: "wall" }, { x: 1, y: 1, type: "wall" }, { x: 1, y: 2, type: "wall" },
+        { x: 3, y: 2, type: "wall" }, { x: 3, y: 3, type: "wall" }, { x: 3, y: 4, type: "wall" }, { x: 3, y: 5, type: "wall" },
+        { x: 5, y: 0, type: "wall" }, { x: 5, y: 1, type: "wall" }, { x: 5, y: 2, type: "wall" }, { x: 5, y: 3, type: "wall" },
+        { x: 6, y: 3, type: "wall" },
+      ],
+      collectibles: [
+        { x: 2, y: 4, type: "star" },
+        { x: 4, y: 1, type: "star" },
+        { x: 7, y: 3, type: "star" },
+      ],
+    },
+    steps: [
+      {
+        order: 1,
+        instruction: {
+          en: "Navigate the castle maze! Path: down 5, right 2, up 3, right 2, down 1, right 1, down 2",
+          vi: "Đi qua mê cung lâu đài! Đường: xuống 5, phải 2, lên 3, phải 2, xuống 1, phải 1, xuống 2",
+          pl: "Nawiguj przez labirynt zamku! Ścieżka: dół 5, prawo 2, góra 3, prawo 2, dół 1, prawo 1, dół 2",
+        },
+        expectedPattern: "for.*range",
+        hints: [
+          {
+            en: "💡 Start facing down (turn_right), then follow the path around walls",
+            vi: "💡 Bắt đầu hướng xuống (turn_right), rồi đi theo đường quanh tường",
+            pl: "💡 Zacznij twarzą w dół (turn_right), potem podążaj wokół ścian",
+          },
+        ],
+        starterCode: "# Navigate the castle maze step by step!\n",
+      },
+    ],
+    solution: "turn_right()\nfor i in range(5):\n    move_forward()\nturn_left()\nfor i in range(2):\n    move_forward()\nturn_left()\nfor i in range(3):\n    move_forward()\nturn_right()\nfor i in range(2):\n    move_forward()\nturn_right()\nmove_forward()\nturn_left()\nmove_forward()\nturn_right()\nfor i in range(2):\n    move_forward()",
+    availableCommands: ["move_forward()", "turn_left()", "turn_right()", "for i in range(n):"],
+    successConditions: { reachGoal: true },
+    xpReward: 300,
+    theme: "dungeon" as const,
+    characterSprite: "explorer" as const,
+  },
+  {
+    id: "level-4-5",
+    title: "⚡ Speed Run",
+    description: "Find the shortest path to the goal!",
+    intro: {
+      concept: "Code Optimization",
+      why: "Good programmers don't just solve problems - they solve them efficiently! Fewer steps = faster code.",
+      howItWorks: [
+        "Multiple paths lead to the goal",
+        "Find the SHORTEST path possible",
+        "Fewer commands = better solution",
+        "Challenge: Can you do it in 12 moves or less?",
+      ],
+      example: "# Think diagonally!\n# Instead of: right 5, down 5\n# Try: down 2, right 2, down 3, right 3",
+    },
+    grid: {
+      width: 7,
+      height: 7,
+      characterStart: { x: 0, y: 0 },
+      characterDirection: "right" as const,
+      goals: [{ x: 6, y: 6, type: "gem" }],
+      obstacles: [],
+      collectibles: [
+        { x: 3, y: 3, type: "star" },
+        { x: 2, y: 1, type: "coin" },
+        { x: 5, y: 4, type: "coin" },
+      ],
+    },
+    steps: [
+      {
+        order: 1,
+        instruction: {
+          en: "Reach the gem in the minimum number of moves! Shortest path: right 6, down 6 (12 moves total)",
+          vi: "Đến viên ngọc với số bước ít nhất! Đường ngắn nhất: phải 6, xuống 6 (tổng 12 bước)",
+          pl: "Dotrzyj do klejnotu w minimalnej liczbie ruchów! Najkrótsza ścieżka: prawo 6, dół 6 (12 ruchów)",
+        },
+        expectedPattern: "for.*range",
+        hints: [
+          {
+            en: "💡 Optimal: for i in range(6): move_forward() then turn_right() then for i in range(6): move_forward()",
+            vi: "💡 Tối ưu: for i in range(6): move_forward() rồi turn_right() rồi for i in range(6): move_forward()",
+            pl: "💡 Optymalne: for i in range(6): move_forward() potem turn_right() potem for i in range(6): move_forward()",
+          },
+        ],
+        starterCode: "# Find the shortest path!\n# Challenge: 12 moves or less!\n",
+      },
+    ],
+    solution: "for i in range(6):\n    move_forward()\nturn_right()\nfor i in range(6):\n    move_forward()",
+    availableCommands: ["move_forward()", "turn_left()", "turn_right()", "for i in range(n):"],
+    successConditions: { reachGoal: true },
+    xpReward: 250,
+    theme: "space" as const,
+    characterSprite: "astronaut" as const,
+  },
+  {
+    id: "level-4-6",
+    title: "👑 Grand Finale",
+    description: "The ultimate challenge - prove you're a master coder!",
+    intro: {
+      concept: "Master Challenge",
+      why: "This is it! Everything you've learned comes together. Loops, turns, obstacle avoidance, planning - use it all!",
+      howItWorks: [
+        "Complex maze with multiple sections",
+        "Collect stars for bonus points",
+        "Multiple valid solutions exist",
+        "The best solution is short AND collects all stars",
+      ],
+      example: "# Plan your route:\n# 1. Navigate around obstacles\n# 2. Collect collectibles\n# 3. Reach the goal\n# Think like a master programmer!",
+    },
+    grid: {
+      width: 9,
+      height: 7,
+      characterStart: { x: 0, y: 3 },
+      characterDirection: "right" as const,
+      goals: [{ x: 8, y: 3, type: "gem" }],
+      obstacles: [
+        { x: 2, y: 0, type: "wall" }, { x: 2, y: 1, type: "wall" },
+        { x: 2, y: 5, type: "wall" }, { x: 2, y: 6, type: "wall" },
+        { x: 4, y: 2, type: "fire" }, { x: 4, y: 3, type: "fire" }, { x: 4, y: 4, type: "fire" },
+        { x: 6, y: 0, type: "water" }, { x: 6, y: 1, type: "water" },
+        { x: 6, y: 5, type: "water" }, { x: 6, y: 6, type: "water" },
+      ],
+      collectibles: [
+        { x: 1, y: 1, type: "star" },
+        { x: 3, y: 0, type: "star" },
+        { x: 5, y: 3, type: "gem" },
+        { x: 7, y: 5, type: "star" },
+      ],
+    },
+    steps: [
+      {
+        order: 1,
+        instruction: {
+          en: "Grand Finale! Navigate through fire and water. Top route: up 3, right 8, down 3. Or find your own path!",
+          vi: "Trận chung kết! Đi qua lửa và nước. Đường trên: lên 3, phải 8, xuống 3. Hoặc tìm đường riêng!",
+          pl: "Wielki Finał! Nawiguj przez ogień i wodę. Górna trasa: góra 3, prawo 8, dół 3. Lub znajdź własną ścieżkę!",
+        },
+        expectedPattern: "for.*range",
+        hints: [
+          {
+            en: "💡 Safest path (top): turn_left(), up 3, turn_right(), right 8, turn_right(), down 3",
+            vi: "💡 Đường an toàn nhất (trên): turn_left(), lên 3, turn_right(), phải 8, turn_right(), xuống 3",
+            pl: "💡 Najbezpieczniejsza ścieżka (góra): turn_left(), góra 3, turn_right(), prawo 8, turn_right(), dół 3",
+          },
+        ],
+        starterCode: "# The Grand Finale!\n# Show off everything you've learned!\n",
+      },
+    ],
+    solution: "turn_left()\nfor i in range(3):\n    move_forward()\nturn_right()\nfor i in range(8):\n    move_forward()\nturn_right()\nfor i in range(3):\n    move_forward()",
+    availableCommands: ["move_forward()", "turn_left()", "turn_right()", "for i in range(n):"],
+    successConditions: { reachGoal: true },
+    xpReward: 500,
+    theme: "galaxy" as const,
+    characterSprite: "astronaut" as const,
+  },
 ];
 
 // View states: 'levels' | 'intro' | 'game'
@@ -1217,10 +1989,10 @@ export default function GamePage() {
   };
 
   const units = [
-    { name: "Basic Movement", subtitle: "Learn to control the robot", levels: [0, 1, 2], color: "from-blue-500 to-cyan-500", bgColor: "bg-blue-500", lightBg: "bg-blue-50", textColor: "text-blue-600", icon: "🚀", borderColor: "border-blue-400" },
-    { name: "Pattern Recognition", subtitle: "Spot repeating patterns", levels: [3, 4, 8], color: "from-purple-500 to-pink-500", bgColor: "bg-purple-500", lightBg: "bg-purple-50", textColor: "text-purple-600", icon: "📐", borderColor: "border-purple-400" },
-    { name: "Problem Solving", subtitle: "Find the best path", levels: [5, 6, 9], color: "from-orange-500 to-red-500", bgColor: "bg-orange-500", lightBg: "bg-orange-50", textColor: "text-orange-600", icon: "🧩", borderColor: "border-orange-400" },
-    { name: "Advanced", subtitle: "Master all skills", levels: [7, 10, 11], color: "from-amber-500 to-yellow-500", bgColor: "bg-amber-500", lightBg: "bg-amber-50", textColor: "text-amber-600", icon: "🏆", borderColor: "border-amber-400" },
+    { name: "Basic Movement", subtitle: "Learn to control the robot", levels: [12, 13, 14, 15, 16, 0, 1, 2], color: "from-blue-500 to-cyan-500", bgColor: "bg-blue-500", lightBg: "bg-blue-50", textColor: "text-blue-600", icon: "🚀", borderColor: "border-blue-400" },
+    { name: "Pattern Recognition", subtitle: "Spot repeating patterns", levels: [17, 18, 19, 3, 4, 8], color: "from-purple-500 to-pink-500", bgColor: "bg-purple-500", lightBg: "bg-purple-50", textColor: "text-purple-600", icon: "📐", borderColor: "border-purple-400" },
+    { name: "Problem Solving", subtitle: "Find the best path", levels: [20, 21, 22, 5, 6, 9], color: "from-orange-500 to-red-500", bgColor: "bg-orange-500", lightBg: "bg-orange-50", textColor: "text-orange-600", icon: "🧩", borderColor: "border-orange-400" },
+    { name: "Advanced", subtitle: "Master all skills", levels: [23, 24, 25, 7, 10, 11], color: "from-amber-500 to-yellow-500", bgColor: "bg-amber-500", lightBg: "bg-amber-50", textColor: "text-amber-600", icon: "🏆", borderColor: "border-amber-400" },
   ];
 
   const totalXP = Object.keys(completedLevels).reduce((sum, levelId) => {
