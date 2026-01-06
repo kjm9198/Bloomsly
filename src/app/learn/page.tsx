@@ -57,7 +57,7 @@ export default function LearnPage() {
       <div className="flex items-center justify-center min-h-screen bg-background">
         <div className="text-center">
           <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-emerald-600 mx-auto mb-4"></div>
-          <p className="text-muted-foreground">Loading your dashboard...</p>
+          <p className="text-muted-foreground">{t.common.loading}</p>
         </div>
       </div>
     );
@@ -99,7 +99,7 @@ export default function LearnPage() {
                 </div>
                 <div className="text-right sm:text-left">
                   <p className="text-2xl sm:text-3xl font-bold text-yellow-900 dark:text-yellow-100">{userData.currentXP.toLocaleString()}</p>
-                  <p className="text-xs text-yellow-700 dark:text-yellow-300 mt-1 hidden sm:block">Total XP</p>
+                  <p className="text-xs text-yellow-700 dark:text-yellow-300 mt-1 hidden sm:block">{t.dashboard.totalXP}</p>
                 </div>
               </div>
             </div>
@@ -127,7 +127,7 @@ export default function LearnPage() {
                 </div>
                 <div className="text-right sm:text-left">
                   <p className="text-2xl sm:text-3xl font-bold text-purple-900 dark:text-purple-100">{userData.completedLessons}</p>
-                  <p className="text-xs text-purple-700 dark:text-purple-300 mt-1 hidden sm:block">Lessons</p>
+                  <p className="text-xs text-purple-700 dark:text-purple-300 mt-1 hidden sm:block">{t.lessons.lesson}</p>
                 </div>
               </div>
             </div>
@@ -170,7 +170,7 @@ export default function LearnPage() {
 
           {/* Weekly Activity Card */}
           <div className="bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 p-4 sm:p-6">
-            <h3 className="text-lg font-bold text-gray-900 dark:text-white mb-4">Weekly Activity</h3>
+            <h3 className="text-lg font-bold text-gray-900 dark:text-white mb-4">{t.dashboard.recentActivity}</h3>
             <div className="flex items-end justify-between gap-1 sm:gap-2 h-32 sm:h-40">
               {['M', 'T', 'W', 'T', 'F', 'S', 'S'].map((day, index) => (
                 <div key={`activity-${index}`} className="flex-1 flex flex-col items-center gap-2">
@@ -178,7 +178,7 @@ export default function LearnPage() {
                     <div
                       className="w-full rounded-t bg-gray-200 dark:bg-gray-700 hover:bg-emerald-400 dark:hover:bg-emerald-600 transition-colors cursor-pointer"
                       style={{ height: '10px' }}
-                      title={`${day}: 0 lessons`}
+                      title={`${day}: 0 ${t.courses.lessons}`}
                     />
                   </div>
                   <span className="text-xs sm:text-sm font-medium text-gray-600 dark:text-gray-400">{day}</span>
@@ -186,16 +186,16 @@ export default function LearnPage() {
               ))}
             </div>
             <p className="text-xs sm:text-sm text-center text-gray-500 dark:text-gray-400 mt-4">
-              Complete lessons to see your activity 📈
+              {t.lessons.keepPracticing} 📈
             </p>
           </div>
 
           {/* Available Classes */}
           <div>
             <div className="flex items-center justify-between mb-3">
-              <h3 className="text-lg font-bold text-gray-900 dark:text-white">Available Classes</h3>
+              <h3 className="text-lg font-bold text-gray-900 dark:text-white">{t.classes.allClasses}</h3>
               <Link href="/classes" className="text-xs text-emerald-600 dark:text-emerald-400 hover:text-emerald-700 dark:hover:text-emerald-500 font-medium">
-                View All →
+                {t.common.viewAll} →
               </Link>
             </div>
             <div className="flex gap-3 sm:gap-4 overflow-x-auto pb-2 -mx-4 px-4 sm:mx-0 sm:px-0">
@@ -212,7 +212,7 @@ export default function LearnPage() {
                         <div className="flex items-center justify-between mb-2">
                           <span className="text-lg">{cls.icon}</span>
                           <span className={`text-xs font-medium ${progress?.status === 'completed' ? 'text-green-600 dark:text-green-400' : 'text-emerald-600 dark:text-emerald-400'}`}>
-                            {progress?.status === 'completed' ? 'Done' : progress?.starsEarned ? `${progress.starsEarned}⭐` : 'Start'}
+                            {progress?.status === 'completed' ? t.lessons.completed : progress?.starsEarned ? `${progress.starsEarned}⭐` : t.courses.start}
                           </span>
                         </div>
                         <h4 className="text-sm font-bold text-gray-900 dark:text-white mb-1 line-clamp-2">{cls.name}</h4>
@@ -221,7 +221,7 @@ export default function LearnPage() {
                       <div className="flex items-center justify-between">
                         <span className="text-xs text-gray-500 dark:text-gray-400">{cls.xpReward} XP</span>
                         <span className="text-xs font-semibold text-emerald-600 dark:text-emerald-400">
-                          {progress?.status === 'completed' ? 'Review' : 'Begin'} →
+                          {progress?.status === 'completed' ? t.classes.reviewClass : t.courses.start} →
                         </span>
                       </div>
                     </Link>
@@ -231,8 +231,8 @@ export default function LearnPage() {
                 <>
                   {/* Placeholder when no classes */}
                   <div className="bg-white dark:bg-gray-800 rounded-lg p-4 border border-dashed border-gray-300 dark:border-gray-600 min-w-40 sm:min-w-[200px] h-40 sm:h-44 flex flex-col justify-center items-center">
-                    <p className="text-sm font-semibold text-gray-600 dark:text-gray-400 mb-2">No Classes Yet</p>
-                    <p className="text-xs text-gray-500 dark:text-gray-500 text-center">Classes will appear here once added</p>
+                    <p className="text-sm font-semibold text-gray-600 dark:text-gray-400 mb-2">{t.admin.noUsers}</p>
+                    <p className="text-xs text-gray-500 dark:text-gray-500 text-center">{t.common.loading}</p>
                   </div>
                 </>
               )}
@@ -246,28 +246,28 @@ export default function LearnPage() {
               className="bg-white dark:bg-gray-800 rounded-lg p-4 border border-gray-200 dark:border-gray-700 hover:shadow-lg transition-shadow text-center"
             >
               <span className="text-2xl mb-2 block">📚</span>
-              <span className="text-sm font-medium text-gray-900 dark:text-white">All Classes</span>
+              <span className="text-sm font-medium text-gray-900 dark:text-white">{t.classes.allClasses}</span>
             </Link>
             <Link 
               href="/profile" 
               className="bg-white dark:bg-gray-800 rounded-lg p-4 border border-gray-200 dark:border-gray-700 hover:shadow-lg transition-shadow text-center"
             >
               <span className="text-2xl mb-2 block">🏆</span>
-              <span className="text-sm font-medium text-gray-900 dark:text-white">Achievements</span>
+              <span className="text-sm font-medium text-gray-900 dark:text-white">{t.achievements.title}</span>
             </Link>
             <Link 
               href="/dojo/join" 
               className="bg-white dark:bg-gray-800 rounded-lg p-4 border border-gray-200 dark:border-gray-700 hover:shadow-lg transition-shadow text-center"
             >
               <span className="text-2xl mb-2 block">🥋</span>
-              <span className="text-sm font-medium text-gray-900 dark:text-white">Dojo Classes</span>
+              <span className="text-sm font-medium text-gray-900 dark:text-white">{t.dojo.title}</span>
             </Link>
             <Link 
               href="/settings" 
               className="bg-white dark:bg-gray-800 rounded-lg p-4 border border-gray-200 dark:border-gray-700 hover:shadow-lg transition-shadow text-center"
             >
               <span className="text-2xl mb-2 block">⚙️</span>
-              <span className="text-sm font-medium text-gray-900 dark:text-white">Settings</span>
+              <span className="text-sm font-medium text-gray-900 dark:text-white">{t.settings.title}</span>
             </Link>
           </div>
         </div>

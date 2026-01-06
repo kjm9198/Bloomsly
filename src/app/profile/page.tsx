@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { UnifiedSidebar } from "@/components/layout/unified-sidebar";
 import { useCurrentUser, useProgress } from "@/hooks/use-current-user";
 import { Trophy } from "lucide-react";
+import { useI18n } from "@/providers/i18n-provider";
 
 // Temporary badges definition until moved to Convex
 const BADGES = [
@@ -18,8 +19,18 @@ const BADGES = [
 export default function ProfilePage() {
   const { user, isLoading } = useCurrentUser();
   const progress = useProgress();
+  const { t, locale } = useI18n();
 
   const calculateLevel = (xp: number) => Math.floor(xp / 1000) + 1;
+  
+  // Get date format based on locale
+  const getDateLocale = () => {
+    switch(locale) {
+      case 'vi': return 'vi-VN';
+      case 'pl': return 'pl-PL';
+      default: return 'en-US';
+    }
+  };
   
   const userStats = user && progress ? {
     username: user.username || 'student',
@@ -54,7 +65,7 @@ export default function ProfilePage() {
       <div className="flex items-center justify-center min-h-screen bg-gray-50 dark:bg-gray-950">
         <div className="text-center">
           <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto mb-4"></div>
-          <p className="text-gray-600 dark:text-gray-400">Loading your profile...</p>
+          <p className="text-gray-600 dark:text-gray-400">{t.profile.loadingProfile}</p>
         </div>
       </div>
     );
@@ -71,7 +82,7 @@ export default function ProfilePage() {
             <div className="flex items-center gap-2">
               <Trophy className="w-5 h-5 text-yellow-500" />
               <h2 className="text-lg sm:text-xl font-semibold text-gray-900 dark:text-white">
-                My Profile
+                {t.profile.myProfile}
               </h2>
             </div>
           </div>
@@ -99,7 +110,7 @@ export default function ProfilePage() {
                 </h1>
                 <p className="text-gray-600 dark:text-gray-400">@{userStats.username}</p>
                 <p className="text-sm text-gray-500 dark:text-gray-500 mt-2">
-                  Joined {userStats.joinedDate.toLocaleDateString("en-US", {
+                  {t.profile.joined} {userStats.joinedDate.toLocaleDateString(getDateLocale(), {
                     year: "numeric",
                     month: "long",
                     day: "numeric",
@@ -111,12 +122,12 @@ export default function ProfilePage() {
               <div className="flex gap-2 w-full sm:w-auto">
                 <Button variant="default" asChild className="flex-1 sm:flex-none">
                   <Link href="/learn">
-                    Continue Learning
+                    {t.profile.continueLearning}
                   </Link>
                 </Button>
                 <Button variant="outline" asChild className="flex-1 sm:flex-none">
                   <Link href="/settings">
-                    Settings
+                    {t.settings.title}
                   </Link>
                 </Button>
               </div>
@@ -126,27 +137,27 @@ export default function ProfilePage() {
           {/* Stats Grid */}
           <div className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-4">
             <div className="bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 p-3 sm:p-4">
-              <p className="text-xs sm:text-sm text-gray-500 dark:text-gray-400">Total XP</p>
+              <p className="text-xs sm:text-sm text-gray-500 dark:text-gray-400">{t.dashboard.totalXP}</p>
               <p className="text-xl sm:text-2xl font-bold text-blue-600 dark:text-blue-400">{userStats.totalXP}</p>
-              <p className="text-xs text-gray-500 dark:text-gray-500 mt-1 hidden sm:block">Experience Points</p>
+              <p className="text-xs text-gray-500 dark:text-gray-500 mt-1 hidden sm:block">{t.profile.experiencePoints}</p>
             </div>
 
             <div className="bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 p-3 sm:p-4">
-              <p className="text-xs sm:text-sm text-gray-500 dark:text-gray-400">Level</p>
+              <p className="text-xs sm:text-sm text-gray-500 dark:text-gray-400">{t.dashboard.level}</p>
               <p className="text-xl sm:text-2xl font-bold text-purple-600 dark:text-purple-400">{userStats.currentLevel}</p>
-              <p className="text-xs text-gray-500 dark:text-gray-500 mt-1 hidden sm:block">Advancement</p>
+              <p className="text-xs text-gray-500 dark:text-gray-500 mt-1 hidden sm:block">{t.profile.advancement}</p>
             </div>
 
             <div className="bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 p-3 sm:p-4">
-              <p className="text-xs sm:text-sm text-gray-500 dark:text-gray-400">Lessons</p>
+              <p className="text-xs sm:text-sm text-gray-500 dark:text-gray-400">{t.profile.lessonsLabel}</p>
               <p className="text-xl sm:text-2xl font-bold text-emerald-600 dark:text-emerald-400">
                 {userStats.completedLessons}
               </p>
-              <p className="text-xs text-gray-500 dark:text-gray-500 mt-1 hidden sm:block">Completed</p>
+              <p className="text-xs text-gray-500 dark:text-gray-500 mt-1 hidden sm:block">{t.profile.completed}</p>
             </div>
 
             <div className="bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 p-3 sm:p-4">
-              <p className="text-xs sm:text-sm text-gray-500 dark:text-gray-400">Time</p>
+              <p className="text-xs sm:text-sm text-gray-500 dark:text-gray-400">{t.profile.time}</p>
               <p className="text-xl sm:text-2xl font-bold text-orange-600 dark:text-orange-400">
                 {Math.round(userStats.totalTimeSpent / 3600)}h
               </p>
@@ -160,15 +171,15 @@ export default function ProfilePage() {
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
             {/* Streak */}
             <div className="bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 p-4 sm:p-6">
-              <h2 className="text-base sm:text-lg font-bold text-gray-900 dark:text-white mb-4">🔥 Current Streak</h2>
+              <h2 className="text-base sm:text-lg font-bold text-gray-900 dark:text-white mb-4">🔥 {t.profile.currentStreak}</h2>
               <div className="flex items-baseline gap-2">
                 <p className="text-3xl sm:text-4xl font-bold text-orange-600 dark:text-orange-400">
                   {userStats.streakDays}
                 </p>
-                <p className="text-gray-900 dark:text-white">days</p>
+                <p className="text-gray-900 dark:text-white">{t.profile.days}</p>
               </div>
               <p className="text-xs sm:text-sm text-gray-600 dark:text-gray-400 mt-3">
-                {userStats.streakDays > 0 ? 'Keep it up! Log in tomorrow to extend your streak.' : 'Complete a lesson to start your streak!'}
+                {userStats.streakDays > 0 ? t.profile.keepItUp : t.profile.completeToStart}
               </p>
               <div className="mt-4 h-2 bg-gray-200 dark:bg-gray-700 rounded-full overflow-hidden">
                 <div
@@ -180,7 +191,7 @@ export default function ProfilePage() {
 
             {/* Average Score */}
             <div className="bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 p-4 sm:p-6">
-              <h2 className="text-base sm:text-lg font-bold text-gray-900 dark:text-white mb-4">📊 Average Score</h2>
+              <h2 className="text-base sm:text-lg font-bold text-gray-900 dark:text-white mb-4">📊 {t.profile.averageScore}</h2>
               <div className="flex items-baseline gap-2">
                 <p className="text-3xl sm:text-4xl font-bold text-blue-600 dark:text-blue-400">
                   {userStats.averageScore}
@@ -188,7 +199,7 @@ export default function ProfilePage() {
                 <p className="text-gray-900 dark:text-white">%</p>
               </div>
               <p className="text-xs sm:text-sm text-gray-600 dark:text-gray-400 mt-3">
-                {userStats.averageScore > 0 ? 'Outstanding! Keep practicing to improve further.' : 'Complete quizzes to see your score'}
+                {userStats.averageScore > 0 ? t.profile.outstandingScore : t.profile.completeQuizzes}
               </p>
               <div className="mt-4 h-2 bg-gray-200 dark:bg-gray-700 rounded-full overflow-hidden">
                 <div
@@ -201,7 +212,7 @@ export default function ProfilePage() {
 
           {/* Badges Section */}
           <div className="bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 p-4 sm:p-6">
-            <h2 className="text-base sm:text-lg font-bold text-gray-900 dark:text-white mb-4">🏆 Badges</h2>
+            <h2 className="text-base sm:text-lg font-bold text-gray-900 dark:text-white mb-4">🏆 {t.profile.badges}</h2>
             <div className="grid grid-cols-2 gap-3 sm:gap-4 sm:grid-cols-3 md:grid-cols-4">
               {userStats.badges.map((badgeId) => {
                 const badge = BADGES.find(b => b.id === badgeId);
@@ -224,37 +235,37 @@ export default function ProfilePage() {
               {/* Locked Badges */}
               <div className="rounded-lg bg-gray-100 dark:bg-gray-800 p-3 sm:p-4 text-center border-2 border-gray-200 dark:border-gray-700 opacity-50">
                 <div className="text-3xl sm:text-4xl mb-2">❓</div>
-                <h3 className="font-semibold text-gray-900 dark:text-white text-xs sm:text-sm">Locked</h3>
-                <p className="text-xs text-gray-600 dark:text-gray-400 mt-1 hidden sm:block">More badges to earn</p>
+                <h3 className="font-semibold text-gray-900 dark:text-white text-xs sm:text-sm">{t.achievements.locked}</h3>
+                <p className="text-xs text-gray-600 dark:text-gray-400 mt-1 hidden sm:block">{t.profile.moreBadges}</p>
               </div>
               <div className="rounded-lg bg-gray-100 dark:bg-gray-800 p-3 sm:p-4 text-center border-2 border-gray-200 dark:border-gray-700 opacity-50">
                 <div className="text-3xl sm:text-4xl mb-2">❓</div>
-                <h3 className="font-semibold text-gray-900 dark:text-white text-xs sm:text-sm">Locked</h3>
-                <p className="text-xs text-gray-600 dark:text-gray-400 mt-1 hidden sm:block">Keep practicing</p>
+                <h3 className="font-semibold text-gray-900 dark:text-white text-xs sm:text-sm">{t.achievements.locked}</h3>
+                <p className="text-xs text-gray-600 dark:text-gray-400 mt-1 hidden sm:block">{t.profile.keepPracticing}</p>
               </div>
             </div>
           </div>
 
           {/* Statistics Section */}
           <div className="bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 p-4 sm:p-6">
-            <h2 className="text-base sm:text-lg font-bold text-gray-900 dark:text-white mb-4">📈 Detailed Statistics</h2>
+            <h2 className="text-base sm:text-lg font-bold text-gray-900 dark:text-white mb-4">📈 {t.profile.detailedStats}</h2>
             <div className="space-y-3 text-sm sm:text-base text-gray-900 dark:text-white">
               <div className="flex justify-between items-center">
-                <span>Exercises Completed</span>
+                <span>{t.profile.exercisesCompleted}</span>
                 <span className="font-semibold text-blue-600 dark:text-blue-400">
                   {userStats.completedExercises}
                 </span>
               </div>
               <div className="h-px bg-gray-200 dark:bg-gray-700" />
               <div className="flex justify-between items-center">
-                <span>Success Rate</span>
+                <span>{t.profile.successRate}</span>
                 <span className="font-semibold text-emerald-600 dark:text-emerald-400">
                   {userStats.averageScore}%
                 </span>
               </div>
               <div className="h-px bg-gray-200 dark:bg-gray-700" />
               <div className="flex justify-between items-center">
-                <span>Total Time Invested</span>
+                <span>{t.profile.totalTimeInvested}</span>
                 <span className="font-semibold text-purple-600 dark:text-purple-400">
                   {formatTotalTime(userStats.totalTimeSpent)}
                 </span>

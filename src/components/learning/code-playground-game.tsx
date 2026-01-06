@@ -71,7 +71,7 @@ interface CodePlaygroundGameProps {
   language: "en" | "vi" | "pl";
   characterSprite?: "robot" | "astronaut" | "wizard" | "explorer";
   theme?: "forest" | "space" | "dungeon" | "ocean" | "galaxy" | "crystal";
-  onComplete?: (success: boolean, code: string, stars: number) => void;
+  onComplete?: (success: boolean, code: string, stars: number, moves?: number) => void;
 }
 
 // Character state
@@ -443,7 +443,7 @@ export function CodePlaygroundGame({
           setTimeout(() => setShowCelebration(false), 3000);
           
           if (currentStep === steps.length - 1) {
-            onComplete?.(true, code, stars);
+            onComplete?.(true, code, stars, finalState.steps);
           }
         } else {
           setStepValidation("incorrect");

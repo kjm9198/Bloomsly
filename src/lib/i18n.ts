@@ -128,6 +128,34 @@ export interface Translations {
     progress: string;
   };
   
+  // Profile page
+  profile: {
+    title: string;
+    myProfile: string;
+    joined: string;
+    continueLearning: string;
+    experiencePoints: string;
+    advancement: string;
+    lessonsLabel: string;
+    completed: string;
+    time: string;
+    currentStreak: string;
+    days: string;
+    keepItUp: string;
+    completeToStart: string;
+    averageScore: string;
+    outstandingScore: string;
+    completeQuizzes: string;
+    badges: string;
+    moreBadges: string;
+    keepPracticing: string;
+    detailedStats: string;
+    exercisesCompleted: string;
+    successRate: string;
+    totalTimeInvested: string;
+    loadingProfile: string;
+  };
+  
   // Settings
   settings: {
     title: string;
@@ -339,6 +367,32 @@ export const en: Translations = {
     locked: 'Locked',
     progress: 'Progress',
   },
+  profile: {
+    title: 'Profile',
+    myProfile: 'My Profile',
+    joined: 'Joined',
+    continueLearning: 'Continue Learning',
+    experiencePoints: 'Experience Points',
+    advancement: 'Advancement',
+    lessonsLabel: 'Lessons',
+    completed: 'Completed',
+    time: 'Time',
+    currentStreak: 'Current Streak',
+    days: 'days',
+    keepItUp: 'Keep it up! Log in tomorrow to extend your streak.',
+    completeToStart: 'Complete a lesson to start your streak!',
+    averageScore: 'Average Score',
+    outstandingScore: 'Outstanding! Keep practicing to improve further.',
+    completeQuizzes: 'Complete quizzes to see your score',
+    badges: 'Badges',
+    moreBadges: 'More badges to earn',
+    keepPracticing: 'Keep practicing',
+    detailedStats: 'Detailed Statistics',
+    exercisesCompleted: 'Exercises Completed',
+    successRate: 'Success Rate',
+    totalTimeInvested: 'Total Time Invested',
+    loadingProfile: 'Loading your profile...',
+  },
   settings: {
     title: 'Settings',
     account: 'Account',
@@ -539,6 +593,32 @@ export const vi: Translations = {
     locked: 'Đã khóa',
     progress: 'Tiến độ',
   },
+  profile: {
+    title: 'Hồ sơ',
+    myProfile: 'Hồ Sơ Của Tôi',
+    joined: 'Tham gia',
+    continueLearning: 'Tiếp Tục Học',
+    experiencePoints: 'Điểm Kinh Nghiệm',
+    advancement: 'Cấp Độ',
+    lessonsLabel: 'Bài Học',
+    completed: 'Hoàn Thành',
+    time: 'Thời Gian',
+    currentStreak: 'Chuỗi Hiện Tại',
+    days: 'ngày',
+    keepItUp: 'Tiếp tục phát huy! Đăng nhập ngày mai để duy trì chuỗi.',
+    completeToStart: 'Hoàn thành một bài học để bắt đầu chuỗi!',
+    averageScore: 'Điểm Trung Bình',
+    outstandingScore: 'Xuất sắc! Tiếp tục luyện tập để tiến bộ hơn.',
+    completeQuizzes: 'Hoàn thành bài kiểm tra để xem điểm',
+    badges: 'Huy Hiệu',
+    moreBadges: 'Còn nhiều huy hiệu để đạt được',
+    keepPracticing: 'Tiếp tục luyện tập',
+    detailedStats: 'Thống Kê Chi Tiết',
+    exercisesCompleted: 'Bài Tập Hoàn Thành',
+    successRate: 'Tỷ Lệ Thành Công',
+    totalTimeInvested: 'Tổng Thời Gian Đầu Tư',
+    loadingProfile: 'Đang tải hồ sơ của bạn...',
+  },
   settings: {
     title: 'Cài đặt',
     account: 'Tài khoản',
@@ -738,6 +818,32 @@ export const pl: Translations = {
     unlocked: 'Odblokowane',
     locked: 'Zablokowane',
     progress: 'Postęp',
+  },
+  profile: {
+    title: 'Profil',
+    myProfile: 'Mój Profil',
+    joined: 'Dołączył/a',
+    continueLearning: 'Kontynuuj Naukę',
+    experiencePoints: 'Punkty Doświadczenia',
+    advancement: 'Poziom',
+    lessonsLabel: 'Lekcje',
+    completed: 'Ukończone',
+    time: 'Czas',
+    currentStreak: 'Aktualna Seria',
+    days: 'dni',
+    keepItUp: 'Tak trzymaj! Zaloguj się jutro, aby przedłużyć serię.',
+    completeToStart: 'Ukończ lekcję, aby rozpocząć serię!',
+    averageScore: 'Średni Wynik',
+    outstandingScore: 'Doskonale! Ćwicz dalej, aby się rozwijać.',
+    completeQuizzes: 'Rozwiąż quiz, aby zobaczyć wynik',
+    badges: 'Odznaki',
+    moreBadges: 'Więcej odznak do zdobycia',
+    keepPracticing: 'Ćwicz dalej',
+    detailedStats: 'Szczegółowe Statystyki',
+    exercisesCompleted: 'Ukończone Ćwiczenia',
+    successRate: 'Wskaźnik Sukcesu',
+    totalTimeInvested: 'Całkowity Czas',
+    loadingProfile: 'Ładowanie profilu...',
   },
   settings: {
     title: 'Ustawienia',
