@@ -70,7 +70,7 @@ interface CodePlaygroundGameProps {
   xpReward: number;
   language: "en" | "vi" | "pl";
   characterSprite?: "robot" | "astronaut" | "wizard" | "explorer";
-  theme?: "forest" | "space" | "dungeon" | "ocean";
+  theme?: "forest" | "space" | "dungeon" | "ocean" | "galaxy" | "crystal";
   onComplete?: (success: boolean, code: string, stars: number) => void;
 }
 
