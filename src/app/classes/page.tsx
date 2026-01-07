@@ -1,6 +1,7 @@
 "use client";
 
 import { CodePlaygroundGame } from "@/components/learning/code-playground-game";
+import { PatternMatchingGame } from "@/components/learning/pattern-matching-game";
 import { UnifiedSidebar } from "@/components/layout/unified-sidebar";
 import { useState, useEffect, useCallback, useMemo } from "react";
 import { ArrowLeft, Play, Lightbulb, Code, Target, BookOpen, ChevronRight, Sparkles, Trophy, Zap, Lock, Shield, Users, Settings2, UserPlus, X, Check, Award, Crown, Medal, Star } from "lucide-react";
@@ -2128,6 +2129,17 @@ const UNITS_CONFIG = [
 
 // Admin panel code removed; helper functions retained in other parts of file
 
+// Helper function to get text based on current language
+function getText(textOrTranslation: string | TranslatedText, language: Language): string {
+  if (typeof textOrTranslation === 'string') return textOrTranslation;
+  return textOrTranslation[language] || textOrTranslation.en;
+}
+
+// Helper function to get array of translated texts
+function getTextArray(arr: (string | TranslatedText)[], language: Language): string[] {
+  return arr.map(item => getText(item, language));
+}
+
 export default function GamePage() {
     // Game selection state
     const [selectedGame, setSelectedGame] = useState<'code' | 'pattern'>('code');
@@ -2344,30 +2356,61 @@ export default function GamePage() {
               </div>
             </div>
             {/* ===== HERO SECTION ===== */}
-            {selectedGame === 'code' ? (
-              <div className="px-8 pt-10 pb-8">
-                <div className="max-w-7xl mx-auto">
-                  <div className="flex flex-col lg:flex-row items-center justify-between gap-8">
-                    {/* ...existing code... */}
-                  </div>
-                </div>
-              </div>
-            ) : (
+            {selectedGame === 'pattern' ? (
               <div className="px-8 pt-10 pb-8">
                 <div className="max-w-7xl mx-auto">
                   {/* Pattern Matching Game UI */}
                   <div className="flex flex-col items-center gap-8">
                     <h1 className="text-4xl lg:text-5xl font-black text-white drop-shadow-lg mb-2">🧩 Pattern Matching Game</h1>
                     <p className="text-lg text-slate-400 mb-4">Build code patterns by dragging blocks and solve challenges!</p>
-                    <div className="w-full max-w-3xl">
-                      {/* Render the pattern matching game component */}
-                      <PatternMatchingGame language={language} />
+                    <div className="flex gap-4">
+                      <a 
+                        href="/classes/pattern-game"
+                        className="px-8 py-4 rounded-2xl font-bold text-lg bg-gradient-to-r from-purple-500 to-pink-500 text-white hover:scale-105 transition-all shadow-2xl flex items-center gap-2"
+                      >
+                        <Play className="w-5 h-5" />
+                        Start Playing
+                      </a>
                     </div>
                   </div>
                 </div>
               </div>
-            )}
-            {/* ...existing code... */}
+            ) : (
+              <>
+            {/* ===== CODE PLAYGROUND HERO SECTION ===== */}
+            <div className="px-8 pt-10 pb-8">
+              <div className="max-w-7xl mx-auto">
+                <div className="flex flex-col lg:flex-row items-center justify-between gap-8">
+                  {/* Left: Title & Description */}
+                  <div className="flex-1 text-center lg:text-left">
+                    <div className="flex items-center gap-4 justify-center lg:justify-start mb-4">
+                      <div className="w-20 h-20 bg-gradient-to-br from-emerald-400 to-teal-500 rounded-3xl flex items-center justify-center text-5xl shadow-2xl shadow-emerald-500/30">
+                        🤖
+                      </div>
+                      <div>
+                        <h1 className="text-4xl lg:text-5xl font-black text-white drop-shadow-lg">
+                          {t('codeAdventure')}
+                        </h1>
+                        <p className="text-lg text-slate-400 mt-1">
+                          {t('learnProgramming')}
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+                  
+                  {/* Right: Stats + Title */}
+                  <div className="flex gap-4 flex-wrap justify-center items-center">
+                    {/* Current Title Card */}
+                    <div className="bg-slate-800/80 backdrop-blur-md rounded-2xl px-6 py-4 border border-slate-700/50 min-w-[180px] hover:bg-slate-700/80 transition-colors">
+                      <div className="flex items-center gap-2 text-slate-400 text-sm mb-2">
+                        <Crown className="w-4 h-4" />
+                        <span>{t('currentTitle')}</span>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <span className="text-2xl">{currentTitle.icon}</span>
+                        <span className={`font-bold ${currentTitle.color}`}>{getText(currentTitle.name, language)}</span>
+                      </div>
+                      {nextTitle && (
                         <div className="mt-2">
                           <div className="flex justify-between text-xs text-slate-500 mb-1">
                             <span>{t('nextTitle')}: {getText(nextTitle.name, language)}</span>
@@ -2408,6 +2451,8 @@ export default function GamePage() {
                 </div>
               </div>
             </div>
+            </>
+            )}
             
             {/* Achievement Notification */}
             {lastAchievement && (
