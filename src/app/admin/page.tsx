@@ -23,6 +23,7 @@ import {
   Star,
   Plus,
   Eye,
+  Lock,
 } from "lucide-react";
 
 interface UserData {
@@ -83,6 +84,14 @@ export default function AdminPage() {
   const [showUserManagement, setShowUserManagement] = useState(false);
   const [selectedCourseId, setSelectedCourseId] = useState<Id<"courses"> | null>(null);
   const [trackFilter, setTrackFilter] = useState<"all" | "junior" | "senior">("all");
+  const [selectedGameId, setSelectedGameId] = useState<string>("code-playground");
+  const [isUpdatingAccess, setIsUpdatingAccess] = useState<Id<"users"> | null>(null);
+  const UNITS_CONFIG = [
+    { name: "Basic Movement", icon: "🚀" },
+    { name: "Pattern Recognition", icon: "📐" },
+    { name: "Problem Solving", icon: "🧩" },
+    { name: "Advanced", icon: "🏆" },
+  ];
   
   // Fetch admin data
   const adminUsers = useQuery(api.subscriptions.adminGetUsers, {});
@@ -96,6 +105,12 @@ export default function AdminPage() {
   const grantAccessMutation = useMutation(api.subscriptions.adminGrantAccess);
   const revokeAccessMutation = useMutation(api.subscriptions.adminRevokeAccess);
   const setLessonFreeMutation = useMutation(api.subscriptions.adminSetLessonFree);
+  // Game access admin queries/mutations
+  const gameAdminUsers = useQuery(api.functions.adminGetUsersWithGameAccess, {});
+  const grantGameAccess = useMutation(api.functions.adminGrantGameAccess);
+  const revokeGameAccess = useMutation(api.functions.adminRevokeGameAccess);
+  const grantAllGameAccess = useMutation(api.functions.adminGrantAllGameAccess);
+  const revokeAllGameAccess = useMutation(api.functions.adminRevokeAllGameAccess);
 
   // Redirect non-admins
   if (!userLoading && user?.role !== "admin") {
@@ -136,6 +151,43 @@ export default function AdminPage() {
   // Stats
   const totalUsers = adminUsers.length;
   const usersWithAccess = adminUsers.filter((u: UserData) => u.hasAccess).length;
+
+  // Helpers for game access panel
+  const usersForGameAccess = (gameAdminUsers || []).filter((u: any) => u.role !== "admin");
+  const hasUnitAccess = (user: any, unitIndex: number): boolean => {
+    const access = (user.gameAccess || []).filter((a: any) => a.gameId === selectedGameId);
+    const hasAll = access.some((a: any) => a.unitIndex === -1 && (!a.expiresAt || a.expiresAt > Date.now()));
+    if (hasAll) return true;
+    return access.some((a: any) => a.unitIndex === unitIndex && (!a.expiresAt || a.expiresAt > Date.now()));
+  };
+  const hasAllUnits = (user: any): boolean => {
+    const access = (user.gameAccess || []).filter((a: any) => a.gameId === selectedGameId);
+    return access.some((a: any) => a.unitIndex === -1 && (!a.expiresAt || a.expiresAt > Date.now()));
+  };
+  const toggleUnitAccess = async (userId: Id<"users">, unitIndex: number, currentlyHas: boolean) => {
+    setIsUpdatingAccess(userId);
+    try {
+      if (currentlyHas) {
+        await revokeGameAccess({ userId, gameId: selectedGameId, unitIndex });
+      } else {
+        await grantGameAccess({ userId, gameId: selectedGameId, unitIndex, reason: "Granted by admin" });
+      }
+    } finally {
+      setIsUpdatingAccess(null);
+    }
+  };
+  const toggleAllAccess = async (userId: Id<"users">, currentlyAll: boolean) => {
+    setIsUpdatingAccess(userId);
+    try {
+      if (currentlyAll) {
+        await revokeAllGameAccess({ userId, gameId: selectedGameId });
+      } else {
+        await grantAllGameAccess({ userId, gameId: selectedGameId, reason: "Full access granted" });
+      }
+    } finally {
+      setIsUpdatingAccess(null);
+    }
+  };
 
   const handleToggleAccess = async (userId: Id<"users">, currentlyHasAccess: boolean) => {
     setIsUpdating(userId);
@@ -507,6 +559,83 @@ export default function AdminPage() {
                 )}
               </div>
             </>
+          )}
+        </div>
+
+        {/* ============================================ */}
+        {/* GAME ACCESS MANAGEMENT */}
+        {/* ============================================ */}
+        <div className="mt-6 bg-slate-800/50 border border-slate-700/50 rounded-xl overflow-hidden">
+          <div className="p-4 border-b border-slate-700/50 flex items-center justify-between">
+            <h3 className="text-white font-semibold flex items-center gap-2">
+              <Shield className="w-4 h-4 text-emerald-400" />
+              Game Access Management
+            </h3>
+            <div className="flex items-center gap-2">
+              <label className="text-slate-400 text-sm">Game:</label>
+              <select
+                value={selectedGameId}
+                onChange={(e) => setSelectedGameId(e.target.value)}
+                className="bg-slate-700 text-white text-sm rounded-lg px-2 py-1 border border-slate-600"
+              >
+                <option value="code-playground">Code Playground</option>
+                <option value="pattern-master">Pattern Master</option>
+              </select>
+            </div>
+          </div>
+          {!gameAdminUsers || gameAdminUsers.length === 0 ? (
+            <div className="p-6 text-center text-slate-400">No users found.</div>
+          ) : (
+            <div className="p-4 grid grid-cols-1 lg:grid-cols-2 gap-4">
+              {usersForGameAccess.map((u: any) => {
+                const allUnits = hasAllUnits(u);
+                return (
+                  <div key={u._id} className="rounded-xl border border-slate-700/50 p-4 bg-slate-800/30">
+                    <div className="flex items-center justify-between mb-3">
+                      <div className="flex items-center gap-3">
+                        <div className="w-8 h-8 rounded-lg bg-emerald-500/20 text-emerald-400 flex items-center justify-center font-bold">
+                          {u.displayName?.[0]?.toUpperCase()}
+                        </div>
+                        <div>
+                          <p className="text-white text-sm font-medium">{u.displayName}</p>
+                          <p className="text-slate-400 text-xs">{u.email}</p>
+                        </div>
+                      </div>
+                      <button
+                        onClick={() => toggleAllAccess(u._id, allUnits)}
+                        className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-colors ${
+                          allUnits ? "bg-emerald-500/20 text-emerald-400" : "bg-slate-700 text-slate-300"
+                        }`}
+                      >
+                        {allUnits ? "Full Access" : "Grant All"}
+                      </button>
+                    </div>
+                    {/* Unit toggles - hidden when 'pattern-master' selected (no units) */}
+                    {selectedGameId === "code-playground" && (
+                      <div className="grid grid-cols-4 gap-2">
+                        {UNITS_CONFIG.map((unit, idx) => {
+                          const has = hasUnitAccess(u, idx) || allUnits;
+                          return (
+                            <button
+                              key={idx}
+                              onClick={() => toggleUnitAccess(u._id, idx, has)}
+                              disabled={Boolean(isUpdatingAccess) || allUnits}
+                              className={`flex flex-col items-center gap-1 p-3 rounded-xl text-xs transition-all ${
+                                has ? "bg-emerald-500/20 text-emerald-400" : "bg-slate-700/50 text-slate-300 hover:bg-slate-600"
+                              } ${Boolean(isUpdatingAccess) || allUnits ? "opacity-50" : ""}`}
+                            >
+                              <span className="text-lg">{unit.icon}</span>
+                              <span className="font-medium truncate w-full text-center">{unit.name}</span>
+                              {has ? <Check className="w-3 h-3" /> : <Lock className="w-3 h-3" />}
+                            </button>
+                          );
+                        })}
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
           )}
         </div>
       </div>

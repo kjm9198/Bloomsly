@@ -2126,253 +2126,11 @@ const UNITS_CONFIG = [
   { name: "Advanced", icon: "🏆" },
 ];
 
-// Admin User Access Panel Component
-interface AdminAccessPanelProps {
-  isOpen: boolean;
-  onClose: () => void;
-  allUsers: Array<{
-    _id: Id<"users">;
-    email: string;
-    displayName: string;
-    username: string;
-    role: string;
-    gameAccess: Array<{
-      gameId: string;
-      unitIndex: number;
-      expiresAt?: number;
-    }>;
-  }> | undefined;
-  gameId: string;
-  onGrantAccess: (userId: Id<"users">, unitIndex: number) => Promise<void>;
-  onRevokeAccess: (userId: Id<"users">, unitIndex: number) => Promise<void>;
-  onGrantAllAccess: (userId: Id<"users">) => Promise<void>;
-  onRevokeAllAccess: (userId: Id<"users">) => Promise<void>;
-}
-
-function AdminAccessPanel({ 
-  isOpen, 
-  onClose, 
-  allUsers, 
-  gameId,
-  onGrantAccess,
-  onRevokeAccess,
-  onGrantAllAccess,
-  onRevokeAllAccess 
-}: AdminAccessPanelProps) {
-  const [searchQuery, setSearchQuery] = useState("");
-  const [isUpdating, setIsUpdating] = useState<string | null>(null);
-  
-  if (!isOpen) return null;
-  
-  // Filter users (exclude admins - they always have access)
-  const filteredUsers = allUsers?.filter(u => {
-    if (u.role === 'admin') return false;
-    const matchesSearch = 
-      u.email.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      u.displayName.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      u.username.toLowerCase().includes(searchQuery.toLowerCase());
-    return matchesSearch;
-  }) || [];
-
-  // Check if user has access to a specific unit
-  const hasUnitAccess = (user: typeof filteredUsers[0], unitIndex: number): boolean => {
-    const access = user.gameAccess.filter(a => a.gameId === gameId);
-    // Check for "all units" access
-    const hasAll = access.some(a => a.unitIndex === -1 && (!a.expiresAt || a.expiresAt > Date.now()));
-    if (hasAll) return true;
-    // Check for specific unit
-    return access.some(a => a.unitIndex === unitIndex && (!a.expiresAt || a.expiresAt > Date.now()));
-  };
-
-  // Check if user has "all units" access
-  const hasAllUnitsAccess = (user: typeof filteredUsers[0]): boolean => {
-    const access = user.gameAccess.filter(a => a.gameId === gameId);
-    return access.some(a => a.unitIndex === -1 && (!a.expiresAt || a.expiresAt > Date.now()));
-  };
-
-  const handleToggleUnit = async (userId: Id<"users">, unitIndex: number, currentlyHasAccess: boolean) => {
-    setIsUpdating(`${userId}-${unitIndex}`);
-    try {
-      if (currentlyHasAccess) {
-        await onRevokeAccess(userId, unitIndex);
-      } else {
-        await onGrantAccess(userId, unitIndex);
-      }
-    } catch (error) {
-      console.error("Failed to toggle access:", error);
-    }
-    setIsUpdating(null);
-  };
-
-  const handleToggleAllAccess = async (userId: Id<"users">, currentlyHasAll: boolean) => {
-    setIsUpdating(`${userId}-all`);
-    try {
-      if (currentlyHasAll) {
-        await onRevokeAllAccess(userId);
-      } else {
-        await onGrantAllAccess(userId);
-      }
-    } catch (error) {
-      console.error("Failed to toggle all access:", error);
-    }
-    setIsUpdating(null);
-  };
-  
-  return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm">
-      <div className="bg-slate-900 rounded-3xl w-full max-w-4xl max-h-[85vh] overflow-hidden border border-slate-700/50 shadow-2xl">
-        {/* Header */}
-        <div className="flex items-center justify-between px-6 py-5 border-b border-slate-700/50 bg-slate-800/50">
-          <div className="flex items-center gap-3">
-            <div className="w-12 h-12 rounded-xl bg-emerald-500/20 flex items-center justify-center">
-              <Users className="w-6 h-6 text-emerald-400" />
-            </div>
-            <div>
-              <h2 className="text-xl font-bold text-white">User Game Access</h2>
-              <p className="text-slate-400 text-sm">Grant or revoke access to game units</p>
-            </div>
-          </div>
-          <button 
-            onClick={onClose}
-            className="p-2 hover:bg-slate-700/50 rounded-xl transition-colors"
-          >
-            <X className="w-6 h-6 text-slate-400" />
-          </button>
-        </div>
-        
-        {/* Search */}
-        <div className="px-6 py-4 border-b border-slate-700/50">
-          <div className="relative">
-            <input
-              type="text"
-              placeholder="Search users by name or email..."
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full px-4 py-3 pl-12 bg-slate-800/50 border border-slate-700/50 rounded-xl text-white placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/50"
-            />
-            <Users className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-500" />
-          </div>
-        </div>
-        
-        {/* Users List */}
-        <div className="px-6 py-4 overflow-y-auto max-h-[55vh]">
-          {filteredUsers.length === 0 ? (
-            <div className="text-center py-12 text-slate-400">
-              {searchQuery ? "No users found matching your search" : "No students found"}
-            </div>
-          ) : (
-            <div className="space-y-3">
-              {filteredUsers.map((user) => {
-                const hasAll = hasAllUnitsAccess(user);
-                
-                return (
-                  <div 
-                    key={user._id}
-                    className="bg-slate-800/50 rounded-2xl p-5 border border-slate-700/30 hover:border-slate-600/50 transition-colors"
-                  >
-                    {/* User Info Row */}
-                    <div className="flex items-center justify-between mb-4">
-                      <div className="flex items-center gap-3">
-                        <div className="w-10 h-10 rounded-xl bg-slate-700 flex items-center justify-center text-lg">
-                          {user.displayName.charAt(0).toUpperCase()}
-                        </div>
-                        <div>
-                          <h3 className="font-semibold text-white">{user.displayName}</h3>
-                          <p className="text-slate-400 text-sm">{user.email}</p>
-                        </div>
-                      </div>
-                      
-                      {/* All Access Toggle */}
-                      <button
-                        onClick={() => handleToggleAllAccess(user._id, hasAll)}
-                        disabled={isUpdating === `${user._id}-all`}
-                        className={`
-                          px-4 py-2 rounded-xl font-medium text-sm transition-all flex items-center gap-2
-                          ${hasAll 
-                            ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 hover:bg-emerald-500/30' 
-                            : 'bg-slate-700/50 text-slate-300 border border-slate-600/30 hover:bg-slate-600/50'
-                          }
-                          ${isUpdating === `${user._id}-all` ? 'opacity-50 cursor-wait' : ''}
-                        `}
-                      >
-                        {isUpdating === `${user._id}-all` ? (
-                          <div className="w-4 h-4 border-2 border-current border-t-transparent rounded-full animate-spin" />
-                        ) : hasAll ? (
-                          <Check className="w-4 h-4" />
-                        ) : (
-                          <UserPlus className="w-4 h-4" />
-                        )}
-                        {hasAll ? 'Full Access' : 'Grant All'}
-                      </button>
-                    </div>
-                    
-                    {/* Unit Access Toggles */}
-                    <div className="grid grid-cols-4 gap-2">
-                      {UNITS_CONFIG.map((unit, unitIndex) => {
-                        const hasAccess = hasUnitAccess(user, unitIndex);
-                        const isLoading = isUpdating === `${user._id}-${unitIndex}`;
-                        
-                        return (
-                          <button
-                            key={unitIndex}
-                            onClick={() => handleToggleUnit(user._id, unitIndex, hasAccess)}
-                            disabled={isLoading || hasAll}
-                            className={`
-                              flex flex-col items-center gap-1 p-3 rounded-xl transition-all text-sm
-                              ${hasAccess || hasAll
-                                ? 'bg-emerald-500/20 border border-emerald-500/30 text-emerald-400' 
-                                : 'bg-slate-700/30 border border-slate-600/30 text-slate-400 hover:bg-slate-700/50'
-                              }
-                              ${(isLoading || hasAll) ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'}
-                            `}
-                          >
-                            <span className="text-xl">{unit.icon}</span>
-                            <span className="font-medium truncate w-full text-center">{unit.name}</span>
-                            {isLoading ? (
-                              <div className="w-4 h-4 border-2 border-current border-t-transparent rounded-full animate-spin" />
-                            ) : (hasAccess || hasAll) ? (
-                              <Check className="w-4 h-4" />
-                            ) : (
-                              <Lock className="w-4 h-4" />
-                            )}
-                          </button>
-                        );
-                      })}
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-          )}
-        </div>
-        
-        {/* Footer */}
-        <div className="px-6 py-4 border-t border-slate-700/50 bg-slate-800/30">
-          <div className="flex items-center justify-between text-sm text-slate-400">
-            <span>{filteredUsers.length} student{filteredUsers.length !== 1 ? 's' : ''} shown</span>
-            <span className="flex items-center gap-2">
-              <Shield className="w-4 h-4 text-emerald-400" />
-              Unit 1 is unlocked for everyone by default
-            </span>
-          </div>
-        </div>
-      </div>
-    </div>
-  );
-}
-
-// Helper function to get text based on current language
-function getText(textOrTranslation: string | TranslatedText, language: Language): string {
-  if (typeof textOrTranslation === 'string') return textOrTranslation;
-  return textOrTranslation[language] || textOrTranslation.en;
-}
-
-// Helper function to get array of translated texts
-function getTextArray(arr: (string | TranslatedText)[], language: Language): string[] {
-  return arr.map(item => getText(item, language));
-}
+// Admin panel code removed; helper functions retained in other parts of file
 
 export default function GamePage() {
+    // Game selection state
+    const [selectedGame, setSelectedGame] = useState<'code' | 'pattern'>('code');
   const [viewState, setViewState] = useState<ViewState>('levels');
   const [selectedLevel, setSelectedLevel] = useState(0);
   const [completedLevels, setCompletedLevels] = useState<Record<string, { 
@@ -2383,7 +2141,7 @@ export default function GamePage() {
     xpEarned?: number;
   }>>({});
   const [activeCategory, setActiveCategory] = useState(0);
-  const [showAdminPanel, setShowAdminPanel] = useState(false);
+  // Admin management UI moved to /admin panel
   const [lastAchievement, setLastAchievement] = useState<{ type: string; xp: number } | null>(null);
   
   // Get global locale from i18n provider
@@ -2403,14 +2161,7 @@ export default function GamePage() {
   // Game access management
   const GAME_ID = "code-playground";
   const userGameAccess = useQuery(api.functions.getUserGameAccess, { gameId: GAME_ID });
-  const allUsersWithAccess = useQuery(
-    api.functions.adminGetUsersWithGameAccess, 
-    isAdmin ? {} : "skip"
-  );
-  const grantAccess = useMutation(api.functions.adminGrantGameAccess);
-  const revokeAccess = useMutation(api.functions.adminRevokeGameAccess);
-  const grantAllAccess = useMutation(api.functions.adminGrantAllGameAccess);
-  const revokeAllAccess = useMutation(api.functions.adminRevokeAllGameAccess);
+  // Admin controls removed from classes page; managed in Admin panel
   
   // Determine unlocked units based on game access
   const getUnlockedUnits = useCallback((): number[] => {
@@ -2569,46 +2320,54 @@ export default function GamePage() {
     return (
       <div className="flex h-screen bg-[#0A1628]">
         <UnifiedSidebar />
-        
         <main className="flex-1 overflow-y-auto">
           {/* Animated background */}
           <AnimatedBackground />
-          
           <div className="relative z-10">
-            {/* ===== HERO SECTION ===== */}
-            <div className="px-8 pt-10 pb-8">
+            {/* ===== GAME SELECTION UI ===== */}
+            <div className="px-8 pt-8">
               <div className="max-w-7xl mx-auto">
-                <div className="flex flex-col lg:flex-row items-center justify-between gap-8">
-                  {/* Left: Title & Description */}
-                  <div className="flex-1 text-center lg:text-left">
-                    <div className="flex items-center gap-4 justify-center lg:justify-start mb-4">
-                      <div className="w-20 h-20 bg-gradient-to-br from-emerald-400 to-teal-500 rounded-3xl flex items-center justify-center text-5xl shadow-2xl shadow-emerald-500/30">
-                        🤖
-                      </div>
-                      <div>
-                        <h1 className="text-4xl lg:text-5xl font-black text-white drop-shadow-lg">
-                          {t('codeAdventure')}
-                        </h1>
-                        <p className="text-lg text-slate-400 mt-1">
-                          {t('learnProgramming')}
-                        </p>
-                      </div>
+                <div className="flex gap-6 justify-center mb-8">
+                  <button
+                    className={`px-6 py-3 rounded-2xl font-bold text-lg shadow-lg transition-all border-2 ${selectedGame === 'code' ? 'bg-emerald-500 text-white border-emerald-400 scale-105' : 'bg-slate-800 text-slate-300 border-slate-700 hover:bg-slate-700'}`}
+                    onClick={() => setSelectedGame('code')}
+                  >
+                    🤖 Code Playground
+                  </button>
+                  <button
+                    className={`px-6 py-3 rounded-2xl font-bold text-lg shadow-lg transition-all border-2 ${selectedGame === 'pattern' ? 'bg-purple-500 text-white border-purple-400 scale-105' : 'bg-slate-800 text-slate-300 border-slate-700 hover:bg-slate-700'}`}
+                    onClick={() => setSelectedGame('pattern')}
+                  >
+                    🧩 Pattern Matching Game
+                  </button>
+                </div>
+              </div>
+            </div>
+            {/* ===== HERO SECTION ===== */}
+            {selectedGame === 'code' ? (
+              <div className="px-8 pt-10 pb-8">
+                <div className="max-w-7xl mx-auto">
+                  <div className="flex flex-col lg:flex-row items-center justify-between gap-8">
+                    {/* ...existing code... */}
+                  </div>
+                </div>
+              </div>
+            ) : (
+              <div className="px-8 pt-10 pb-8">
+                <div className="max-w-7xl mx-auto">
+                  {/* Pattern Matching Game UI */}
+                  <div className="flex flex-col items-center gap-8">
+                    <h1 className="text-4xl lg:text-5xl font-black text-white drop-shadow-lg mb-2">🧩 Pattern Matching Game</h1>
+                    <p className="text-lg text-slate-400 mb-4">Build code patterns by dragging blocks and solve challenges!</p>
+                    <div className="w-full max-w-3xl">
+                      {/* Render the pattern matching game component */}
+                      <PatternMatchingGame language={language} />
                     </div>
                   </div>
-                  
-                  {/* Right: Stats + Title */}
-                  <div className="flex gap-4 flex-wrap justify-center items-center">
-                    {/* Current Title Card */}
-                    <div className="bg-slate-800/80 backdrop-blur-md rounded-2xl px-6 py-4 border border-slate-700/50 min-w-[180px] hover:bg-slate-700/80 transition-colors">
-                      <div className="flex items-center gap-2 text-slate-400 text-sm mb-2">
-                        <Crown className="w-4 h-4" />
-                        <span>{t('currentTitle')}</span>
-                      </div>
-                      <div className="flex items-center gap-2">
-                        <span className="text-2xl">{currentTitle.icon}</span>
-                        <span className={`font-bold ${currentTitle.color}`}>{getText(currentTitle.name, language)}</span>
-                      </div>
-                      {nextTitle && (
+                </div>
+              </div>
+            )}
+            {/* ...existing code... */}
                         <div className="mt-2">
                           <div className="flex justify-between text-xs text-slate-500 mb-1">
                             <span>{t('nextTitle')}: {getText(nextTitle.name, language)}</span>
@@ -2674,23 +2433,7 @@ export default function GamePage() {
             {/* ===== CATEGORY TABS ===== */}
             <div className="px-8 pb-6">
               <div className="max-w-7xl mx-auto">
-                {/* Admin controls */}
-                {isAdmin && (
-                  <div className="flex items-center gap-3 mb-4 flex-wrap">
-                    <div className="flex items-center gap-2 bg-emerald-500/20 text-emerald-400 px-4 py-2 rounded-xl border border-emerald-500/30">
-                      <Shield className="w-5 h-5" />
-                      <span className="font-bold">Admin Mode</span>
-                      <span className="text-sm opacity-80">- All levels unlocked</span>
-                    </div>
-                    <button
-                      onClick={() => setShowAdminPanel(true)}
-                      className="flex items-center gap-2 bg-slate-800/80 text-slate-300 px-4 py-2 rounded-xl border border-slate-700/50 hover:bg-slate-700/80 hover:text-white transition-colors"
-                    >
-                      <Users className="w-5 h-5" />
-                      <span className="font-medium">Manage User Access</span>
-                    </button>
-                  </div>
-                )}
+                {/* Admin controls moved to /admin */}
                 
                 <div className="flex gap-3 overflow-x-auto pb-2 scrollbar-hide">
                   <button
@@ -2882,27 +2625,7 @@ export default function GamePage() {
           </div>
         </main>
         
-        {/* Admin Access Panel */}
-        {isAdmin && (
-          <AdminAccessPanel
-            isOpen={showAdminPanel}
-            onClose={() => setShowAdminPanel(false)}
-            allUsers={allUsersWithAccess}
-            gameId={GAME_ID}
-            onGrantAccess={async (userId, unitIndex) => {
-              await grantAccess({ userId, gameId: GAME_ID, unitIndex, reason: "Granted by admin" });
-            }}
-            onRevokeAccess={async (userId, unitIndex) => {
-              await revokeAccess({ userId, gameId: GAME_ID, unitIndex });
-            }}
-            onGrantAllAccess={async (userId) => {
-              await grantAllAccess({ userId, gameId: GAME_ID, reason: "Full access granted by admin" });
-            }}
-            onRevokeAllAccess={async (userId) => {
-              await revokeAllAccess({ userId, gameId: GAME_ID });
-            }}
-          />
-        )}
+        {/* Admin Access Panel moved to /admin */}
       </div>
     );
   }

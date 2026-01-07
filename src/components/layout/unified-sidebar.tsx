@@ -64,7 +64,7 @@ export function UnifiedSidebar({
 
   const navItems = [
     { href: '/learn', icon: LayoutDashboard, label: t.nav.dashboard, show: true },
-    { href: '/games', icon: Gamepad2, label: t.nav.game, show: true },
+    { href: '/classes', icon: Gamepad2, label: t.nav.game, show: true },
     { href: '/profile', icon: Trophy, label: t.nav.achievements, show: true },
     // HIDDEN: Dojo features (kept for future use)
     // { href: '/dojo/join', icon: Users, label: t.nav.dojoClasses, show: true },
