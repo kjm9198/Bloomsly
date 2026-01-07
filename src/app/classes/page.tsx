@@ -11,6 +11,7 @@ import { api } from "../../../convex/_generated/api";
 import { Id } from "../../../convex/_generated/dataModel";
 import { useI18n } from "@/providers/i18n-provider";
 import { Locale } from "@/lib/i18n";
+import Link from "next/link";
 
 // ============================================
 // TITLE/RANK SYSTEM
@@ -2180,8 +2181,8 @@ export default function GamePage() {
     // Admin has all unlocked
     if (isAdmin) return [0, 1, 2, 3];
     
-    // Default: NO units unlocked (must be granted by admin)
-    if (!userGameAccess || userGameAccess.length === 0) return [];
+    // Default: Unit 1 (Basic Movement) is ALWAYS unlocked for everyone
+    if (!userGameAccess || userGameAccess.length === 0) return [0];
     
     // Check for "all units" access (-1)
     const hasAllAccess = userGameAccess.some(
@@ -2308,14 +2309,22 @@ export default function GamePage() {
     // Check if the unit is unlocked
     if (!unlockedUnits.includes(unitIndex)) return true;
     
-    // Within an unlocked unit, check if previous level is completed
-    if (levelIndex > 0) {
-      const prevLevelId = DEMO_LEVELS[levelIndex - 1]?.id;
-      if (prevLevelId && !completedLevels[prevLevelId]?.completed) {
-        // Check if previous level is in same unit
-        const prevUnitIndex = units.findIndex(u => u.levels.includes(levelIndex - 1));
-        if (prevUnitIndex === unitIndex) return true;
-      }
+    // The very first level in Unit 1 (index 12 = "Baby Steps") is ALWAYS unlocked
+    if (levelIndex === 12) return false;
+    
+    // Within an unlocked unit, check if previous level in THAT UNIT is completed
+    const currentUnit = units[unitIndex];
+    const levelPositionInUnit = currentUnit.levels.indexOf(levelIndex);
+    
+    // If it's the first level of this unit, it's unlocked (unit is unlocked)
+    if (levelPositionInUnit === 0) return false;
+    
+    // Check if the previous level IN THIS UNIT is completed
+    const prevLevelIndexInUnit = currentUnit.levels[levelPositionInUnit - 1];
+    const prevLevelId = DEMO_LEVELS[prevLevelIndexInUnit]?.id;
+    
+    if (prevLevelId && !completedLevels[prevLevelId]?.completed) {
+      return true; // Previous level in this unit not completed
     }
     
     return false;
@@ -2357,24 +2366,139 @@ export default function GamePage() {
             </div>
             {/* ===== HERO SECTION ===== */}
             {selectedGame === 'pattern' ? (
-              <div className="px-8 pt-10 pb-8">
-                <div className="max-w-7xl mx-auto">
-                  {/* Pattern Matching Game UI */}
-                  <div className="flex flex-col items-center gap-8">
-                    <h1 className="text-4xl lg:text-5xl font-black text-white drop-shadow-lg mb-2">🧩 Pattern Matching Game</h1>
-                    <p className="text-lg text-slate-400 mb-4">Build code patterns by dragging blocks and solve challenges!</p>
-                    <div className="flex gap-4">
-                      <a 
-                        href="/classes/pattern-game"
-                        className="px-8 py-4 rounded-2xl font-bold text-lg bg-gradient-to-r from-purple-500 to-pink-500 text-white hover:scale-105 transition-all shadow-2xl flex items-center gap-2"
-                      >
-                        <Play className="w-5 h-5" />
-                        Start Playing
-                      </a>
+              <>
+                {/* ===== PATTERN MATCHING GAME HERO SECTION ===== */}
+                <div className="px-8 pt-10 pb-8">
+                  <div className="max-w-7xl mx-auto">
+                    <div className="flex flex-col lg:flex-row items-center justify-between gap-8">
+                      {/* Left: Title & Description */}
+                      <div className="flex-1 text-center lg:text-left">
+                        <div className="flex items-center gap-4 justify-center lg:justify-start mb-4">
+                          <div className="w-20 h-20 bg-gradient-to-br from-purple-400 to-pink-500 rounded-3xl flex items-center justify-center text-5xl shadow-2xl shadow-purple-500/30">
+                            🧩
+                          </div>
+                          <div>
+                            <h1 className="text-4xl lg:text-5xl font-black text-white drop-shadow-lg">
+                              Pattern Master
+                            </h1>
+                            <p className="text-lg text-slate-400 mt-1">
+                              Master Python patterns through interactive challenges
+                            </p>
+                          </div>
+                        </div>
+                      </div>
+                      
+                      {/* Right: Stats */}
+                      <div className="flex gap-4 flex-wrap justify-center items-center">
+                        {/* Levels Completed */}
+                        <div className="bg-slate-800/80 backdrop-blur-md rounded-2xl px-6 py-4 border border-slate-700/50 min-w-[180px] hover:bg-slate-700/80 transition-colors">
+                          <div className="flex items-center gap-2 text-slate-400 text-sm mb-2">
+                            <Trophy className="w-4 h-4" />
+                            <span>Levels Completed</span>
+                          </div>
+                          <p className="text-3xl font-black text-white">0/8</p>
+                        </div>
+                        
+                        {/* Total XP */}
+                        <div className="bg-slate-800/80 backdrop-blur-md rounded-2xl px-6 py-4 border border-slate-700/50 min-w-[180px] hover:bg-slate-700/80 transition-colors">
+                          <div className="flex items-center gap-2 text-slate-400 text-sm mb-2">
+                            <Zap className="w-4 h-4" />
+                            <span>Total XP</span>
+                          </div>
+                          <p className="text-3xl font-black text-purple-400">0</p>
+                        </div>
+                        
+                        {/* Total Stars */}
+                        <div className="bg-slate-800/80 backdrop-blur-md rounded-2xl px-6 py-4 border border-slate-700/50 min-w-[180px] hover:bg-slate-700/80 transition-colors">
+                          <div className="flex items-center gap-2 text-slate-400 text-sm mb-2">
+                            <Star className="w-4 h-4" />
+                            <span>Total Stars</span>
+                          </div>
+                          <p className="text-3xl font-black text-yellow-400">0</p>
+                        </div>
+                      </div>
                     </div>
                   </div>
                 </div>
-              </div>
+
+                {/* Pattern Matching levels will be shown here - similar to Code Playground levels */}
+                <div className="px-8 pb-20">
+                  <div className="max-w-7xl mx-auto">
+                    <div className="bg-slate-800/40 backdrop-blur-xl rounded-3xl p-8 border border-slate-700/50">
+                      <h2 className="text-2xl font-bold text-white mb-6 flex items-center gap-3">
+                        <Sparkles className="w-6 h-6 text-purple-400" />
+                        Pattern Challenges
+                      </h2>
+                      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                        {/* Level cards would go here - for now showing coming soon */}
+                        <div className="bg-slate-700/50 rounded-2xl p-6 border border-slate-600/50">
+                          <div className="flex items-center justify-between mb-4">
+                            <span className="text-3xl">🎯</span>
+                            <Lock className="w-5 h-5 text-slate-500" />
+                          </div>
+                          <h3 className="font-bold text-white mb-2">Level 1: Variables</h3>
+                          <p className="text-sm text-slate-400 mb-3">Learn to store data</p>
+                          <div className="flex items-center justify-between text-xs text-slate-500">
+                            <span>⚡ 50 XP</span>
+                            <span>Locked</span>
+                          </div>
+                        </div>
+                        
+                        <div className="bg-slate-700/30 rounded-2xl p-6 border border-slate-600/30 opacity-50">
+                          <div className="flex items-center justify-between mb-4">
+                            <span className="text-3xl">📢</span>
+                            <Lock className="w-5 h-5 text-slate-500" />
+                          </div>
+                          <h3 className="font-bold text-white mb-2">Level 2: Print</h3>
+                          <p className="text-sm text-slate-400 mb-3">Display messages</p>
+                          <div className="flex items-center justify-between text-xs text-slate-500">
+                            <span>⚡ 75 XP</span>
+                            <span>Locked</span>
+                          </div>
+                        </div>
+                        
+                        <div className="bg-slate-700/30 rounded-2xl p-6 border border-slate-600/30 opacity-50">
+                          <div className="flex items-center justify-between mb-4">
+                            <span className="text-3xl">🔢</span>
+                            <Lock className="w-5 h-5 text-slate-500" />
+                          </div>
+                          <h3 className="font-bold text-white mb-2">Level 3: Math</h3>
+                          <p className="text-sm text-slate-400 mb-3">Do calculations</p>
+                          <div className="flex items-center justify-between text-xs text-slate-500">
+                            <span>⚡ 100 XP</span>
+                            <span>Locked</span>
+                          </div>
+                        </div>
+                        
+                        <div className="bg-slate-700/30 rounded-2xl p-6 border border-slate-600/30 opacity-50">
+                          <div className="flex items-center justify-between mb-4">
+                            <span className="text-3xl">❓</span>
+                            <Lock className="w-5 h-5 text-slate-500" />
+                          </div>
+                          <h3 className="font-bold text-white mb-2">More Coming...</h3>
+                          <p className="text-sm text-slate-400 mb-3">Stay tuned!</p>
+                          <div className="flex items-center justify-between text-xs text-slate-500">
+                            <span>⚡ ??? XP</span>
+                            <span>Locked</span>
+                          </div>
+                        </div>
+                      </div>
+                      
+                      <div className="mt-8 bg-purple-500/10 border border-purple-500/30 rounded-2xl p-6">
+                        <div className="flex items-start gap-4">
+                          <div className="text-4xl">🚧</div>
+                          <div>
+                            <h3 className="text-lg font-bold text-white mb-2">Under Construction</h3>
+                            <p className="text-slate-300 text-sm">
+                              Pattern Matching Game levels are being integrated! For now, try the full game at <Link href="/classes/pattern-game" className="text-purple-400 hover:text-purple-300 underline">/classes/pattern-game</Link>
+                            </p>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </>
             ) : (
               <>
             {/* ===== CODE PLAYGROUND HERO SECTION ===== */}
