@@ -2848,10 +2848,12 @@ export default function GamePage() {
             
             {/* Main content - Two column layout */}
             <div className="max-w-7xl mx-auto">
-              {/* Header */}
-              <div className={`bg-gradient-to-r ${unit.color} rounded-3xl p-6 lg:p-8 mb-8 shadow-2xl`}>
-                <div className="flex items-center gap-4">
-                  <div className="w-16 h-16 lg:w-20 lg:h-20 bg-white/20 backdrop-blur rounded-2xl flex items-center justify-center text-4xl lg:text-5xl">
+              {/* Header - Glassmorphism Style */}
+              <div className={`relative bg-gradient-to-br ${unit.color} rounded-3xl p-8 lg:p-10 mb-8 shadow-2xl border border-white/10 backdrop-blur-xl overflow-hidden`}>
+                {/* Subtle pattern overlay */}
+                <div className="absolute inset-0 bg-[url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNjAiIGhlaWdodD0iNjAiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+PGRlZnM+PHBhdHRlcm4gaWQ9ImdyaWQiIHdpZHRoPSI2MCIgaGVpZ2h0PSI2MCIgcGF0dGVyblVuaXRzPSJ1c2VyU3BhY2VPblVzZSI+PHBhdGggZD0iTSAxMCAwIEwgMCAwIDAgMTAiIGZpbGw9Im5vbmUiIHN0cm9rZT0id2hpdGUiIHN0cm9rZS1vcGFjaXR5PSIwLjA1IiBzdHJva2Utd2lkdGg9IjEiLz48L3BhdHRlcm4+PC9kZWZzPjxyZWN0IHdpZHRoPSIxMDAlIiBoZWlnaHQ9IjEwMCUiIGZpbGw9InVybCgjZ3JpZCkiLz48L3N2Zz4=')] opacity-30"></div>
+                <div className="relative z-10 flex items-center gap-5">
+                  <div className="w-20 h-20 lg:w-24 lg:h-24 bg-white/20 backdrop-blur-sm rounded-2xl flex items-center justify-center text-5xl lg:text-6xl shadow-lg border border-white/20">
                     {unit.icon}
                   </div>
                   <div className="flex-1">
@@ -2874,18 +2876,18 @@ export default function GamePage() {
               <div className="grid lg:grid-cols-5 gap-8">
                 {/* Left Column: Instructions (3/5 width) */}
                 <div className="lg:col-span-3 space-y-6">
-                  {/* Concept Card */}
-                  <div className="bg-slate-800/80 backdrop-blur-lg rounded-3xl p-8 shadow-2xl border border-slate-700/50 transform hover:scale-[1.01] transition-transform">
+                  {/* Concept Card - Enhanced Glassmorphism */}
+                  <div className="group bg-slate-800/60 backdrop-blur-xl rounded-3xl p-8 shadow-2xl border border-slate-700/40 hover:border-slate-600/60 hover:shadow-3xl hover:shadow-blue-500/10 transform hover:scale-[1.01] hover:-translate-y-1 transition-all duration-300">
                     <div className="flex items-center gap-4 mb-6">
-                      <div className={`w-14 h-14 rounded-2xl bg-gradient-to-br ${unit.color} flex items-center justify-center shadow-lg`}>
-                        <Lightbulb className="w-7 h-7 text-white" />
+                      <div className={`w-16 h-16 rounded-2xl bg-gradient-to-br ${unit.color} flex items-center justify-center shadow-lg group-hover:shadow-xl group-hover:scale-110 transition-all duration-300 border border-white/10`}>
+                        <Lightbulb className="w-8 h-8 text-white" />
                       </div>
                       <div>
-                        <p className="text-slate-400 text-sm font-medium uppercase tracking-wider">{t('example').replace(':', '')}</p>
+                        <p className="text-slate-400 text-xs font-semibold uppercase tracking-wider mb-1">{t('example').replace(':', '')}</p>
                         <h2 className="text-2xl font-bold text-white">{getText(intro.concept, language)}</h2>
                       </div>
                     </div>
-                    <p className="text-slate-300 leading-relaxed text-lg">{getText(intro.why, language)}</p>
+                    <p className="text-slate-300 leading-relaxed text-base">{getText(intro.why, language)}</p>
                   </div>
                   
                   {/* Divider */}
@@ -2895,21 +2897,21 @@ export default function GamePage() {
                     <div className="flex-1 h-px bg-gradient-to-r from-transparent via-slate-600 to-transparent" />
                   </div>
                   
-                  {/* How It Works Card */}
-                  <div className="bg-slate-800/80 backdrop-blur-lg rounded-3xl p-8 shadow-2xl border border-slate-700/50 transform hover:scale-[1.01] transition-transform">
+                  {/* How It Works Card - Enhanced with gradient pills */}
+                  <div className="group bg-slate-800/60 backdrop-blur-xl rounded-3xl p-8 shadow-2xl border border-slate-700/40 hover:border-slate-600/60 hover:shadow-3xl hover:shadow-purple-500/10 transform hover:scale-[1.01] hover:-translate-y-1 transition-all duration-300">
                     <div className="flex items-center gap-4 mb-6">
-                      <div className="w-14 h-14 rounded-2xl bg-blue-500 flex items-center justify-center shadow-lg">
-                        <BookOpen className="w-7 h-7 text-white" />
+                      <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-blue-500 to-purple-600 flex items-center justify-center shadow-lg group-hover:shadow-xl group-hover:scale-110 transition-all duration-300 border border-white/10">
+                        <BookOpen className="w-8 h-8 text-white" />
                       </div>
                       <h2 className="text-2xl font-bold text-white">{t('howItWorks')}</h2>
                     </div>
-                    <div className="space-y-4">
+                    <div className="space-y-3">
                       {intro.howItWorks.map((item, i) => (
-                        <div key={i} className="flex items-start gap-4 bg-slate-700/50 rounded-2xl p-5 hover:bg-slate-700/80 transition-all border border-slate-600/30">
-                          <span className={`w-10 h-10 bg-gradient-to-br ${unit.color} text-white rounded-xl flex items-center justify-center text-sm font-bold shrink-0 shadow-lg`}>
+                        <div key={i} className="group/item flex items-start gap-4 bg-gradient-to-r from-slate-700/40 to-slate-700/20 backdrop-blur-sm rounded-2xl p-5 hover:from-slate-700/60 hover:to-slate-700/40 hover:shadow-lg transition-all duration-200 border border-slate-600/20 hover:border-slate-500/40">
+                          <span className={`w-11 h-11 bg-gradient-to-br ${unit.color} text-white rounded-xl flex items-center justify-center text-base font-bold shrink-0 shadow-md group-hover/item:shadow-lg group-hover/item:scale-110 transition-all duration-200 border border-white/20`}>
                             {i + 1}
                           </span>
-                          <span className="text-slate-200 text-base leading-relaxed">{getText(item, language)}</span>
+                          <span className="text-slate-200 text-base leading-relaxed pt-2">{getText(item, language)}</span>
                         </div>
                       ))}
                     </div>
@@ -2922,15 +2924,15 @@ export default function GamePage() {
                     <div className="flex-1 h-px bg-gradient-to-r from-transparent via-slate-600 to-transparent" />
                   </div>
                   
-                  {/* Example Code Card */}
-                  <div className="bg-slate-800/80 backdrop-blur-lg rounded-3xl p-8 shadow-2xl border border-slate-700/50 transform hover:scale-[1.01] transition-transform">
+                  {/* Example Code Card - Monaco-inspired styling */}
+                  <div className="group bg-slate-800/60 backdrop-blur-xl rounded-3xl p-8 shadow-2xl border border-slate-700/40 hover:border-slate-600/60 hover:shadow-3xl hover:shadow-emerald-500/10 transform hover:scale-[1.01] hover:-translate-y-1 transition-all duration-300">
                     <div className="flex items-center gap-4 mb-6">
-                      <div className="w-14 h-14 rounded-2xl bg-purple-500 flex items-center justify-center shadow-lg">
-                        <Code className="w-7 h-7 text-white" />
+                      <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-purple-500 to-pink-600 flex items-center justify-center shadow-lg group-hover:shadow-xl group-hover:scale-110 transition-all duration-300 border border-white/10">
+                        <Code className="w-8 h-8 text-white" />
                       </div>
                       <h2 className="text-2xl font-bold text-white">{t('example')}</h2>
                     </div>
-                    <pre className="bg-slate-950 rounded-2xl p-6 text-sm lg:text-base font-mono text-green-400 overflow-x-auto border border-slate-700/50">
+                    <pre className="bg-slate-950/80 backdrop-blur-sm rounded-2xl p-6 text-sm lg:text-base font-mono text-emerald-400 overflow-x-auto border border-emerald-500/20 shadow-inner">
                       {getText(intro.example, language)}
                     </pre>
                   </div>
@@ -2938,13 +2940,16 @@ export default function GamePage() {
                 
                 {/* Right Column: Preview & Mission (2/5 width) */}
                 <div className="lg:col-span-2 space-y-6">
-                  {/* Animated Preview */}
-                  <div className="bg-slate-800/80 backdrop-blur-lg rounded-3xl overflow-hidden shadow-2xl border border-slate-700/50">
+                  {/* Animated Preview - Polished card */}
+                  <div className="bg-slate-800/60 backdrop-blur-xl rounded-3xl overflow-hidden shadow-2xl border border-slate-700/40 hover:border-slate-600/60 hover:shadow-3xl transition-all duration-300">
                     <AnimatedGridPreview grid={currentLevel.grid} level={currentLevel} />
                   </div>
                   
-                  {/* Mission Card */}
-                  <div className={`bg-gradient-to-br ${unit.color} rounded-3xl p-8 shadow-2xl transform hover:scale-[1.01] transition-transform`}>
+                  {/* Mission Card - Enhanced glassmorphism */}
+                  <div className={`relative bg-gradient-to-br ${unit.color} rounded-3xl p-8 shadow-2xl border border-white/10 backdrop-blur-sm transform hover:scale-[1.01] hover:-translate-y-1 transition-all duration-300 overflow-hidden`}>
+                    {/* Subtle overlay */}
+                    <div className="absolute inset-0 bg-[url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNjAiIGhlaWdodD0iNjAiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+PGRlZnM+PHBhdHRlcm4gaWQ9ImdyaWQiIHdpZHRoPSI2MCIgaGVpZ2h0PSI2MCIgcGF0dGVyblVuaXRzPSJ1c2VyU3BhY2VPblVzZSI+PHBhdGggZD0iTSAxMCAwIEwgMCAwIDAgMTAiIGZpbGw9Im5vbmUiIHN0cm9rZT0id2hpdGUiIHN0cm9rZS1vcGFjaXR5PSIwLjA1IiBzdHJva2Utd2lkdGg9IjEiLz48L3BhdHRlcm4+PC9kZWZzPjxyZWN0IHdpZHRoPSIxMDAlIiBoZWlnaHQ9IjEwMCUiIGZpbGw9InVybCgjZ3JpZCkiLz48L3N2Zz4=')] opacity-20"></div>
+                  <div className="relative z-10">
                     <div className="flex items-center gap-4 mb-5">
                       <div className="w-14 h-14 rounded-2xl bg-white/20 backdrop-blur flex items-center justify-center shadow-lg">
                         <Target className="w-7 h-7 text-white" />
@@ -2955,17 +2960,17 @@ export default function GamePage() {
                       {getText(currentLevel.steps[0].instruction, language)}
                     </p>
                     
-                    {/* Achievement Challenge */}
+                    {/* Achievement Challenge - Polished badge style */}
                     {currentLevel.optimalMoves && (
-                      <div className="bg-white/10 backdrop-blur rounded-xl p-4 mb-5">
-                        <div className="flex items-center gap-2 text-amber-300 text-sm font-bold mb-2">
-                          <Award className="w-4 h-4" />
+                      <div className="bg-white/15 backdrop-blur-sm rounded-xl p-4 mb-5 border border-white/20 shadow-lg hover:bg-white/20 transition-colors">
+                        <div className="flex items-center gap-2 text-amber-200 text-sm font-bold mb-2">
+                          <Award className="w-5 h-5" />
                           <span>{t('achievementUnlocked')}</span>
                         </div>
-                        <p className="text-white/80 text-sm">
-                          🎯 {t('optimalMoves')}: <span className="font-bold text-amber-300">{currentLevel.optimalMoves}</span> {language === 'en' ? 'moves' : language === 'vi' ? 'bước' : 'ruchów'}
+                        <p className="text-white/90 text-sm">
+                          🎯 {t('optimalMoves')}: <span className="font-bold text-amber-200">{currentLevel.optimalMoves}</span> {language === 'en' ? 'moves' : language === 'vi' ? 'bước' : 'ruchów'}
                         </p>
-                        <p className="text-white/60 text-xs mt-1">
+                        <p className="text-white/70 text-xs mt-1">
                           {language === 'en' ? 'Complete in optimal moves + get 3 stars for bonus XP!' : 
                            language === 'vi' ? 'Hoàn thành với số bước tối ưu + 3 sao để nhận XP thưởng!' :
                            'Ukończ optymalnie + zdobądź 3 gwiazdki po bonus XP!'}
@@ -2973,23 +2978,24 @@ export default function GamePage() {
                       </div>
                     )}
                     
-                    <div className="flex items-center gap-2 text-white/80 text-sm lg:hidden mb-4 bg-white/10 rounded-xl p-3">
-                      <Zap className="w-5 h-5 text-emerald-400" />
-                      Complete to earn <span className="font-bold text-emerald-400">{currentLevel.xpReward} XP</span>
+                    <div className="flex items-center gap-2 text-white/80 text-sm lg:hidden mb-4 bg-white/15 backdrop-blur-sm rounded-xl p-3 border border-white/20">
+                      <Zap className="w-5 h-5 text-emerald-300" />
+                      Complete to earn <span className="font-bold text-emerald-300">{currentLevel.xpReward} XP</span>
                     </div>
                   </div>
+                  </div>
                   
-                  {/* Start Button */}
+                  {/* Start Button - Enhanced with modern styling */}
                   <Button
                     onClick={handleStartGame}
                     variant="gradient"
                     size="lg"
-                    className="w-full py-6 text-white font-bold text-xl rounded-3xl group hover:scale-[1.02] hover:shadow-2xl hover:shadow-emerald-500/30 shadow-xl bg-linear-to-r from-emerald-500 to-teal-500 hover:from-emerald-600 hover:to-teal-600"
+                    className="w-full py-7 text-white font-bold text-xl rounded-3xl group hover:scale-[1.03] hover:shadow-2xl hover:shadow-emerald-500/40 shadow-xl bg-gradient-to-r from-emerald-500 via-teal-500 to-cyan-500 hover:from-emerald-600 hover:via-teal-600 hover:to-cyan-600 border border-white/20 backdrop-blur-sm transition-all duration-300"
                   >
-                    <div className="w-12 h-12 rounded-2xl bg-white/20 flex items-center justify-center group-hover:scale-110 group-hover:rotate-3 transition-transform shadow-lg backdrop-blur mr-3">
-                      <Play className="w-6 h-6 text-white ml-0.5" fill="white" />
+                    <div className="w-14 h-14 rounded-2xl bg-white/25 backdrop-blur-sm flex items-center justify-center group-hover:scale-110 group-hover:rotate-6 transition-all duration-300 shadow-lg border border-white/30 mr-3">
+                      <Play className="w-7 h-7 text-white ml-0.5" fill="white" />
                     </div>
-                    <span>Let&apos;s Go!</span>
+                    <span className="tracking-wide">Let&apos;s Go!</span>
                   </Button>
                 </div>
               </div>

@@ -650,38 +650,40 @@ export function CodePlaygroundGame({
         {/* Left Side - Code Editor */}
         <div className="bg-slate-900/50 border-r border-slate-700 flex flex-col">
           {/* Step Progress */}
-          <div className="p-4 border-b border-slate-700/50">
-            <div className="flex items-center gap-2 mb-3">
+          <div className="p-6 border-b border-slate-700/50 bg-slate-900/50 backdrop-blur-sm">
+            <div className="flex items-center gap-2 mb-4">
               {steps.map((_, index) => (
                 <div
                   key={index}
-                  className={`h-2 flex-1 rounded-full transition-colors ${
+                  className={`h-2.5 flex-1 rounded-full transition-all duration-500 ${
                     index < currentStep
-                      ? "bg-emerald-500"
+                      ? "bg-linear-to-r from-emerald-500 to-teal-500 shadow-lg shadow-emerald-500/50"
                       : index === currentStep
-                      ? "bg-blue-500"
-                      : "bg-slate-700"
+                      ? "bg-linear-to-r from-blue-500 to-purple-500 shadow-lg shadow-blue-500/50 animate-pulse"
+                      : "bg-slate-700/50"
                   }`}
                 />
               ))}
             </div>
             
-            {/* Current Step Instruction */}
+            {/* Current Step Instruction - Enhanced card */}
             {currentStepData && (
-              <div className="bg-blue-500/10 border border-blue-500/30 rounded-lg p-3">
+              <div className="bg-linear-to-r from-blue-500/20 to-purple-500/20 backdrop-blur-sm border border-blue-500/30 rounded-2xl p-4 shadow-lg">
                 <div className="flex items-start gap-3">
-                  <span className="bg-blue-500 text-white text-xs font-bold px-2 py-1 rounded shrink-0">
+                  <span className="bg-linear-to-br from-blue-500 to-purple-600 text-white text-xs font-bold px-3 py-1.5 rounded-lg shrink-0 shadow-md">
                     Step {currentStep + 1}
                   </span>
-                  <p className="text-white text-sm">{getText(currentStepData.instruction)}</p>
+                  <p className="text-white text-sm leading-relaxed pt-0.5">{getText(currentStepData.instruction)}</p>
                 </div>
               </div>
             )}
           </div>
 
-          {/* Available Commands */}
-          <div className="p-4 border-b border-slate-700/50">
-            <p className="text-slate-400 text-xs font-medium mb-2">📦 Available Commands:</p>
+          {/* Available Commands - Enhanced pills */}
+          <div className="p-6 border-b border-slate-700/50 bg-slate-900/30">
+            <p className="text-slate-400 text-xs font-semibold uppercase tracking-wider mb-3 flex items-center gap-2">
+              <span className="text-base">📦</span> Available Commands
+            </p>
             <div className="flex flex-wrap gap-2">
               {availableCommands.map((cmd, i) => (
                 <button
@@ -694,7 +696,7 @@ export function CodePlaygroundGame({
                       setStepValidation("idle");
                     }
                   }}
-                  className="px-2 py-1 bg-slate-800 hover:bg-slate-700 text-emerald-400 text-xs rounded font-mono transition-colors cursor-pointer"
+                  className="px-3 py-2 bg-slate-800/80 hover:bg-slate-700 hover:shadow-lg hover:shadow-emerald-500/20 text-emerald-400 text-xs rounded-lg font-mono transition-all duration-200 cursor-pointer border border-slate-700/50 hover:border-emerald-500/50 hover:scale-105"
                 >
                   {cmd}
                 </button>
@@ -702,15 +704,17 @@ export function CodePlaygroundGame({
             </div>
           </div>
 
-          {/* Code Editor */}
-          <div className="flex-1 p-4 flex flex-col">
-            <div className="flex items-center justify-between mb-2">
-              <span className="text-slate-400 text-xs font-medium">💻 Your Code:</span>
-              <span className="text-slate-500 text-xs">Ctrl+Enter to run</span>
+          {/* Code Editor - Enhanced Monaco-style */}
+          <div className="flex-1 p-6 flex flex-col bg-slate-900/30">
+            <div className="flex items-center justify-between mb-3">
+              <span className="text-slate-400 text-xs font-semibold uppercase tracking-wider flex items-center gap-2">
+                <span className="text-base">💻</span> Your Code
+              </span>
+              <span className="text-slate-500 text-xs bg-slate-800/60 px-2 py-1 rounded-md">Ctrl+Enter to run</span>
             </div>
             
             <div className="relative flex-1">
-              <div className="absolute left-0 top-0 w-8 bg-slate-800/50 h-full rounded-l-lg flex flex-col items-center pt-4 text-slate-500 text-xs font-mono">
+              <div className="absolute left-0 top-0 w-10 bg-slate-800/80 backdrop-blur-sm h-full rounded-l-2xl flex flex-col items-center pt-5 text-slate-500 text-xs font-mono border-r border-slate-700/50">
                 {code.split("\n").map((_, i) => (
                   <div key={i} className="h-6 flex items-center">{i + 1}</div>
                 ))}
@@ -723,31 +727,31 @@ export function CodePlaygroundGame({
                   setStepValidation("idle");
                 }}
                 placeholder="# Write your Python code here..."
-                className="w-full h-full min-h-[200px] bg-slate-900 text-emerald-400 font-mono text-sm p-4 pl-12 rounded-lg border border-slate-600 focus:outline-none focus:border-emerald-500 resize-none"
+                className="w-full h-full min-h-[200px] bg-slate-950/80 backdrop-blur-sm text-emerald-400 font-mono text-sm p-5 pl-14 rounded-2xl border border-slate-700/50 focus:outline-none focus:border-emerald-500/50 focus:shadow-lg focus:shadow-emerald-500/10 resize-none transition-all duration-200"
                 spellCheck={false}
               />
               
-              {/* Validation Icon */}
+              {/* Validation Icon - Enhanced with backdrop */}
               {stepValidation === "correct" && (
-                <div className="absolute top-2 right-2 text-emerald-400 animate-bounce">
+                <div className="absolute top-3 right-3 text-emerald-400 animate-bounce bg-emerald-500/20 backdrop-blur-sm rounded-full p-2 border border-emerald-500/30">
                   <CheckCircle className="w-6 h-6" />
                 </div>
               )}
               {stepValidation === "incorrect" && (
-                <div className="absolute top-2 right-2 text-red-400 animate-shake">
+                <div className="absolute top-3 right-3 text-red-400 animate-shake bg-red-500/20 backdrop-blur-sm rounded-full p-2 border border-red-500/30">
                   <XCircle className="w-6 h-6" />
                 </div>
               )}
             </div>
           </div>
 
-          {/* Controls */}
-          <div className="p-4 border-t border-slate-700/50 bg-slate-900/30">
+          {/* Controls - Enhanced buttons */}
+          <div className="p-6 border-t border-slate-700/50 bg-slate-900/50 backdrop-blur-sm space-y-4">
             <div className="flex items-center justify-between gap-3">
               <div className="flex items-center gap-2">
                 <button
                   onClick={resetCharacter}
-                  className="px-3 py-2 bg-slate-700 hover:bg-slate-600 text-white rounded-lg flex items-center gap-2 text-sm transition-colors"
+                  className="px-4 py-2.5 bg-slate-800/80 hover:bg-slate-700 hover:shadow-lg hover:shadow-slate-500/20 text-white rounded-xl flex items-center gap-2 text-sm transition-all duration-200 border border-slate-700/50 hover:border-slate-600 font-medium"
                 >
                   <RotateCcw className="w-4 h-4" /> Reset
                 </button>
@@ -755,7 +759,7 @@ export function CodePlaygroundGame({
                 {isRunning && (
                   <button
                     onClick={togglePause}
-                    className="px-3 py-2 bg-yellow-500/20 hover:bg-yellow-500/30 text-yellow-400 rounded-lg flex items-center gap-2 text-sm transition-colors"
+                    className="px-4 py-2.5 bg-yellow-500/20 hover:bg-yellow-500/30 hover:shadow-lg hover:shadow-yellow-500/20 text-yellow-400 rounded-xl flex items-center gap-2 text-sm transition-all duration-200 border border-yellow-500/30 hover:border-yellow-500/50 font-medium"
                   >
                     {isPaused ? <Play className="w-4 h-4" /> : <Pause className="w-4 h-4" />}
                     {isPaused ? "Resume" : "Pause"}
@@ -766,48 +770,48 @@ export function CodePlaygroundGame({
               <button
                 onClick={executeCode}
                 disabled={isRunning && !isPaused}
-                className="px-6 py-2 bg-emerald-500 hover:bg-emerald-600 disabled:bg-emerald-500/50 text-white rounded-lg flex items-center gap-2 font-medium transition-colors"
+                className="px-6 py-2.5 bg-linear-to-r from-emerald-500 to-teal-500 hover:from-emerald-600 hover:to-teal-600 disabled:from-emerald-500/50 disabled:to-teal-500/50 text-white rounded-xl flex items-center gap-2 font-bold transition-all duration-200 shadow-lg hover:shadow-xl hover:shadow-emerald-500/30 border border-white/20 hover:scale-105 disabled:scale-100"
               >
                 <Play className="w-4 h-4" fill="currentColor" />
                 {isRunning ? "Running..." : "▶ Run Code"}
               </button>
             </div>
 
-            {/* Hint & Navigation */}
-            <div className="flex items-center justify-between mt-3">
+            {/* Hint & Navigation - Refined styling */}
+            <div className="flex items-center justify-between">
               <button
                 onClick={() => setShowHint(!showHint)}
-                className="px-3 py-2 bg-yellow-500/20 hover:bg-yellow-500/30 text-yellow-400 rounded-lg flex items-center gap-2 text-sm transition-colors"
+                className="px-4 py-2.5 bg-yellow-500/20 hover:bg-yellow-500/30 hover:shadow-lg hover:shadow-yellow-500/20 text-yellow-400 rounded-xl flex items-center gap-2 text-sm transition-all duration-200 border border-yellow-500/30 hover:border-yellow-500/50 font-medium"
               >
                 <Lightbulb className="w-4 h-4" />
                 {showHint ? "Hide Hint" : "💡 Need a Hint?"}
               </button>
 
-              <div className="flex items-center gap-2">
+              <div className="flex items-center gap-3">
                 <button
                   onClick={() => setCurrentStep(Math.max(0, currentStep - 1))}
                   disabled={currentStep === 0}
-                  className="p-2 bg-slate-700 hover:bg-slate-600 disabled:bg-slate-800 disabled:text-slate-500 text-white rounded-lg transition-colors"
+                  className="p-2.5 bg-slate-800/80 hover:bg-slate-700 disabled:bg-slate-800/40 disabled:text-slate-600 text-white rounded-xl transition-all duration-200 border border-slate-700/50 hover:border-slate-600 hover:shadow-lg disabled:cursor-not-allowed"
                 >
                   <ChevronLeft className="w-4 h-4" />
                 </button>
-                <span className="text-slate-400 text-sm px-2">
+                <span className="text-slate-400 text-sm px-2 font-medium">
                   {currentStep + 1} / {steps.length}
                 </span>
                 <button
                   onClick={() => setCurrentStep(Math.min(steps.length - 1, currentStep + 1))}
                   disabled={currentStep === steps.length - 1}
-                  className="p-2 bg-slate-700 hover:bg-slate-600 disabled:bg-slate-800 disabled:text-slate-500 text-white rounded-lg transition-colors"
+                  className="p-2.5 bg-slate-800/80 hover:bg-slate-700 disabled:bg-slate-800/40 disabled:text-slate-600 text-white rounded-xl transition-all duration-200 border border-slate-700/50 hover:border-slate-600 hover:shadow-lg disabled:cursor-not-allowed"
                 >
                   <ChevronRight className="w-4 h-4" />
                 </button>
               </div>
             </div>
 
-            {/* Hint Display */}
+            {/* Hint Display - Enhanced card */}
             {showHint && currentStepData && currentStepData.hints.length > 0 && (
-              <div className="mt-3 bg-yellow-500/10 border border-yellow-500/30 rounded-lg p-3">
-                <p className="text-yellow-400 text-sm">
+              <div className="bg-yellow-500/15 backdrop-blur-sm border border-yellow-500/30 rounded-xl p-4 shadow-lg">
+                <p className="text-yellow-300 text-sm leading-relaxed">
                   💡 {getText(currentStepData.hints[0])}
                 </p>
               </div>
@@ -854,27 +858,27 @@ export function CodePlaygroundGame({
             </div>
           </div>
 
-          {/* Status Bar */}
-          <div className="p-4 bg-slate-900/50 border-t border-slate-700/50">
+          {/* Status Bar - Enhanced cards */}
+          <div className="p-6 bg-slate-900/70 backdrop-blur-sm border-t border-slate-700/50">
             <div className="grid grid-cols-3 gap-4 text-center">
-              <div className="bg-slate-800/50 rounded-lg p-3">
-                <p className="text-slate-400 text-xs mb-1">Steps</p>
-                <p className="text-white text-xl font-bold">{characterState.steps}</p>
+              <div className="bg-slate-800/60 backdrop-blur-sm rounded-2xl p-4 border border-slate-700/40 hover:border-slate-600/60 hover:shadow-lg transition-all">
+                <p className="text-slate-400 text-xs font-semibold uppercase tracking-wider mb-2">Steps</p>
+                <p className="text-white text-2xl font-bold">{characterState.steps}</p>
                 {successConditions.maxSteps && (
-                  <p className="text-slate-500 text-xs">/ {successConditions.maxSteps}</p>
+                  <p className="text-slate-500 text-xs mt-1">/ {successConditions.maxSteps}</p>
                 )}
               </div>
-              <div className="bg-slate-800/50 rounded-lg p-3">
-                <p className="text-slate-400 text-xs mb-1">Collected</p>
-                <p className="text-white text-xl font-bold">
+              <div className="bg-slate-800/60 backdrop-blur-sm rounded-2xl p-4 border border-slate-700/40 hover:border-slate-600/60 hover:shadow-lg transition-all">
+                <p className="text-slate-400 text-xs font-semibold uppercase tracking-wider mb-2">Collected</p>
+                <p className="text-white text-2xl font-bold">
                   {characterState.collected.length}
                   {grid.collectibles && (
-                    <span className="text-slate-500 text-sm">/{grid.collectibles.length}</span>
+                    <span className="text-slate-500 text-base">/{grid.collectibles.length}</span>
                   )}
                 </p>
               </div>
-              <div className="bg-slate-800/50 rounded-lg p-3">
-                <p className="text-slate-400 text-xs mb-1">Status</p>
+              <div className="bg-slate-800/60 backdrop-blur-sm rounded-2xl p-4 border border-slate-700/40 hover:border-slate-600/60 hover:shadow-lg transition-all">
+                <p className="text-slate-400 text-xs font-semibold uppercase tracking-wider mb-2">Status</p>
                 <div className="flex items-center justify-center gap-1">
                   {characterState.crashed ? (
                     <span className="text-red-400 font-bold text-sm">Crashed!</span>
@@ -890,10 +894,12 @@ export function CodePlaygroundGame({
             </div>
           </div>
 
-          {/* Execution Log */}
+          {/* Execution Log - Enhanced */}
           {executionLog.length > 0 && (
-            <div className="p-4 bg-slate-900/30 border-t border-slate-700/50 max-h-40 overflow-y-auto">
-              <p className="text-slate-400 text-xs font-medium mb-2">📋 Execution Log:</p>
+            <div className="p-6 bg-slate-900/50 backdrop-blur-sm border-t border-slate-700/50 max-h-40 overflow-y-auto">
+              <p className="text-slate-400 text-xs font-semibold uppercase tracking-wider mb-3 flex items-center gap-2">
+                <span className="text-base">📋</span> Execution Log
+              </p>
               <div className="space-y-1">
                 {executionLog.map((log, i) => (
                   <p
@@ -913,13 +919,15 @@ export function CodePlaygroundGame({
             </div>
           )}
 
-          {/* Success/Failure Messages */}
+          {/* Success/Failure Messages - Enhanced cards */}
           {stepValidation === "correct" && !showCelebration && (
-            <div className="p-4 bg-emerald-500/10 border-t border-emerald-500/30 flex items-center gap-3">
-              <CheckCircle className="w-6 h-6 text-emerald-400 shrink-0" />
+            <div className="p-6 bg-linear-to-r from-emerald-500/20 to-teal-500/20 backdrop-blur-sm border-t border-emerald-500/40 flex items-center gap-4 shadow-inner">
+              <div className="w-12 h-12 bg-emerald-500/30 backdrop-blur-sm rounded-2xl flex items-center justify-center shrink-0 border border-emerald-500/50">
+                <CheckCircle className="w-7 h-7 text-emerald-300" />
+              </div>
               <div>
-                <p className="text-emerald-400 font-medium">🎉 Great job!</p>
-                <p className="text-emerald-300 text-sm">
+                <p className="text-emerald-300 font-bold text-base">🎉 Great job!</p>
+                <p className="text-emerald-200 text-sm">
                   {currentStep === steps.length - 1
                     ? `You've completed the challenge! +${xpReward} XP`
                     : "Move to the next step to continue."}
@@ -929,11 +937,13 @@ export function CodePlaygroundGame({
           )}
 
           {stepValidation === "incorrect" && (
-            <div className="p-4 bg-red-500/10 border-t border-red-500/30 flex items-center gap-3">
-              <XCircle className="w-6 h-6 text-red-400 shrink-0" />
+            <div className="p-6 bg-linear-to-r from-red-500/20 to-orange-500/20 backdrop-blur-sm border-t border-red-500/40 flex items-center gap-4 shadow-inner">
+              <div className="w-12 h-12 bg-red-500/30 backdrop-blur-sm rounded-2xl flex items-center justify-center shrink-0 border border-red-500/50">
+                <XCircle className="w-7 h-7 text-red-300" />
+              </div>
               <div>
-                <p className="text-red-400 font-medium">Oops!</p>
-                <p className="text-red-300 text-sm">{characterState.crashReason || "Try again! Check your code and the grid."}</p>
+                <p className="text-red-300 font-bold text-base">Oops!</p>
+                <p className="text-red-200 text-sm">{characterState.crashReason || "Try again! Check your code and the grid."}</p>
               </div>
             </div>
           )}
