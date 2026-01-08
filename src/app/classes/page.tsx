@@ -3,6 +3,7 @@
 import { CodePlaygroundGame } from "@/components/learning/code-playground-game";
 import { PatternMatchingGame } from "@/components/learning/pattern-matching-game";
 import { UnifiedSidebar } from "@/components/layout/unified-sidebar";
+import { Button } from "@/components/ui/button";
 import { useState, useEffect, useCallback, useMemo } from "react";
 import { ArrowLeft, Play, Lightbulb, Code, Target, BookOpen, ChevronRight, Sparkles, Trophy, Zap, Lock, Shield, Users, Settings2, UserPlus, X, Check, Award, Crown, Medal, Star } from "lucide-react";
 import { useCurrentUser } from "@/hooks/use-current-user";
@@ -2349,18 +2350,30 @@ export default function GamePage() {
             <div className="px-8 pt-8">
               <div className="max-w-7xl mx-auto">
                 <div className="flex gap-6 justify-center mb-8">
-                  <button
-                    className={`px-6 py-3 rounded-2xl font-bold text-lg shadow-lg transition-all border-2 ${selectedGame === 'code' ? 'bg-emerald-500 text-white border-emerald-400 scale-105' : 'bg-slate-800 text-slate-300 border-slate-700 hover:bg-slate-700'}`}
+                  <Button
+                    variant={selectedGame === 'code' ? 'default' : 'outline'}
+                    size="lg"
+                    className={`text-lg font-bold transition-all ${
+                      selectedGame === 'code' 
+                        ? 'bg-emerald-500 hover:bg-emerald-600 text-white shadow-lg shadow-emerald-500/30 scale-105 border-2 border-emerald-400' 
+                        : 'bg-slate-800 text-slate-300 border-slate-700 hover:bg-slate-700'
+                    }`}
                     onClick={() => setSelectedGame('code')}
                   >
-                    🤖 Code Playground
-                  </button>
-                  <button
-                    className={`px-6 py-3 rounded-2xl font-bold text-lg shadow-lg transition-all border-2 ${selectedGame === 'pattern' ? 'bg-purple-500 text-white border-purple-400 scale-105' : 'bg-slate-800 text-slate-300 border-slate-700 hover:bg-slate-700'}`}
+                    <span className="mr-2">🤖</span> Code Playground
+                  </Button>
+                  <Button
+                    variant={selectedGame === 'pattern' ? 'default' : 'outline'}
+                    size="lg"
+                    className={`text-lg font-bold transition-all ${
+                      selectedGame === 'pattern' 
+                        ? 'bg-purple-500 hover:bg-purple-600 text-white shadow-lg shadow-purple-500/30 scale-105 border-2 border-purple-400' 
+                        : 'bg-slate-800 text-slate-300 border-slate-700 hover:bg-slate-700'
+                    }`}
                     onClick={() => setSelectedGame('pattern')}
                   >
-                    🧩 Pattern Matching Game
-                  </button>
+                    <span className="mr-2">🧩</span> Pattern Matching Game
+                  </Button>
                 </div>
               </div>
             </div>
@@ -2605,47 +2618,48 @@ export default function GamePage() {
                 {/* Admin controls moved to /admin */}
                 
                 <div className="flex gap-3 overflow-x-auto pb-2 scrollbar-hide">
-                  <button
+                  <Button
+                    variant={activeCategory === -1 ? 'default' : 'outline'}
+                    size="lg"
                     onClick={() => setActiveCategory(-1)}
-                    className={`
-                      flex items-center gap-2 px-5 py-3 rounded-2xl font-bold whitespace-nowrap transition-all duration-300
-                      ${activeCategory === -1 
-                        ? 'bg-emerald-500 text-white shadow-xl shadow-emerald-500/30 scale-105' 
+                    className={`font-bold whitespace-nowrap ${
+                      activeCategory === -1 
+                        ? 'bg-emerald-500 hover:bg-emerald-600 text-white shadow-xl shadow-emerald-500/30 scale-105' 
                         : 'bg-slate-800/80 text-slate-300 hover:bg-slate-700/80 border border-slate-700/50'
-                      }
-                    `}
+                    }`}
                   >
-                    <span className="text-xl">🎯</span>
+                    <span className="text-xl mr-2">🎯</span>
                     <span>{t('allLevels')}</span>
-                  </button>
+                  </Button>
                   {units.map((unit, i) => {
                     const unitLocked = isUnitLocked(i);
                     // Get translated unit name
                     const unitNames = ['basicMovement', 'patternRecognition', 'problemSolving', 'advanced'];
                     return (
-                      <button
+                      <Button
                         key={unit.name}
+                        variant={activeCategory === i ? 'default' : 'outline'}
+                        size="lg"
                         onClick={() => setActiveCategory(i)}
-                        className={`
-                          flex items-center gap-2 px-5 py-3 rounded-2xl font-bold whitespace-nowrap transition-all duration-300
-                          ${activeCategory === i 
-                            ? 'bg-emerald-500 text-white shadow-xl shadow-emerald-500/30 scale-105' 
+                        disabled={unitLocked}
+                        className={`font-bold whitespace-nowrap ${
+                          activeCategory === i 
+                            ? 'bg-emerald-500 hover:bg-emerald-600 text-white shadow-xl shadow-emerald-500/30 scale-105' 
                             : unitLocked
-                            ? 'bg-slate-800/50 text-slate-500 cursor-not-allowed border border-slate-700/30'
+                            ? 'bg-slate-800/50 text-slate-500 cursor-not-allowed border border-slate-700/30 opacity-60'
                             : 'bg-slate-800/80 text-slate-300 hover:bg-slate-700/80 border border-slate-700/50'
-                          }
-                        `}
+                        }`}
                       >
-                        <span className="text-xl">{unitLocked ? '🔒' : unit.icon}</span>
+                        <span className="text-xl mr-2">{unitLocked ? '🔒' : unit.icon}</span>
                         <span>{t(unitNames[i])}</span>
                         {unitLocked ? (
-                          <span className="text-xs px-2 py-0.5 rounded-full bg-slate-700/50">{t('locked')}</span>
+                          <span className="text-xs px-2 py-0.5 rounded-full bg-slate-700/50 ml-2">{t('locked')}</span>
                         ) : (
-                          <span className={`text-xs px-2 py-0.5 rounded-full ${activeCategory === i ? 'bg-emerald-600' : 'bg-slate-700/80'}`}>
+                          <span className={`text-xs px-2 py-0.5 rounded-full ml-2 ${activeCategory === i ? 'bg-emerald-600' : 'bg-slate-700/80'}`}>
                             {unit.levels.length}
                           </span>
                         )}
-                      </button>
+                      </Button>
                     );
                   })}
                 </div>
@@ -2686,6 +2700,9 @@ export default function GamePage() {
                     const unitIdx = units.findIndex(u => u.levels.includes(levelIndex));
                     const unitIsLocked = isUnitLocked(unitIdx);
                     
+                    // Calculate the level number within the unit (1-based)
+                    const levelNumberInUnit = unitForLevel.levels.indexOf(levelIndex) + 1;
+                    
                     return (
                       <button
                         key={level.id}
@@ -2722,7 +2739,7 @@ export default function GamePage() {
                             : "bg-slate-700/80 text-slate-300"
                           }
                         `}>
-                          {isLocked ? "🔒" : isCompleted ? "✓" : levelIndex + 1}
+                          {isLocked ? "🔒" : isCompleted ? "✓" : levelNumberInUnit}
                         </div>
                         
                         {/* Icon */}
@@ -2804,6 +2821,8 @@ export default function GamePage() {
     const intro = currentLevel.intro;
     const unitIndex = units.findIndex(u => u.levels.includes(selectedLevel));
     const unit = units[unitIndex] || units[0];
+    // Calculate the level number within the unit (1-based)
+    const levelNumberInUnit = unit.levels.indexOf(selectedLevel) + 1;
     
     return (
       <div className="flex h-screen bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900">
@@ -2818,13 +2837,14 @@ export default function GamePage() {
           
           <div className="relative z-10 min-h-screen p-6 lg:p-8">
             {/* Back button */}
-            <button
+            <Button
+              variant="ghost"
               onClick={handleBackToLevels}
-              className="flex items-center gap-2 text-white/60 hover:text-white mb-6 transition-colors font-medium group"
+              className="text-white/60 hover:text-white mb-6 font-medium group"
             >
-              <ArrowLeft className="w-5 h-5 group-hover:-translate-x-1 transition-transform" />
+              <ArrowLeft className="w-5 h-5 group-hover:-translate-x-1 transition-transform mr-2" />
               Back to levels
-            </button>
+            </Button>
             
             {/* Main content - Two column layout */}
             <div className="max-w-7xl mx-auto">
@@ -2836,7 +2856,7 @@ export default function GamePage() {
                   </div>
                   <div className="flex-1">
                     <p className="text-white/80 text-sm font-medium flex items-center gap-2">
-                      {t('levels')} {selectedLevel + 1}
+                      {t('levels')} {levelNumberInUnit}
                       <ChevronRight className="w-4 h-4" />
                       {unit.name}
                     </p>
@@ -2960,15 +2980,17 @@ export default function GamePage() {
                   </div>
                   
                   {/* Start Button */}
-                  <button
+                  <Button
                     onClick={handleStartGame}
-                    className="w-full py-6 bg-linear-to-r from-emerald-500 to-teal-500 text-white font-bold text-xl rounded-3xl transition-all flex items-center justify-center gap-4 group hover:scale-[1.02] hover:shadow-2xl hover:shadow-emerald-500/30 shadow-xl"
+                    variant="gradient"
+                    size="lg"
+                    className="w-full py-6 text-white font-bold text-xl rounded-3xl group hover:scale-[1.02] hover:shadow-2xl hover:shadow-emerald-500/30 shadow-xl bg-linear-to-r from-emerald-500 to-teal-500 hover:from-emerald-600 hover:to-teal-600"
                   >
-                    <div className="w-12 h-12 rounded-2xl bg-white/20 flex items-center justify-center group-hover:scale-110 group-hover:rotate-3 transition-transform shadow-lg backdrop-blur">
+                    <div className="w-12 h-12 rounded-2xl bg-white/20 flex items-center justify-center group-hover:scale-110 group-hover:rotate-3 transition-transform shadow-lg backdrop-blur mr-3">
                       <Play className="w-6 h-6 text-white ml-0.5" fill="white" />
                     </div>
                     <span>Let&apos;s Go!</span>
-                  </button>
+                  </Button>
                 </div>
               </div>
             </div>
@@ -2981,6 +3003,8 @@ export default function GamePage() {
   // ==================== GAME SCREEN ====================
   const unitIndex = units.findIndex(u => u.levels.includes(selectedLevel));
   const unit = units[unitIndex] || units[0];
+  // Calculate the level number within the unit (1-based)
+  const levelNumberInUnit = unit.levels.indexOf(selectedLevel) + 1;
   
   return (
     <div className="flex h-screen bg-slate-900">
@@ -2989,19 +3013,20 @@ export default function GamePage() {
       <main className="flex-1 overflow-y-auto">
         {/* Compact colorful header */}
         <div className={`bg-gradient-to-r ${unit.color} px-4 py-3 flex items-center justify-between sticky top-0 z-40 shadow-lg`}>
-          <button
+          <Button
+            variant="ghost"
             onClick={handleBackToLevels}
-            className="flex items-center gap-2 text-white/80 hover:text-white transition-colors bg-white/10 hover:bg-white/20 px-3 py-2 rounded-xl"
+            className="text-white/80 hover:text-white hover:bg-white/20 bg-white/10"
           >
-            <ArrowLeft className="w-5 h-5" />
+            <ArrowLeft className="w-5 h-5 mr-2" />
             <span className="hidden sm:inline font-medium">{t('back')}</span>
-          </button>
+          </Button>
           
           <div className="text-center">
             <div className="flex items-center gap-2 justify-center">
               <span className="text-2xl">{unit.icon}</span>
               <div>
-                <p className="text-white/70 text-xs font-medium">{t('levels')} {selectedLevel + 1}</p>
+                <p className="text-white/70 text-xs font-medium">{t('levels')} {levelNumberInUnit}</p>
                 <h1 className="text-white font-bold">{getText(currentLevel.title, language).replace(/^[^\s]+\s/, '')}</h1>
               </div>
             </div>
