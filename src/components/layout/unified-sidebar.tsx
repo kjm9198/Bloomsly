@@ -76,34 +76,34 @@ export function UnifiedSidebar({
 
   return (
     <aside className={`
-      ${isCollapsed ? 'w-16' : 'w-56'} 
-      bg-[#0A1628] flex flex-col h-screen transition-all duration-300 ease-in-out relative
+      ${isCollapsed ? 'w-16' : 'w-64'} 
+      bg-linear-to-b from-slate-900 via-slate-900 to-slate-950 flex flex-col h-screen transition-all duration-300 ease-in-out relative border-r border-slate-800/50
     `}>
-      {/* Collapse Toggle Button - positioned at right edge */}
+      {/* Collapse Toggle Button - Modern floating style */}
       <button
         onClick={() => setIsCollapsed(!isCollapsed)}
-        className="absolute -right-3 top-8 w-6 h-6 bg-slate-700 hover:bg-slate-600 rounded-full flex items-center justify-center transition-colors shadow-lg z-50 border border-slate-600"
+        className="absolute -right-4 top-6 w-8 h-8 bg-emerald-600 hover:bg-emerald-500 rounded-full flex items-center justify-center transition-all shadow-2xl z-50 border-2 border-slate-800 hover:scale-110 group"
         aria-label={isCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
       >
         {isCollapsed ? (
-          <ChevronRight className="w-3 h-3 text-white" />
+          <ChevronRight className="w-4 h-4 text-white group-hover:translate-x-0.5 transition-transform" />
         ) : (
-          <ChevronLeft className="w-3 h-3 text-white" />
+          <ChevronLeft className="w-4 h-4 text-white group-hover:-translate-x-0.5 transition-transform" />
         )}
       </button>
 
       {/* Logo/Brand */}
-      <div className={`px-4 pt-6 pb-4 ${isCollapsed ? 'flex flex-col items-center' : ''}`}>
+      <div className={`px-4 pt-8 pb-6 ${isCollapsed ? 'flex flex-col items-center' : ''}`}>
         {isCollapsed ? (
-          <div className="w-10 h-10 rounded-lg bg-gradient-to-br from-emerald-500 to-teal-600 flex items-center justify-center text-xl">
+          <div className="w-12 h-12 rounded-2xl bg-linear-to-br from-emerald-500 to-teal-600 flex items-center justify-center text-2xl shadow-lg border-2 border-emerald-400/20">
             🌱
           </div>
         ) : (
-          <div className="flex items-center gap-2 px-2">
-            <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-emerald-500 to-teal-600 flex items-center justify-center text-white font-bold text-sm">
+          <div className="flex items-center gap-3 px-2">
+            <div className="w-10 h-10 rounded-2xl bg-linear-to-br from-emerald-500 to-teal-600 flex items-center justify-center text-white font-bold shadow-lg border-2 border-emerald-400/20">
               🌱
             </div>
-            <h1 className="text-xl font-bold text-white tracking-tight">
+            <h1 className="text-2xl font-black text-white tracking-tight">
               Sproutly
             </h1>
           </div>
@@ -111,7 +111,7 @@ export function UnifiedSidebar({
       </div>
 
       {/* Navigation */}
-      <nav className="flex-1 flex flex-col justify-center px-2">
+      <nav className="flex-1 flex flex-col justify-center px-3">
         <div className="space-y-2">
           {navItems.map((item) => {
             const Icon = item.icon;
@@ -122,21 +122,21 @@ export function UnifiedSidebar({
                 key={item.href}
                 href={item.href}
                 className={`
-                  relative flex items-center gap-3 px-3 py-3 rounded-lg text-sm font-medium transition-all duration-200 group
+                  relative flex items-center gap-3 px-4 py-3.5 rounded-xl text-sm font-semibold transition-all duration-200 group
                   ${isCollapsed ? 'justify-center' : ''}
                   ${active
-                    ? 'text-white bg-emerald-600/20 border-l-2 border-emerald-500'
-                    : 'text-slate-400 hover:text-white hover:bg-white/5'
+                    ? 'text-white bg-emerald-600/90 shadow-lg shadow-emerald-500/20 border border-emerald-500/30'
+                    : 'text-slate-400 hover:text-white hover:bg-slate-800/50 hover:border hover:border-slate-700/50'
                   }
                 `}
                 title={isCollapsed ? item.label : undefined}
               >
-                <Icon className={`w-5 h-5 shrink-0 ${active ? 'text-emerald-400' : ''}`} strokeWidth={1.5} />
-                {!isCollapsed && <span>{item.label}</span>}
+                <Icon className={`w-5 h-5 shrink-0 ${active ? 'text-white' : 'group-hover:text-emerald-400'}`} strokeWidth={2} />
+                {!isCollapsed && <span className="tracking-wide">{item.label}</span>}
                 
                 {/* Tooltip for collapsed state */}
                 {isCollapsed && (
-                  <div className="absolute left-full ml-2 px-2 py-1 bg-slate-800 text-white text-sm rounded-md opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 whitespace-nowrap z-50 shadow-lg">
+                  <div className="absolute left-full ml-3 px-3 py-2 bg-slate-800 text-white text-sm rounded-xl opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 whitespace-nowrap z-50 shadow-2xl border border-slate-700">
                     {item.label}
                   </div>
                 )}
