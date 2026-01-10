@@ -169,11 +169,10 @@ export default function LessonPage() {
 
     setScore(finalScore);
     
-    // Save to Convex
+    // Save to Convex (userId now derived from auth token on server)
     if (user?._id) {
       try {
         const result = await completeLessonMutation({
-          userId: user._id,
           lessonId: lesson._id,
           score: finalScore,
           timeSpentSeconds: timeSpent,
@@ -513,7 +512,6 @@ export default function LessonPage() {
                 const timeSpent = Math.floor((Date.now() - startTime) / 1000);
                 try {
                   const result = await completeLessonMutation({
-                    userId: user._id,
                     lessonId: lesson._id,
                     score: 100,
                     timeSpentSeconds: timeSpent,
@@ -573,7 +571,6 @@ export default function LessonPage() {
                 const timeSpent = Math.floor((Date.now() - startTime) / 1000);
                 try {
                   const result = await completeLessonMutation({
-                    userId: user._id,
                     lessonId: lesson._id,
                     score: finalScore,
                     timeSpentSeconds: timeSpent,

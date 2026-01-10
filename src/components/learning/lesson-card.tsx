@@ -87,8 +87,8 @@ export function LessonCard({
             <h4 className="font-semibold text-foreground">{lesson.title}</h4>
             <p className="text-xs text-muted-foreground">{lesson.topic}</p>
           </div>
-          <span className={`text-2xl ${statusColor[status]}`}>
-            {statusIcon[status]}
+          <span className={`${statusColor[status]}`}>
+            <StatusIcon status={status} className="w-6 h-6" />
           </span>
         </div>
 
