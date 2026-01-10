@@ -14,8 +14,20 @@ import { Progress } from '@/components/ui/progress';
 import { motion } from 'framer-motion';
 import { useI18n } from '@/providers/i18n-provider';
 import { SproutlyLogo } from '@/components/ui/sproutly-logo';
+import { useCustomCursor } from '@/components/ui/custom-cursor';
+import { 
+  containerVariants,
+  fadeUpVariants,
+  cardHoverVariants,
+  buttonHoverVariants,
+  statCounterVariants,
+  glowVariants
+} from '@/lib/animations';
 
 export default function LearnPage() {
+  // Enable custom cursor on desktop
+  useCustomCursor();
+  
   const { user, isLoading } = useCurrentUser();
   const { t, locale } = useI18n();
   
@@ -96,12 +108,17 @@ export default function LearnPage() {
           
           {/* Hero Greeting Section */}
           <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5 }}
+            variants={fadeUpVariants}
+            initial="hidden"
+            animate="visible"
             className="mb-8 lg:mb-12"
           >
-            <Card className="overflow-hidden border-0 bg-linear-to-r from-indigo-500 via-purple-500 to-pink-500 text-white shadow-xl">
+            <motion.div
+              variants={glowVariants}
+              initial="rest"
+              whileHover="hover"
+            >
+              <Card className="overflow-hidden border-0 bg-gradient-to-r from-indigo-500 via-purple-500 to-pink-500 text-white shadow-xl cursor-pointer">
               <CardContent className="p-6 lg:p-10">
                 <div className="flex flex-col lg:flex-row items-start lg:items-center gap-6 lg:gap-8 lg:justify-between">
                   <div className="flex items-center gap-4 lg:gap-6 flex-1">
@@ -125,31 +142,43 @@ export default function LearnPage() {
                     </div>
                   </div>
                   {/* Primary Action Button - HERO HIERARCHY */}
-                  <Button 
-                    size="lg" 
-                    asChild 
-                    className="bg-white text-indigo-600 hover:bg-white/95 hover:scale-105 shadow-2xl font-bold px-8 py-6 h-auto text-base shrink-0 transition-all"
+                  <motion.div
+                    variants={buttonHoverVariants}
+                    initial="rest"
+                    whileHover="hover"
+                    whileTap="tap"
                   >
-                    <Link href={firstClass ? `/classes/${firstClass._id}` : '/classes'} className="gap-3">
-                      <PlayCircle className="w-5 h-5" />
-                      {userData.completedLessons === 0 ? t.dashboard.startLearning : t.dashboard.continueLesson}
-                    </Link>
-                  </Button>
+                    <Button 
+                      size="lg" 
+                      asChild 
+                      className="bg-white text-indigo-600 hover:bg-white/95 shadow-2xl font-bold px-8 py-6 h-auto text-base shrink-0"
+                    >
+                      <Link href={firstClass ? `/classes/${firstClass._id}` : '/classes'} className="gap-3">
+                        <PlayCircle className="w-5 h-5" />
+                        {userData.completedLessons === 0 ? t.dashboard.startLearning : t.dashboard.continueLesson}
+                      </Link>
+                    </Button>
+                  </motion.div>
                 </div>
               </CardContent>
             </Card>
+            </motion.div>
           </motion.div>
 
           {/* Stats Grid */}
           <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5, delay: 0.1 }}
+            variants={containerVariants}
+            initial="hidden"
+            animate="visible"
             className="grid grid-cols-2 lg:grid-cols-4 gap-4 lg:gap-6 mb-8 lg:mb-12"
           >
             {/* XP Card */}
-            <motion.div whileHover={{ y: -4, scale: 1.02 }} transition={{ duration: 0.2 }}>
-              <Card className="border-0 bg-card/50 backdrop-blur hover:shadow-xl transition-all h-full">
+            <motion.div 
+              variants={statCounterVariants}
+              whileHover={{ y: -8, scale: 1.02 }}
+              transition={{ duration: 0.3 }}
+            >\n              <Card className="border-0 bg-card/50 backdrop-blur h-full cursor-pointer shadow-lg">
+
                 <CardContent className="p-6">
                   <div className="flex items-center justify-between mb-4">
                     <div className="w-10 h-10 rounded-xl bg-indigo-100 dark:bg-indigo-900/30 flex items-center justify-center">
@@ -163,8 +192,12 @@ export default function LearnPage() {
             </motion.div>
 
             {/* Streak Card */}
-            <motion.div whileHover={{ y: -4, scale: 1.02 }} transition={{ duration: 0.2 }}>
-              <Card className="border-0 bg-card/50 backdrop-blur hover:shadow-xl transition-all h-full">
+            <motion.div 
+              variants={statCounterVariants}
+              whileHover={{ y: -8, scale: 1.02 }}
+              transition={{ duration: 0.3 }}
+            >
+              <Card className="border-0 bg-card/50 backdrop-blur h-full cursor-pointer shadow-lg">
                 <CardContent className="p-6">
                   <div className="flex items-center justify-between mb-4">
                     <div className="w-10 h-10 rounded-xl bg-orange-100 dark:bg-orange-900/30 flex items-center justify-center">
@@ -178,8 +211,12 @@ export default function LearnPage() {
             </motion.div>
 
             {/* Lessons Card */}
-            <motion.div whileHover={{ y: -4, scale: 1.02 }} transition={{ duration: 0.2 }}>
-              <Card className="border-0 bg-card/50 backdrop-blur hover:shadow-xl transition-all h-full">
+            <motion.div 
+              variants={statCounterVariants}
+              whileHover={{ y: -8, scale: 1.02 }}
+              transition={{ duration: 0.3 }}
+            >
+              <Card className="border-0 bg-card/50 backdrop-blur h-full cursor-pointer shadow-lg">
                 <CardContent className="p-6">
                   <div className="flex items-center justify-between mb-4">
                     <div className="w-10 h-10 rounded-xl bg-emerald-100 dark:bg-emerald-900/30 flex items-center justify-center">
@@ -193,8 +230,12 @@ export default function LearnPage() {
             </motion.div>
 
             {/* Level Card */}
-            <motion.div whileHover={{ y: -4, scale: 1.02 }} transition={{ duration: 0.2 }}>
-              <Card className="border-0 bg-card/50 backdrop-blur hover:shadow-xl transition-all h-full">
+            <motion.div 
+              variants={statCounterVariants}
+              whileHover={{ y: -8, scale: 1.02 }}
+              transition={{ duration: 0.3 }}
+            >
+              <Card className="border-0 bg-card/50 backdrop-blur h-full cursor-pointer shadow-lg">
                 <CardContent className="p-6">
                   <div className="flex items-center justify-between mb-4">
                     <div className="w-10 h-10 rounded-xl bg-purple-100 dark:bg-purple-900/30 flex items-center justify-center">
@@ -213,13 +254,17 @@ export default function LearnPage() {
             
             {/* Left Column - Tasks/Activity */}
             <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5, delay: 0.2 }}
+              variants={fadeUpVariants}
+              initial="hidden"
+              animate="visible"
               className="lg:col-span-2"
             >
               {/* Continue Learning Card */}
-              <Card className="border-0 bg-card/50 backdrop-blur shadow-lg">
+              <motion.div
+                whileHover={{ y: -8, scale: 1.01 }}
+                transition={{ duration: 0.3 }}
+              >
+                <Card className="border-0 bg-card/50 backdrop-blur cursor-pointer shadow-lg">
                 <CardHeader className="pb-6 pt-6 px-6">
                   <div className="flex items-center justify-between">
                     <CardTitle className="text-xl font-bold text-foreground">{t.dashboard.yourLearningPath}</CardTitle>
@@ -279,8 +324,7 @@ export default function LearnPage() {
                     </div>
                   )}
                 </CardContent>
-              </Card>
-            </motion.div>
+              </Card>              </motion.div>            </motion.div>
 
             {/* Right Column - Success Score & Leaderboard */}
             <motion.div
