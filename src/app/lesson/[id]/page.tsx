@@ -24,6 +24,7 @@ import { useI18n } from '@/providers/i18n-provider';
 import { Id } from '../../../../convex/_generated/dataModel';
 import { PythonChallenge } from '@/components/learning/python-challenge';
 import { CodePlaygroundGame } from '@/components/learning/code-playground-game';
+import { BlockPuzzleQuiz } from '@/components/learning/block-puzzle-quiz';
 
 // ============================================
 // Types
@@ -338,7 +339,7 @@ export default function LessonPage() {
         </div>
 
         {/* Question */}
-        <div className="max-w-2xl mx-auto px-6 py-8">
+        <div className="w-full px-12 py-8">
           <div className="bg-slate-800/50 rounded-2xl border border-slate-700 p-8">
             <h2 className="text-xl font-semibold text-white mb-6">{currentQuestion.question}</h2>
 
@@ -490,7 +491,7 @@ export default function LessonPage() {
         </div>
 
         {/* Python Challenge */}
-        <div className="max-w-6xl mx-auto p-4 sm:p-6">
+        <div className="w-full px-12 py-8">
           <PythonChallenge
             title={pythonChallenge.title}
             description={pythonChallenge.description}
@@ -531,12 +532,72 @@ export default function LessonPage() {
     );
   }
 
+  // Block Puzzle Quiz View
+  if (lesson.type === 'block_puzzle' && lesson.blockPuzzleQuestions && lesson.blockPuzzleQuestions.length > 0) {
+    return (
+      <div className="min-h-screen bg-[#0D1B2A]">
+        {/* Header */}
+        <div className="bg-slate-800/50 border-b border-slate-700">
+          <div className="max-w-4xl mx-auto px-6 py-4 flex items-center justify-between">
+            <Link 
+              href={classData ? `/classes/${classData._id}` : '/classes'}
+              className="flex items-center gap-2 text-slate-400 hover:text-white transition-colors"
+            >
+              <ArrowLeft className="w-4 h-4" />
+              <span>Back</span>
+            </Link>
+            <div className="flex items-center gap-2">
+              <Code className="w-5 h-5 text-emerald-400" />
+              <span className="text-white font-medium">{lesson.title}</span>
+            </div>
+          </div>
+        </div>
+
+        {/* Block Puzzle Quiz */}
+        <div className="w-full py-8">
+          <BlockPuzzleQuiz
+            title={{ en: lesson.title, vi: lesson.title, pl: lesson.title }}
+            description={{ en: lesson.description || '', vi: lesson.description || '', pl: lesson.description || '' }}
+            questions={lesson.blockPuzzleQuestions.map(q => ({
+              id: q.id,
+              title: q.title,
+              instruction: q.instruction,
+              blocks: q.blocks,
+              explanation: q.explanation,
+              points: q.points,
+            }))}
+            xpReward={lesson.xpReward}
+            language={locale}
+            onComplete={async (success: boolean, finalScore: number, stars: number) => {
+              if (user?._id) {
+                const timeSpent = Math.floor((Date.now() - startTime) / 1000);
+                try {
+                  const result = await completeLessonMutation({
+                    userId: user._id,
+                    lessonId: lesson._id,
+                    score: finalScore,
+                    timeSpentSeconds: timeSpent,
+                  });
+                  setXpEarned(result.xpEarned);
+                  setScore(finalScore);
+                  setShowResults(true);
+                } catch (error) {
+                  console.error('Failed to save progress:', error);
+                }
+              }
+            }}
+          />
+        </div>
+      </div>
+    );
+  }
+
   // Default/Exercise View
   return (
     <div className="min-h-screen bg-[#0D1B2A]">
       {/* Header */}
       <div className="bg-slate-800/50 border-b border-slate-700">
-        <div className="max-w-4xl mx-auto px-6 py-4 flex items-center justify-between">
+        <div className="w-full px-8 py-4 flex items-center justify-between">
           <Link 
             href={classData ? `/classes/${classData._id}` : '/classes'}
             className="flex items-center gap-2 text-slate-400 hover:text-white transition-colors"
@@ -552,7 +613,7 @@ export default function LessonPage() {
       </div>
 
       {/* Content */}
-      <div className="max-w-3xl mx-auto px-6 py-8">
+      <div className="w-full px-12 py-8">
         <div className="bg-slate-800/50 rounded-2xl border border-slate-700 p-8">
           <h1 className="text-2xl font-bold text-white mb-6">{lesson.title}</h1>
           

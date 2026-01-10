@@ -3,6 +3,7 @@
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { useCurrentUser } from "@/hooks/use-current-user";
 import { UnifiedSidebar } from "@/components/layout/unified-sidebar";
+import { MobileNav } from "@/components/layout/mobile-nav";
 import { ModeToggle } from "@/components/ui/mode-toggle";
 import { useTheme } from "next-themes";
 import { Settings, Bell, Globe, Shield, Palette } from "lucide-react";
@@ -26,12 +27,18 @@ export default function SettingsPage() {
   }
 
   return (
-    <div className="flex h-screen bg-background">
-      <UnifiedSidebar />
+    <div className="flex min-h-screen bg-background">
+      {/* Desktop Sidebar - Hidden on mobile */}
+      <div className="hidden lg:block">
+        <UnifiedSidebar />
+      </div>
       
-      <main className="flex-1 overflow-y-auto">
-        {/* Top Navbar */}
-        <nav className="bg-white dark:bg-gray-900 border-b border-gray-200 dark:border-gray-800 px-4 sm:px-6 py-3 flex items-center justify-between sticky top-0 z-40">
+      {/* Mobile Navigation */}
+      <MobileNav />
+      
+      <main className="flex-1 overflow-y-auto pt-20 pb-24 lg:pt-0 lg:pb-0">
+        {/* Top Navbar - Hidden on mobile (using MobileNav instead) */}
+        <nav className="hidden lg:flex bg-white dark:bg-gray-900 border-b border-gray-200 dark:border-gray-800 px-4 sm:px-6 py-3 items-center justify-between sticky top-0 z-40">
           <div className="flex items-center gap-3">
             <div className="flex items-center gap-2">
               <Settings className="w-5 h-5 text-gray-500" />
@@ -42,15 +49,19 @@ export default function SettingsPage() {
           </div>
         </nav>
 
-        <div className="p-4 sm:p-6 space-y-4 sm:space-y-6 max-w-4xl mx-auto">
+        <div className="p-4 sm:p-6 lg:p-8 space-y-6 lg:space-y-8">
           {/* Account Section */}
-          <Card>
+          <Card className="border-0 shadow-lg">
             <CardHeader>
-              <div className="flex items-center gap-2">
-                <Shield className="w-5 h-5 text-blue-500" />
-                <CardTitle className="text-lg">{t.settings.account}</CardTitle>
+              <div className="flex items-center gap-3">
+                <div className="w-12 h-12 rounded-xl bg-linear-to-br from-blue-500 to-purple-500 flex items-center justify-center">
+                  <Shield className="w-6 h-6 text-white" />
+                </div>
+                <div>
+                  <CardTitle className="text-xl">{t.settings.account}</CardTitle>
+                  <CardDescription>Manage your account information</CardDescription>
+                </div>
               </div>
-              <CardDescription>{t.settings.title}</CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
@@ -77,13 +88,17 @@ export default function SettingsPage() {
           </Card>
 
           {/* Appearance Section */}
-          <Card>
+          <Card className="border-0 shadow-lg">
             <CardHeader>
-              <div className="flex items-center gap-2">
-                <Palette className="w-5 h-5 text-purple-500" />
-                <CardTitle className="text-lg">{t.settings.theme}</CardTitle>
+              <div className="flex items-center gap-3">
+                <div className="w-12 h-12 rounded-xl bg-linear-to-br from-purple-500 to-pink-500 flex items-center justify-center">
+                  <Palette className="w-6 h-6 text-white" />
+                </div>
+                <div>
+                  <CardTitle className="text-xl">{t.settings.theme}</CardTitle>
+                  <CardDescription>Customize your visual experience</CardDescription>
+                </div>
               </div>
-              <CardDescription>{t.settings.preferences}</CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
@@ -99,13 +114,17 @@ export default function SettingsPage() {
           </Card>
 
           {/* Notifications Section */}
-          <Card>
+          <Card className="border-0 shadow-lg">
             <CardHeader>
-              <div className="flex items-center gap-2">
-                <Bell className="w-5 h-5 text-yellow-500" />
-                <CardTitle className="text-lg">{t.settings.notifications}</CardTitle>
+              <div className="flex items-center gap-3">
+                <div className="w-12 h-12 rounded-xl bg-linear-to-br from-yellow-500 to-orange-500 flex items-center justify-center">
+                  <Bell className="w-6 h-6 text-white" />
+                </div>
+                <div>
+                  <CardTitle className="text-xl">{t.settings.notifications}</CardTitle>
+                  <CardDescription>Manage your notification preferences</CardDescription>
+                </div>
               </div>
-              <CardDescription>{t.settings.preferences}</CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
               <div className="flex items-center justify-between">
@@ -133,13 +152,17 @@ export default function SettingsPage() {
           </Card>
 
           {/* Language Section */}
-          <Card>
+          <Card className="border-0 shadow-lg">
             <CardHeader>
-              <div className="flex items-center gap-2">
-                <Globe className="w-5 h-5 text-green-500" />
-                <CardTitle className="text-lg">{t.settings.language}</CardTitle>
+              <div className="flex items-center gap-3">
+                <div className="w-12 h-12 rounded-xl bg-linear-to-br from-green-500 to-emerald-500 flex items-center justify-center">
+                  <Globe className="w-6 h-6 text-white" />
+                </div>
+                <div>
+                  <CardTitle className="text-xl">{t.settings.language}</CardTitle>
+                  <CardDescription>Choose your preferred interface language</CardDescription>
+                </div>
               </div>
-              <CardDescription>{t.settings.interfaceLanguage}</CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
@@ -165,10 +188,17 @@ export default function SettingsPage() {
           </Card>
 
           {/* Learning Preferences */}
-          <Card>
+          <Card className="border-0 shadow-lg">
             <CardHeader>
-              <CardTitle className="text-lg">{t.settings.preferences}</CardTitle>
-              <CardDescription>{t.settings.soundEffects}</CardDescription>
+              <div className="flex items-center gap-3">
+                <div className="w-12 h-12 rounded-xl bg-linear-to-br from-indigo-500 to-blue-500 flex items-center justify-center">
+                  <Settings className="w-6 h-6 text-white" />
+                </div>
+                <div>
+                  <CardTitle className="text-xl">{t.settings.preferences}</CardTitle>
+                  <CardDescription>Customize your learning experience</CardDescription>
+                </div>
+              </div>
             </CardHeader>
             <CardContent className="space-y-4">
               <div className="flex items-center justify-between">

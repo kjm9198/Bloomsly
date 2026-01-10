@@ -3,9 +3,10 @@
 import { CodePlaygroundGame } from "@/components/learning/code-playground-game";
 import { PatternMatchingGame } from "@/components/learning/pattern-matching-game";
 import { UnifiedSidebar } from "@/components/layout/unified-sidebar";
+import { MobileNav } from "@/components/layout/mobile-nav";
 import { Button } from "@/components/ui/button";
 import { useState, useEffect, useCallback, useMemo } from "react";
-import { ArrowLeft, Play, Lightbulb, Code, Target, BookOpen, ChevronRight, Sparkles, Trophy, Zap, Lock, Shield, Users, Settings2, UserPlus, X, Check, Award, Crown, Medal, Star } from "lucide-react";
+import { ArrowLeft, Play, Lightbulb, Code, Target, BookOpen, ChevronRight, Sparkles, Trophy, Zap, Lock, Shield, Users, Settings2, UserPlus, X, Check, Award, Crown, Medal, Star, Sprout, Search, Puzzle, Monitor, Cog, Building2, GraduationCap, Wand2, Rocket } from "lucide-react";
 import { useCurrentUser } from "@/hooks/use-current-user";
 import { useQuery, useMutation } from "convex/react";
 import { api } from "../../../convex/_generated/api";
@@ -13,6 +14,7 @@ import { Id } from "../../../convex/_generated/dataModel";
 import { useI18n } from "@/providers/i18n-provider";
 import { Locale } from "@/lib/i18n";
 import Link from "next/link";
+import { type LucideIcon } from "lucide-react";
 
 // ============================================
 // TITLE/RANK SYSTEM
@@ -21,22 +23,22 @@ interface Title {
   id: string;
   name: TranslatedText;
   minXP: number;
-  icon: string;
+  IconComponent: LucideIcon;
   color: string;
   description: TranslatedText;
 }
 
 const TITLES: Title[] = [
-  { id: "novice", name: { en: "Novice Coder", vi: "Lập Trình Viên Mới", pl: "Nowicjusz" }, minXP: 0, icon: "🌱", color: "text-slate-400", description: { en: "Just starting your coding journey", vi: "Mới bắt đầu hành trình lập trình", pl: "Dopiero zaczynasz przygodę z kodem" } },
-  { id: "apprentice", name: { en: "Code Apprentice", vi: "Học Viên Code", pl: "Uczeń Kodu" }, minXP: 100, icon: "📚", color: "text-green-400", description: { en: "Learning the basics", vi: "Đang học những điều cơ bản", pl: "Uczysz się podstaw" } },
-  { id: "explorer", name: { en: "Logic Explorer", vi: "Nhà Thám Hiểm Logic", pl: "Odkrywca Logiki" }, minXP: 300, icon: "🔍", color: "text-blue-400", description: { en: "Exploring the world of code", vi: "Khám phá thế giới code", pl: "Odkrywasz świat kodu" } },
-  { id: "solver", name: { en: "Problem Solver", vi: "Người Giải Quyết Vấn Đề", pl: "Rozwiązywacz Problemów" }, minXP: 600, icon: "🧩", color: "text-purple-400", description: { en: "You can tackle challenges!", vi: "Bạn có thể vượt qua thử thách!", pl: "Możesz pokonywać wyzwania!" } },
-  { id: "developer", name: { en: "Junior Developer", vi: "Lập Trình Viên Junior", pl: "Młodszy Programista" }, minXP: 1000, icon: "💻", color: "text-cyan-400", description: { en: "Building real skills", vi: "Xây dựng kỹ năng thực sự", pl: "Budujesz prawdziwe umiejętności" } },
-  { id: "engineer", name: { en: "Code Engineer", vi: "Kỹ Sư Code", pl: "Inżynier Kodu" }, minXP: 1500, icon: "⚙️", color: "text-orange-400", description: { en: "Crafting elegant solutions", vi: "Tạo ra giải pháp tinh tế", pl: "Tworzysz eleganckie rozwiązania" } },
-  { id: "architect", name: { en: "Logic Architect", vi: "Kiến Trúc Sư Logic", pl: "Architekt Logiki" }, minXP: 2500, icon: "🏗️", color: "text-pink-400", description: { en: "Designing complex systems", vi: "Thiết kế hệ thống phức tạp", pl: "Projektujesz złożone systemy" } },
-  { id: "master", name: { en: "Code Master", vi: "Bậc Thầy Code", pl: "Mistrz Kodu" }, minXP: 4000, icon: "🎓", color: "text-amber-400", description: { en: "Mastery achieved!", vi: "Đã đạt đến sự thành thạo!", pl: "Osiągnąłeś mistrzostwo!" } },
-  { id: "wizard", name: { en: "Code Wizard", vi: "Phù Thủy Code", pl: "Czarodziej Kodu" }, minXP: 6000, icon: "🧙", color: "text-violet-400", description: { en: "Magic with every line", vi: "Ma thuật trong từng dòng code", pl: "Magia w każdej linijce" } },
-  { id: "legend", name: { en: "Coding Legend", vi: "Huyền Thoại Lập Trình", pl: "Legenda Programowania" }, minXP: 10000, icon: "👑", color: "text-yellow-400", description: { en: "A true programming legend!", vi: "Một huyền thoại lập trình thực sự!", pl: "Prawdziwa legenda programowania!" } },
+  { id: "novice", name: { en: "Novice Coder", vi: "Lập Trình Viên Mới", pl: "Nowicjusz" }, minXP: 0, IconComponent: Sprout, color: "text-slate-400", description: { en: "Just starting your coding journey", vi: "Mới bắt đầu hành trình lập trình", pl: "Dopiero zaczynasz przygodę z kodem" } },
+  { id: "apprentice", name: { en: "Code Apprentice", vi: "Học Viên Code", pl: "Uczeń Kodu" }, minXP: 100, IconComponent: BookOpen, color: "text-green-400", description: { en: "Learning the basics", vi: "Đang học những điều cơ bản", pl: "Uczysz się podstaw" } },
+  { id: "explorer", name: { en: "Logic Explorer", vi: "Nhà Thám Hiểm Logic", pl: "Odkrywca Logiki" }, minXP: 300, IconComponent: Search, color: "text-blue-400", description: { en: "Exploring the world of code", vi: "Khám phá thế giới code", pl: "Odkrywasz świat kodu" } },
+  { id: "solver", name: { en: "Problem Solver", vi: "Người Giải Quyết Vấn Đề", pl: "Rozwiązywacz Problemów" }, minXP: 600, IconComponent: Puzzle, color: "text-purple-400", description: { en: "You can tackle challenges!", vi: "Bạn có thể vượt qua thử thách!", pl: "Możesz pokonywać wyzwania!" } },
+  { id: "developer", name: { en: "Junior Developer", vi: "Lập Trình Viên Junior", pl: "Młodszy Programista" }, minXP: 1000, IconComponent: Monitor, color: "text-cyan-400", description: { en: "Building real skills", vi: "Xây dựng kỹ năng thực sự", pl: "Budujesz prawdziwe umiejętności" } },
+  { id: "engineer", name: { en: "Code Engineer", vi: "Kỹ Sư Code", pl: "Inżynier Kodu" }, minXP: 1500, IconComponent: Cog, color: "text-orange-400", description: { en: "Crafting elegant solutions", vi: "Tạo ra giải pháp tinh tế", pl: "Tworzysz eleganckie rozwiązania" } },
+  { id: "architect", name: { en: "Logic Architect", vi: "Kiến Trúc Sư Logic", pl: "Architekt Logiki" }, minXP: 2500, IconComponent: Building2, color: "text-pink-400", description: { en: "Designing complex systems", vi: "Thiết kế hệ thống phức tạp", pl: "Projektujesz złożone systemy" } },
+  { id: "master", name: { en: "Code Master", vi: "Bậc Thầy Code", pl: "Mistrz Kodu" }, minXP: 4000, IconComponent: GraduationCap, color: "text-amber-400", description: { en: "Mastery achieved!", vi: "Đã đạt đến sự thành thạo!", pl: "Osiągnąłeś mistrzostwo!" } },
+  { id: "wizard", name: { en: "Code Wizard", vi: "Phù Thủy Code", pl: "Czarodziej Kodu" }, minXP: 6000, IconComponent: Wand2, color: "text-violet-400", description: { en: "Magic with every line", vi: "Ma thuật trong từng dòng code", pl: "Magia w każdej linijce" } },
+  { id: "legend", name: { en: "Coding Legend", vi: "Huyền Thoại Lập Trình", pl: "Legenda Programowania" }, minXP: 10000, IconComponent: Crown, color: "text-yellow-400", description: { en: "A true programming legend!", vi: "Một huyền thoại lập trình thực sự!", pl: "Prawdziwa legenda programowania!" } },
 ];
 
 function getCurrentTitle(xp: number): Title {
@@ -2143,8 +2145,7 @@ function getTextArray(arr: (string | TranslatedText)[], language: Language): str
 }
 
 export default function GamePage() {
-    // Game selection state
-    const [selectedGame, setSelectedGame] = useState<'code' | 'pattern'>('code');
+    // Game selection state - Pattern matching game removed
   const [viewState, setViewState] = useState<ViewState>('levels');
   const [selectedLevel, setSelectedLevel] = useState(0);
   const [completedLevels, setCompletedLevels] = useState<Record<string, { 
@@ -2162,6 +2163,38 @@ export default function GamePage() {
   const { locale } = useI18n();
   const language: Language = locale;
   
+  // Convex mutations for saving progress
+  const saveProgressMutation = useMutation(api.functions.saveGameLevelProgress);
+  const GAME_ID = "code-playground";
+  
+  // Load saved progress from Convex
+  const savedProgress = useQuery(api.functions.getUserGameProgress, { gameId: GAME_ID });
+  
+  // Initialize completedLevels from Convex data
+  useEffect(() => {
+    if (savedProgress && savedProgress.length > 0) {
+      const loadedProgress: Record<string, { 
+        stars: number; 
+        completed: boolean; 
+        moves?: number; 
+        isOptimal?: boolean;
+        xpEarned?: number;
+      }> = {};
+      
+      for (const progress of savedProgress) {
+        loadedProgress[progress.levelId] = {
+          stars: progress.bestStars,
+          completed: progress.completed,
+          moves: progress.bestMoves,
+          isOptimal: progress.isOptimal,
+          xpEarned: progress.xpEarned,
+        };
+      }
+      
+      setCompletedLevels(loadedProgress);
+    }
+  }, [savedProgress]);
+  
   // Helper to get UI translations
   const t = (key: string): string => {
     const translation = UI_TRANSLATIONS[key];
@@ -2172,8 +2205,7 @@ export default function GamePage() {
   const { user, isLoading: userLoading } = useCurrentUser();
   const isAdmin = user?.role === 'admin';
   
-  // Game access management
-  const GAME_ID = "code-playground";
+  // Game access management - GAME_ID defined above for saveProgressMutation
   const userGameAccess = useQuery(api.functions.getUserGameAccess, { gameId: GAME_ID });
   // Admin controls removed from classes page; managed in Admin panel
   
@@ -2220,7 +2252,7 @@ export default function GamePage() {
     setViewState('levels');
   };
 
-  const handleComplete = (success: boolean, code: string, stars: number, moves?: number) => {
+  const handleComplete = async (success: boolean, code: string, stars: number, moves?: number) => {
     if (success) {
       const optimalMoves = currentLevel.optimalMoves || 999;
       const isOptimal = moves !== undefined && moves <= optimalMoves;
@@ -2248,6 +2280,21 @@ export default function GamePage() {
         setTimeout(() => setLastAchievement(null), 4000);
       }
       
+      // Save progress to Convex (this also updates user XP and checks achievements)
+      try {
+        await saveProgressMutation({
+          gameId: GAME_ID,
+          levelId: currentLevel.id,
+          stars,
+          moves,
+          isOptimal,
+          xpEarned: totalXP,
+        });
+      } catch (error) {
+        console.error("Failed to save progress:", error);
+      }
+      
+      // Update local state
       setCompletedLevels((prev) => ({
         ...prev,
         [currentLevel.id]: { 
@@ -2340,195 +2387,34 @@ export default function GamePage() {
   // ==================== LEVEL SELECTION SCREEN ====================
   if (viewState === 'levels') {
     return (
-      <div className="flex h-screen bg-[#0A1628]">
-        <UnifiedSidebar />
-        <main className="flex-1 overflow-y-auto">
+      <div className="flex min-h-screen bg-[#0A1628]">
+        {/* Desktop Sidebar - Hidden on mobile */}
+        <div className="hidden lg:block">
+          <UnifiedSidebar />
+        </div>
+        
+        {/* Mobile Navigation */}
+        <MobileNav />
+        
+        <main className="flex-1 overflow-y-auto pt-16 pb-20 lg:pt-0 lg:pb-0">
           {/* Animated background */}
           <AnimatedBackground />
           <div className="relative z-10">
-            {/* ===== GAME SELECTION UI ===== */}
-            <div className="px-8 pt-8">
-              <div className="max-w-7xl mx-auto">
-                <div className="flex gap-6 justify-center mb-8">
-                  <Button
-                    variant={selectedGame === 'code' ? 'default' : 'outline'}
-                    size="lg"
-                    className={`text-lg font-bold transition-all ${
-                      selectedGame === 'code' 
-                        ? 'bg-emerald-500 hover:bg-emerald-600 text-white shadow-lg shadow-emerald-500/30 scale-105 border-2 border-emerald-400' 
-                        : 'bg-slate-800 text-slate-300 border-slate-700 hover:bg-slate-700'
-                    }`}
-                    onClick={() => setSelectedGame('code')}
-                  >
-                    <span className="mr-2">🤖</span> Code Playground
-                  </Button>
-                  <Button
-                    variant={selectedGame === 'pattern' ? 'default' : 'outline'}
-                    size="lg"
-                    className={`text-lg font-bold transition-all ${
-                      selectedGame === 'pattern' 
-                        ? 'bg-purple-500 hover:bg-purple-600 text-white shadow-lg shadow-purple-500/30 scale-105 border-2 border-purple-400' 
-                        : 'bg-slate-800 text-slate-300 border-slate-700 hover:bg-slate-700'
-                    }`}
-                    onClick={() => setSelectedGame('pattern')}
-                  >
-                    <span className="mr-2">🧩</span> Pattern Matching Game
-                  </Button>
-                </div>
-              </div>
-            </div>
-            {/* ===== HERO SECTION ===== */}
-            {selectedGame === 'pattern' ? (
-              <>
-                {/* ===== PATTERN MATCHING GAME HERO SECTION ===== */}
-                <div className="px-8 pt-10 pb-8">
-                  <div className="max-w-7xl mx-auto">
-                    <div className="flex flex-col lg:flex-row items-center justify-between gap-8">
-                      {/* Left: Title & Description */}
-                      <div className="flex-1 text-center lg:text-left">
-                        <div className="flex items-center gap-4 justify-center lg:justify-start mb-4">
-                          <div className="w-20 h-20 bg-gradient-to-br from-purple-400 to-pink-500 rounded-3xl flex items-center justify-center text-5xl shadow-2xl shadow-purple-500/30">
-                            🧩
-                          </div>
-                          <div>
-                            <h1 className="text-4xl lg:text-5xl font-black text-white drop-shadow-lg">
-                              Pattern Master
-                            </h1>
-                            <p className="text-lg text-slate-400 mt-1">
-                              Master Python patterns through interactive challenges
-                            </p>
-                          </div>
-                        </div>
-                      </div>
-                      
-                      {/* Right: Stats */}
-                      <div className="flex gap-4 flex-wrap justify-center items-center">
-                        {/* Levels Completed */}
-                        <div className="bg-slate-800/80 backdrop-blur-md rounded-2xl px-6 py-4 border border-slate-700/50 min-w-[180px] hover:bg-slate-700/80 transition-colors">
-                          <div className="flex items-center gap-2 text-slate-400 text-sm mb-2">
-                            <Trophy className="w-4 h-4" />
-                            <span>Levels Completed</span>
-                          </div>
-                          <p className="text-3xl font-black text-white">0/8</p>
-                        </div>
-                        
-                        {/* Total XP */}
-                        <div className="bg-slate-800/80 backdrop-blur-md rounded-2xl px-6 py-4 border border-slate-700/50 min-w-[180px] hover:bg-slate-700/80 transition-colors">
-                          <div className="flex items-center gap-2 text-slate-400 text-sm mb-2">
-                            <Zap className="w-4 h-4" />
-                            <span>Total XP</span>
-                          </div>
-                          <p className="text-3xl font-black text-purple-400">0</p>
-                        </div>
-                        
-                        {/* Total Stars */}
-                        <div className="bg-slate-800/80 backdrop-blur-md rounded-2xl px-6 py-4 border border-slate-700/50 min-w-[180px] hover:bg-slate-700/80 transition-colors">
-                          <div className="flex items-center gap-2 text-slate-400 text-sm mb-2">
-                            <Star className="w-4 h-4" />
-                            <span>Total Stars</span>
-                          </div>
-                          <p className="text-3xl font-black text-yellow-400">0</p>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-
-                {/* Pattern Matching levels will be shown here - similar to Code Playground levels */}
-                <div className="px-8 pb-20">
-                  <div className="max-w-7xl mx-auto">
-                    <div className="bg-slate-800/40 backdrop-blur-xl rounded-3xl p-8 border border-slate-700/50">
-                      <h2 className="text-2xl font-bold text-white mb-6 flex items-center gap-3">
-                        <Sparkles className="w-6 h-6 text-purple-400" />
-                        Pattern Challenges
-                      </h2>
-                      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-                        {/* Level cards would go here - for now showing coming soon */}
-                        <div className="bg-slate-700/50 rounded-2xl p-6 border border-slate-600/50">
-                          <div className="flex items-center justify-between mb-4">
-                            <span className="text-3xl">🎯</span>
-                            <Lock className="w-5 h-5 text-slate-500" />
-                          </div>
-                          <h3 className="font-bold text-white mb-2">Level 1: Variables</h3>
-                          <p className="text-sm text-slate-400 mb-3">Learn to store data</p>
-                          <div className="flex items-center justify-between text-xs text-slate-500">
-                            <span>⚡ 50 XP</span>
-                            <span>Locked</span>
-                          </div>
-                        </div>
-                        
-                        <div className="bg-slate-700/30 rounded-2xl p-6 border border-slate-600/30 opacity-50">
-                          <div className="flex items-center justify-between mb-4">
-                            <span className="text-3xl">📢</span>
-                            <Lock className="w-5 h-5 text-slate-500" />
-                          </div>
-                          <h3 className="font-bold text-white mb-2">Level 2: Print</h3>
-                          <p className="text-sm text-slate-400 mb-3">Display messages</p>
-                          <div className="flex items-center justify-between text-xs text-slate-500">
-                            <span>⚡ 75 XP</span>
-                            <span>Locked</span>
-                          </div>
-                        </div>
-                        
-                        <div className="bg-slate-700/30 rounded-2xl p-6 border border-slate-600/30 opacity-50">
-                          <div className="flex items-center justify-between mb-4">
-                            <span className="text-3xl">🔢</span>
-                            <Lock className="w-5 h-5 text-slate-500" />
-                          </div>
-                          <h3 className="font-bold text-white mb-2">Level 3: Math</h3>
-                          <p className="text-sm text-slate-400 mb-3">Do calculations</p>
-                          <div className="flex items-center justify-between text-xs text-slate-500">
-                            <span>⚡ 100 XP</span>
-                            <span>Locked</span>
-                          </div>
-                        </div>
-                        
-                        <div className="bg-slate-700/30 rounded-2xl p-6 border border-slate-600/30 opacity-50">
-                          <div className="flex items-center justify-between mb-4">
-                            <span className="text-3xl">❓</span>
-                            <Lock className="w-5 h-5 text-slate-500" />
-                          </div>
-                          <h3 className="font-bold text-white mb-2">More Coming...</h3>
-                          <p className="text-sm text-slate-400 mb-3">Stay tuned!</p>
-                          <div className="flex items-center justify-between text-xs text-slate-500">
-                            <span>⚡ ??? XP</span>
-                            <span>Locked</span>
-                          </div>
-                        </div>
-                      </div>
-                      
-                      <div className="mt-8 bg-purple-500/10 border border-purple-500/30 rounded-2xl p-6">
-                        <div className="flex items-start gap-4">
-                          <div className="text-4xl">🚧</div>
-                          <div>
-                            <h3 className="text-lg font-bold text-white mb-2">Under Construction</h3>
-                            <p className="text-slate-300 text-sm">
-                              Pattern Matching Game levels are being integrated! For now, try the full game at <Link href="/classes/pattern-game" className="text-purple-400 hover:text-purple-300 underline">/classes/pattern-game</Link>
-                            </p>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </>
-            ) : (
-              <>
             {/* ===== CODE PLAYGROUND HERO SECTION ===== */}
-            <div className="px-8 pt-10 pb-8">
-              <div className="max-w-7xl mx-auto">
-                <div className="flex flex-col lg:flex-row items-center justify-between gap-8">
+            <div className="px-3 sm:px-8 pt-4 sm:pt-10 pb-4 sm:pb-8">
+              <div className="w-full">
+                <div className="flex flex-col lg:flex-row items-center justify-between gap-3 sm:gap-8">
                   {/* Left: Title & Description */}
-                  <div className="flex-1 text-center lg:text-left">
-                    <div className="flex items-center gap-4 justify-center lg:justify-start mb-4">
-                      <div className="w-20 h-20 bg-gradient-to-br from-emerald-400 to-teal-500 rounded-3xl flex items-center justify-center text-5xl shadow-2xl shadow-emerald-500/30">
+                  <div className="flex-1 text-center lg:text-left w-full">
+                    <div className="flex items-center gap-2 sm:gap-4 justify-center lg:justify-start mb-2 sm:mb-4">
+                      <div className="w-10 h-10 sm:w-20 sm:h-20 bg-gradient-to-br from-emerald-400 to-teal-500 rounded-xl sm:rounded-3xl flex items-center justify-center text-2xl sm:text-5xl shadow-2xl shadow-emerald-500/30 shrink-0">
                         🤖
                       </div>
-                      <div>
-                        <h1 className="text-4xl lg:text-5xl font-black text-white drop-shadow-lg">
+                      <div className="text-left">
+                        <h1 className="text-lg sm:text-4xl lg:text-5xl font-black text-white drop-shadow-lg">
                           {t('codeAdventure')}
                         </h1>
-                        <p className="text-lg text-slate-400 mt-1">
+                        <p className="text-xs sm:text-lg text-slate-400 mt-0.5">
                           {t('learnProgramming')}
                         </p>
                       </div>
@@ -2536,24 +2422,24 @@ export default function GamePage() {
                   </div>
                   
                   {/* Right: Stats + Title */}
-                  <div className="flex gap-4 flex-wrap justify-center items-center">
+                  <div className="flex gap-2 sm:gap-4 flex-wrap justify-center items-center w-full lg:w-auto">
                     {/* Current Title Card */}
-                    <div className="bg-slate-800/80 backdrop-blur-md rounded-2xl px-6 py-4 border border-slate-700/50 min-w-[180px] hover:bg-slate-700/80 transition-colors">
-                      <div className="flex items-center gap-2 text-slate-400 text-sm mb-2">
-                        <Crown className="w-4 h-4" />
-                        <span>{t('currentTitle')}</span>
+                    <div className="bg-slate-800/80 backdrop-blur-md rounded-xl sm:rounded-2xl px-3 py-2 sm:px-6 sm:py-4 border border-slate-700/50 min-w-[140px] sm:min-w-[180px] hover:bg-slate-700/80 transition-colors flex-1 sm:flex-initial">
+                      <div className="flex items-center gap-1.5 text-slate-400 text-xs mb-1.5">
+                        <Crown className="w-3 h-3 sm:w-4 sm:h-4" />
+                        <span className="text-xs sm:text-sm">{t('currentTitle')}</span>
                       </div>
-                      <div className="flex items-center gap-2">
-                        <span className="text-2xl">{currentTitle.icon}</span>
-                        <span className={`font-bold ${currentTitle.color}`}>{getText(currentTitle.name, language)}</span>
+                      <div className="flex items-center gap-1.5">
+                        <currentTitle.IconComponent className={`w-5 h-5 sm:w-6 sm:h-6 ${currentTitle.color}`} />
+                        <span className={`font-bold text-sm sm:text-base ${currentTitle.color} truncate`}>{getText(currentTitle.name, language)}</span>
                       </div>
                       {nextTitle && (
-                        <div className="mt-2">
-                          <div className="flex justify-between text-xs text-slate-500 mb-1">
-                            <span>{t('nextTitle')}: {getText(nextTitle.name, language)}</span>
-                            <span>{xpToNextTitle} XP</span>
+                        <div className="mt-1.5">
+                          <div className="flex justify-between text-[10px] sm:text-xs text-slate-500 mb-0.5">
+                            <span className="truncate">{t('nextTitle')}: {getText(nextTitle.name, language)}</span>
+                            <span className="ml-1">{xpToNextTitle}</span>
                           </div>
-                          <div className="h-1.5 bg-slate-700 rounded-full overflow-hidden">
+                          <div className="h-1 sm:h-1.5 bg-slate-700 rounded-full overflow-hidden">
                             <div 
                               className="h-full bg-gradient-to-r from-emerald-500 to-teal-500 rounded-full transition-all"
                               style={{ width: `${Math.min(titleProgress, 100)}%` }}
@@ -2563,33 +2449,31 @@ export default function GamePage() {
                       )}
                     </div>
                     
-                    <div className="bg-slate-800/80 backdrop-blur-md rounded-2xl px-6 py-4 border border-slate-700/50 min-w-[120px] text-center hover:bg-slate-700/80 transition-colors">
-                      <div className="flex items-center justify-center gap-2 text-slate-400 text-sm mb-1">
-                        <Trophy className="w-4 h-4" />
-                        <span>{t('levels')}</span>
+                    <div className="bg-slate-800/80 backdrop-blur-md rounded-xl sm:rounded-2xl px-3 py-2 sm:px-6 sm:py-4 border border-slate-700/50 min-w-[80px] sm:min-w-[120px] text-center hover:bg-slate-700/80 transition-colors">
+                      <div className="flex items-center justify-center gap-1 text-slate-400 text-xs mb-0.5">
+                        <Trophy className="w-3 h-3 sm:w-4 sm:h-4" />
+                        <span className="text-[10px] sm:text-sm">{t('levels')}</span>
                       </div>
-                      <p className="text-3xl font-black text-white">{Object.keys(completedLevels).length}<span className="text-slate-500">/{DEMO_LEVELS.length}</span></p>
+                      <p className="text-lg sm:text-3xl font-black text-white">{Object.keys(completedLevels).length}<span className="text-slate-500">/{DEMO_LEVELS.length}</span></p>
                     </div>
-                    <div className="bg-slate-800/80 backdrop-blur-md rounded-2xl px-6 py-4 border border-slate-700/50 min-w-[120px] text-center hover:bg-slate-700/80 transition-colors">
-                      <div className="flex items-center justify-center gap-2 text-slate-400 text-sm mb-1">
-                        <Zap className="w-4 h-4" />
-                        <span>{t('totalXP')}</span>
+                    <div className="bg-slate-800/80 backdrop-blur-md rounded-xl sm:rounded-2xl px-3 py-2 sm:px-6 sm:py-4 border border-slate-700/50 min-w-[80px] sm:min-w-[120px] text-center hover:bg-slate-700/80 transition-colors">
+                      <div className="flex items-center justify-center gap-1 text-slate-400 text-xs mb-0.5">
+                        <Zap className="w-3 h-3 sm:w-4 sm:h-4" />
+                        <span className="text-[10px] sm:text-sm">{t('totalXP')}</span>
                       </div>
-                      <p className="text-3xl font-black text-emerald-400">{totalXP}</p>
+                      <p className="text-lg sm:text-3xl font-black text-emerald-400">{totalXP}</p>
                     </div>
-                    <div className="bg-slate-800/80 backdrop-blur-md rounded-2xl px-6 py-4 border border-slate-700/50 min-w-[120px] text-center hover:bg-slate-700/80 transition-colors">
-                      <div className="flex items-center justify-center gap-2 text-slate-400 text-sm mb-1">
-                        <Sparkles className="w-4 h-4" />
-                        <span>{t('stars')}</span>
+                    <div className="bg-slate-800/80 backdrop-blur-md rounded-xl sm:rounded-2xl px-3 py-2 sm:px-6 sm:py-4 border border-slate-700/50 min-w-[80px] sm:min-w-[120px] text-center hover:bg-slate-700/80 transition-colors">
+                      <div className="flex items-center justify-center gap-1 text-slate-400 text-xs mb-0.5">
+                        <Sparkles className="w-3 h-3 sm:w-4 sm:h-4" />
+                        <span className="text-[10px] sm:text-sm">{t('stars')}</span>
                       </div>
-                      <p className="text-3xl font-black text-amber-400">⭐ {totalStars}</p>
+                      <p className="text-lg sm:text-3xl font-black text-amber-400">⭐ {totalStars}</p>
                     </div>
                   </div>
                 </div>
               </div>
             </div>
-            </>
-            )}
             
             {/* Achievement Notification */}
             {lastAchievement && (
@@ -2612,12 +2496,11 @@ export default function GamePage() {
               </div>
             )}
             
-            {/* ===== CATEGORY TABS ===== */}
-            <div className="px-8 pb-6">
-              <div className="max-w-7xl mx-auto">
+            <div className="px-3 sm:px-12 pb-4 sm:pb-8">
+              <div className="w-full">
                 {/* Admin controls moved to /admin */}
                 
-                <div className="flex gap-3 overflow-x-auto pb-2 scrollbar-hide">
+                <div className="flex gap-2 sm:gap-3 overflow-x-auto pb-2 scrollbar-hide">
                   <Button
                     variant={activeCategory === -1 ? 'default' : 'outline'}
                     size="lg"
@@ -2642,7 +2525,7 @@ export default function GamePage() {
                         size="lg"
                         onClick={() => setActiveCategory(i)}
                         disabled={unitLocked}
-                        className={`font-bold whitespace-nowrap ${
+                        className={`font-bold whitespace-nowrap gap-3 ${
                           activeCategory === i 
                             ? 'bg-emerald-500 hover:bg-emerald-600 text-white shadow-xl shadow-emerald-500/30 scale-105' 
                             : unitLocked
@@ -2650,12 +2533,12 @@ export default function GamePage() {
                             : 'bg-slate-800/80 text-slate-300 hover:bg-slate-700/80 border border-slate-700/50'
                         }`}
                       >
-                        <span className="text-xl mr-2">{unitLocked ? '🔒' : unit.icon}</span>
+                        <span className="text-xl">{unitLocked ? '🔒' : unit.icon}</span>
                         <span>{t(unitNames[i])}</span>
                         {unitLocked ? (
-                          <span className="text-xs px-2 py-0.5 rounded-full bg-slate-700/50 ml-2">{t('locked')}</span>
+                          <span className="text-xs px-2 py-0.5 rounded-full bg-slate-700/50">{t('locked')}</span>
                         ) : (
-                          <span className={`text-xs px-2 py-0.5 rounded-full ml-2 ${activeCategory === i ? 'bg-emerald-600' : 'bg-slate-700/80'}`}>
+                          <span className={`text-xs px-2.5 py-1 rounded-full font-bold ${activeCategory === i ? 'bg-emerald-600' : 'bg-slate-700/80'}`}>
                             {unit.levels.length}
                           </span>
                         )}
@@ -2667,8 +2550,8 @@ export default function GamePage() {
             </div>
             
             {/* ===== LEVEL CARDS GRID ===== */}
-            <div className="px-8 pb-12">
-              <div className="max-w-7xl mx-auto">
+            <div className="px-3 sm:px-12 pb-6 sm:pb-12">
+              <div className="w-full">
                 {/* No access message for users without any game access */}
                 {unlockedUnits.length === 0 && !isAdmin && (
                   <div className="flex flex-col items-center justify-center py-16 px-8">
@@ -2688,7 +2571,7 @@ export default function GamePage() {
                 )}
                 
                 {(unlockedUnits.length > 0 || isAdmin) && (
-                <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-5">
+                <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6 gap-3 sm:gap-8">
                   {displayLevels.map((levelIndex) => {
                     const level = DEMO_LEVELS[levelIndex];
                     if (!level) return null;
@@ -2709,7 +2592,7 @@ export default function GamePage() {
                         onClick={() => !isLocked && handleLevelClick(levelIndex)}
                         disabled={isLocked}
                         className={`
-                          relative bg-slate-800/90 rounded-3xl p-5 text-left transition-all duration-300 group overflow-hidden border border-slate-700/50
+                          relative bg-slate-800/90 rounded-2xl sm:rounded-3xl p-3 sm:p-5 text-left transition-all duration-300 group overflow-hidden border border-slate-700/50
                           ${isLocked 
                             ? "opacity-60 cursor-not-allowed" 
                             : "hover:scale-105 hover:-translate-y-2 hover:shadow-2xl hover:shadow-emerald-500/10 hover:border-slate-600/50 cursor-pointer"
@@ -2717,7 +2600,7 @@ export default function GamePage() {
                         `}
                       >
                         {/* Colored accent bar at top */}
-                        <div className={`absolute top-0 left-0 right-0 h-1.5 bg-gradient-to-r ${isLocked ? 'from-slate-600 to-slate-700' : unitForLevel.color}`} />
+                        <div className={`absolute top-0 left-0 right-0 h-1 sm:h-1.5 bg-gradient-to-r ${isLocked ? 'from-slate-600 to-slate-700' : unitForLevel.color}`} />
                         
                         {/* Unit locked overlay */}
                         {unitIsLocked && (
@@ -2731,7 +2614,7 @@ export default function GamePage() {
                         
                         {/* Level number badge */}
                         <div className={`
-                          w-12 h-12 rounded-2xl flex items-center justify-center font-black text-lg mb-4
+                          w-8 h-8 sm:w-12 sm:h-12 rounded-xl sm:rounded-2xl flex items-center justify-center font-black text-sm sm:text-lg mb-2 sm:mb-4
                           ${isLocked 
                             ? "bg-slate-700 text-slate-500" 
                             : isCompleted 
@@ -2743,47 +2626,47 @@ export default function GamePage() {
                         </div>
                         
                         {/* Icon */}
-                        <div className={`text-4xl mb-3 ${isLocked ? 'grayscale opacity-50' : ''}`}>
+                        <div className={`text-2xl sm:text-4xl mb-2 sm:mb-3 ${isLocked ? 'grayscale opacity-50' : ''}`}>
                           {getText(level.title, language).split(' ')[0]}
                         </div>
                         
                         {/* Title */}
-                        <h3 className={`font-bold text-lg mb-1 line-clamp-1 ${isLocked ? "text-slate-500" : "text-white"}`}>
+                        <h3 className={`font-bold text-xs sm:text-lg mb-1 line-clamp-2 ${isLocked ? "text-slate-500" : "text-white"}`}>
                           {getText(level.title, language).replace(/^[^\s]+\s/, '')}
                         </h3>
                         
                         {/* Description */}
-                        <p className={`text-sm mb-4 line-clamp-2 ${isLocked ? "text-slate-600" : "text-slate-400"}`}>
+                        <p className={`text-[10px] sm:text-sm mb-2 sm:mb-4 line-clamp-2 ${isLocked ? "text-slate-600" : "text-slate-400"}`}>
                           {getText(level.description, language)}
                         </p>
                         
                         {/* Footer */}
                         <div className="flex items-center justify-between mt-auto">
                           {isCompleted ? (
-                            <div className="flex items-center gap-2">
+                            <div className="flex items-center gap-1 sm:gap-2">
                               <div className="flex gap-0.5">
                                 {[1, 2, 3].map((i) => (
-                                  <span key={i} className={`text-xl ${i <= stars ? "text-amber-400 drop-shadow" : "text-slate-600"}`}>
+                                  <span key={i} className={`text-sm sm:text-xl ${i <= stars ? "text-amber-400 drop-shadow" : "text-slate-600"}`}>
                                     ★
                                   </span>
                                 ))}
                               </div>
                               {/* Achievement badges */}
                               {completedLevels[level.id]?.isOptimal && (
-                                <div className="w-6 h-6 bg-amber-500/20 rounded-full flex items-center justify-center" title={t('optimalSolution')}>
-                                  <span className="text-xs">⚡</span>
+                                <div className="w-5 h-5 sm:w-6 sm:h-6 bg-amber-500/20 rounded-full flex items-center justify-center" title={t('optimalSolution')}>
+                                  <span className="text-[10px] sm:text-xs">⚡</span>
                                 </div>
                               )}
                             </div>
                           ) : (
-                            <span className={`inline-flex items-center gap-1 px-3 py-1 rounded-full text-sm font-bold ${isLocked ? 'bg-slate-700 text-slate-500' : 'bg-emerald-500/20 text-emerald-400'}`}>
-                              ⚡ {level.xpReward} XP
+                            <span className={`inline-flex items-center gap-1 px-2 py-0.5 sm:px-3 sm:py-1 rounded-full text-[10px] sm:text-sm font-bold ${isLocked ? 'bg-slate-700 text-slate-500' : 'bg-emerald-500/20 text-emerald-400'}`}>
+                              ⚡ {level.xpReward}
                             </span>
                           )}
                           
                           {!isLocked && !isCompleted && (
-                            <div className={`w-10 h-10 rounded-xl bg-gradient-to-br ${unitForLevel.color} flex items-center justify-center shadow-lg group-hover:scale-110 group-hover:rotate-12 transition-all`}>
-                              <Play className="w-5 h-5 text-white ml-0.5" fill="white" />
+                            <div className={`w-8 h-8 sm:w-10 sm:h-10 rounded-lg sm:rounded-xl bg-gradient-to-br ${unitForLevel.color} flex items-center justify-center shadow-lg group-hover:scale-110 group-hover:rotate-12 transition-all`}>
+                              <Play className="w-4 h-4 sm:w-5 sm:h-5 text-white ml-0.5" fill="white" />
                             </div>
                           )}
                         </div>
@@ -2847,7 +2730,7 @@ export default function GamePage() {
             </Button>
             
             {/* Main content - Two column layout */}
-            <div className="max-w-7xl mx-auto">
+            <div className="w-full">
               {/* Header - Glassmorphism Style */}
               <div className={`relative bg-gradient-to-br ${unit.color} rounded-3xl p-8 lg:p-10 mb-8 shadow-2xl border border-white/10 backdrop-blur-xl overflow-hidden`}>
                 {/* Subtle pattern overlay */}
@@ -3013,40 +2896,46 @@ export default function GamePage() {
   const levelNumberInUnit = unit.levels.indexOf(selectedLevel) + 1;
   
   return (
-    <div className="flex h-screen bg-slate-900">
-      <UnifiedSidebar />
+    <div className="flex min-h-screen bg-slate-900">
+      {/* Desktop Sidebar - Hidden on mobile */}
+      <div className="hidden lg:block">
+        <UnifiedSidebar />
+      </div>
       
-      <main className="flex-1 overflow-y-auto">
+      {/* Mobile Navigation */}
+      <MobileNav />
+      
+      <main className="flex-1 overflow-y-auto pt-16 pb-20 lg:pt-0 lg:pb-0">
         {/* Compact colorful header */}
-        <div className={`bg-gradient-to-r ${unit.color} px-4 py-3 flex items-center justify-between sticky top-0 z-40 shadow-lg`}>
+        <div className={`bg-gradient-to-r ${unit.color} px-3 sm:px-4 py-2 sm:py-3 flex items-center justify-between sticky top-0 z-30 shadow-lg`}>
           <Button
             variant="ghost"
             onClick={handleBackToLevels}
-            className="text-white/80 hover:text-white hover:bg-white/20 bg-white/10"
+            className="text-white/80 hover:text-white hover:bg-white/20 bg-white/10 px-2 sm:px-3"
           >
-            <ArrowLeft className="w-5 h-5 mr-2" />
+            <ArrowLeft className="w-4 h-4 sm:w-5 sm:h-5 sm:mr-2" />
             <span className="hidden sm:inline font-medium">{t('back')}</span>
           </Button>
           
-          <div className="text-center">
-            <div className="flex items-center gap-2 justify-center">
-              <span className="text-2xl">{unit.icon}</span>
+          <div className="text-center flex-1 mx-2">
+            <div className="flex items-center gap-1.5 sm:gap-2 justify-center">
+              <span className="text-xl sm:text-2xl">{unit.icon}</span>
               <div>
-                <p className="text-white/70 text-xs font-medium">{t('levels')} {levelNumberInUnit}</p>
-                <h1 className="text-white font-bold">{getText(currentLevel.title, language).replace(/^[^\s]+\s/, '')}</h1>
+                <p className="text-white/70 text-[10px] sm:text-xs font-medium">{t('levels')} {levelNumberInUnit}</p>
+                <h1 className="text-white font-bold text-sm sm:text-base truncate max-w-[150px] sm:max-w-none">{getText(currentLevel.title, language).replace(/^[^\s]+\s/, '')}</h1>
               </div>
             </div>
           </div>
           
-          <div className="bg-white/10 px-4 py-2 rounded-xl">
-            <span className="text-emerald-400 font-bold flex items-center gap-1">
+          <div className="bg-white/10 px-2 sm:px-4 py-1.5 sm:py-2 rounded-lg sm:rounded-xl">
+            <span className="text-emerald-400 font-bold flex items-center gap-1 text-sm sm:text-base">
               ⚡ {currentLevel.xpReward} XP
             </span>
           </div>
         </div>
 
         {/* Game takes full remaining space */}
-        <div className="p-4">
+        <div className="p-2 sm:p-4">
           <CodePlaygroundGame
             key={currentLevel.id}
             title={getText(currentLevel.title, language)}

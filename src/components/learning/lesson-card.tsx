@@ -3,6 +3,7 @@
 import React from "react";
 import { Lesson, LessonStatus } from "@/types";
 import { formatTime, getDifficultyColor, getDifficultyBgColor } from "@/lib/utils";
+import { Lock, BookOpen, Play, CheckCircle } from "lucide-react";
 
 interface LessonCardProps {
   lesson: Lesson;
@@ -10,6 +11,22 @@ interface LessonCardProps {
   onClick?: () => void;
   compact?: boolean;
 }
+
+// Icon components for status
+const StatusIcon = ({ status, className }: { status: LessonStatus; className?: string }) => {
+  switch (status) {
+    case LessonStatus.LOCKED:
+      return <Lock className={className} />;
+    case LessonStatus.AVAILABLE:
+      return <BookOpen className={className} />;
+    case LessonStatus.IN_PROGRESS:
+      return <Play className={className} />;
+    case LessonStatus.COMPLETED:
+      return <CheckCircle className={className} />;
+    default:
+      return <BookOpen className={className} />;
+  }
+};
 
 export function LessonCard({
   lesson,
@@ -20,13 +37,6 @@ export function LessonCard({
   const isLocked = status === LessonStatus.LOCKED;
   const isCompleted = status === LessonStatus.COMPLETED;
   const isInProgress = status === LessonStatus.IN_PROGRESS;
-
-  const statusIcon = {
-    [LessonStatus.LOCKED]: "🔒",
-    [LessonStatus.AVAILABLE]: "📖",
-    [LessonStatus.IN_PROGRESS]: "▶️",
-    [LessonStatus.COMPLETED]: "✅",
-  };
 
   const statusColor = {
     [LessonStatus.LOCKED]: "text-muted-foreground",
@@ -46,9 +56,7 @@ export function LessonCard({
             : "cursor-pointer hover:bg-card"
         }`}
       >
-        <span className={`text-lg ${statusColor[status]}`}>
-          {statusIcon[status]}
-        </span>
+        <StatusIcon status={status} className={`w-4 h-4 ${statusColor[status]}`} />
         <span className={isLocked ? "line-through" : ""}>{lesson.title}</span>
       </button>
     );

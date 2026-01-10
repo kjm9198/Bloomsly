@@ -16,6 +16,8 @@ import {
   VolumeX,
   Pause,
   Settings,
+  Sparkles,
+  X,
 } from "lucide-react";
 
 // ============================================
@@ -154,6 +156,7 @@ export function CodePlaygroundGame({
   const [currentStep, setCurrentStep] = useState(0);
   const [code, setCode] = useState(steps[0]?.starterCode || "# Write your code here!\n");
   const [showHint, setShowHint] = useState(false);
+  const [showAIExplain, setShowAIExplain] = useState(false);
   const [isRunning, setIsRunning] = useState(false);
   const [isPaused, setIsPaused] = useState(false);
   const [soundEnabled, setSoundEnabled] = useState(true);
@@ -191,6 +194,55 @@ export function CodePlaygroundGame({
     (obj: { en: string; vi: string; pl: string }) => obj[language] || obj.en,
     [language]
   );
+
+  // AI Explanations for commands - Safe, pre-written content
+  const getAIExplanation = useCallback(() => {
+    const commandExplanations: Record<string, { en: string; vi: string; pl: string }> = {
+      up: {
+        en: "🔼 **up(n)** - Moves the character UP by n steps. Example: `up(3)` moves 3 steps up.",
+        vi: "🔼 **up(n)** - Di chuyển nhân vật LÊN n bước. Ví dụ: `up(3)` di chuyển 3 bước lên.",
+        pl: "🔼 **up(n)** - Przesuwa postać W GÓRĘ o n kroków. Przykład: `up(3)` przesuwa 3 kroki w górę."
+      },
+      down: {
+        en: "🔽 **down(n)** - Moves the character DOWN by n steps. Example: `down(2)` moves 2 steps down.",
+        vi: "🔽 **down(n)** - Di chuyển nhân vật XUỐNG n bước. Ví dụ: `down(2)` di chuyển 2 bước xuống.",
+        pl: "🔽 **down(n)** - Przesuwa postać W DÓŁ o n kroków. Przykład: `down(2)` przesuwa 2 kroki w dół."
+      },
+      left: {
+        en: "◀️ **left(n)** - Moves the character LEFT by n steps. Example: `left(4)` moves 4 steps left.",
+        vi: "◀️ **left(n)** - Di chuyển nhân vật TRÁI n bước. Ví dụ: `left(4)` di chuyển 4 bước trái.",
+        pl: "◀️ **left(n)** - Przesuwa postać W LEWO o n kroków. Przykład: `left(4)` przesuwa 4 kroki w lewo."
+      },
+      right: {
+        en: "▶️ **right(n)** - Moves the character RIGHT by n steps. Example: `right(5)` moves 5 steps right.",
+        vi: "▶️ **right(n)** - Di chuyển nhân vật PHẢI n bước. Ví dụ: `right(5)` di chuyển 5 bước phải.",
+        pl: "▶️ **right(n)** - Przesuwa postać W PRAWO o n kroków. Przykład: `right(5)` przesuwa 5 kroki w prawo."
+      },
+      collect: {
+        en: "🎯 **collect()** - Collects an item at the current position. Use when standing on a collectible!",
+        vi: "🎯 **collect()** - Thu thập vật phẩm tại vị trí hiện tại. Sử dụng khi đứng trên vật phẩm!",
+        pl: "🎯 **collect()** - Zbiera przedmiot na bieżącej pozycji. Użyj, gdy stoisz na przedmiocie!"
+      },
+      repeat: {
+        en: "🔄 **for i in range(n):** - Repeats commands n times. Great for repetitive movements!",
+        vi: "🔄 **for i in range(n):** - Lặp lại các lệnh n lần. Tuyệt vời cho các di chuyển lặp đi lặp lại!",
+        pl: "🔄 **for i in range(n):** - Powtarza komendy n razy. Świetne dla powtarzalnych ruchów!"
+      }
+    };
+
+    const tips: { en: string; vi: string; pl: string } = {
+      en: "💡 **Tips:**\n• Count the grid squares to know how many steps!\n• Obstacles (🧱) block your path - go around them!\n• Reach the goal (🚩) to complete the level.",
+      vi: "💡 **Mẹo:**\n• Đếm ô lưới để biết cần bao nhiêu bước!\n• Chướng ngại vật (🧱) chặn đường - hãy đi vòng!\n• Đến đích (🚩) để hoàn thành màn chơi.",
+      pl: "💡 **Wskazówki:**\n• Policz kratki siatki, aby wiedzieć ile kroków!\n• Przeszkody (🧱) blokują drogę - obejdź je!\n• Dotrzyj do celu (🚩), aby ukończyć poziom."
+    };
+
+    const relevantCommands = availableCommands
+      .filter(cmd => commandExplanations[cmd])
+      .map(cmd => commandExplanations[cmd][language])
+      .join('\n\n');
+
+    return `${relevantCommands}\n\n${tips[language]}`;
+  }, [availableCommands, language]);
 
   // Play sound effect (placeholder - you can add actual sound files)
   const playSound = useCallback((type: "move" | "collect" | "goal" | "crash" | "success") => {
@@ -581,17 +633,17 @@ export function CodePlaygroundGame({
   const currentStepData = steps[currentStep];
 
   return (
-    <div className={`bg-gradient-to-br ${themeColors.bg} rounded-2xl overflow-hidden border border-slate-700 shadow-2xl`}>
+    <div className={`bg-gradient-to-br ${themeColors.bg} rounded-xl sm:rounded-2xl overflow-hidden border border-slate-700 shadow-2xl`}>
       {/* Header */}
-      <div className="bg-slate-900/80 backdrop-blur-sm p-4 border-b border-slate-700">
-        <div className="flex items-center justify-between flex-wrap gap-3">
-          <div className="flex items-center gap-3">
-            <div className={`w-12 h-12 rounded-xl bg-${themeColors.accent}-500/20 flex items-center justify-center`}>
-              <span className="text-2xl">{characterEmoji.right}</span>
+      <div className="bg-slate-900/80 backdrop-blur-sm p-3 sm:p-4 border-b border-slate-700">
+        <div className="flex items-center justify-between flex-wrap gap-2 sm:gap-3">
+          <div className="flex items-center gap-2 sm:gap-3 flex-1 min-w-0">
+            <div className={`w-10 h-10 sm:w-12 sm:h-12 shrink-0 rounded-lg sm:rounded-xl bg-${themeColors.accent}-500/20 flex items-center justify-center`}>
+              <span className="text-xl sm:text-2xl">{characterEmoji.right}</span>
             </div>
-            <div>
-              <h3 className="text-lg font-bold text-white">{title}</h3>
-              <p className="text-slate-400 text-sm">{description}</p>
+            <div className="min-w-0">
+              <h3 className="text-base sm:text-lg font-bold text-white truncate">{title}</h3>
+              <p className="text-slate-400 text-xs sm:text-sm truncate">{description}</p>
             </div>
           </div>
           
@@ -645,17 +697,17 @@ export function CodePlaygroundGame({
         )}
       </div>
 
-      {/* Main Content - Split Screen */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-0 min-h-[600px]">
+      {/* Main Content - Split Screen - Stacked on mobile */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-0 min-h-[500px] lg:min-h-[700px]">
         {/* Left Side - Code Editor */}
-        <div className="bg-slate-900/50 border-r border-slate-700 flex flex-col">
+        <div className="bg-slate-900/50 lg:border-r border-slate-700 flex flex-col order-2 lg:order-1">
           {/* Step Progress */}
-          <div className="p-6 border-b border-slate-700/50 bg-slate-900/50 backdrop-blur-sm">
-            <div className="flex items-center gap-2 mb-4">
+          <div className="p-4 sm:p-6 border-b border-slate-700/50 bg-slate-900/50 backdrop-blur-sm">
+            <div className="flex items-center gap-1.5 sm:gap-2 mb-3 sm:mb-4">
               {steps.map((_, index) => (
                 <div
                   key={index}
-                  className={`h-2.5 flex-1 rounded-full transition-all duration-500 ${
+                  className={`h-2 sm:h-2.5 flex-1 rounded-full transition-all duration-500 ${
                     index < currentStep
                       ? "bg-linear-to-r from-emerald-500 to-teal-500 shadow-lg shadow-emerald-500/50"
                       : index === currentStep
@@ -668,23 +720,23 @@ export function CodePlaygroundGame({
             
             {/* Current Step Instruction - Enhanced card */}
             {currentStepData && (
-              <div className="bg-linear-to-r from-blue-500/20 to-purple-500/20 backdrop-blur-sm border border-blue-500/30 rounded-2xl p-4 shadow-lg">
-                <div className="flex items-start gap-3">
-                  <span className="bg-linear-to-br from-blue-500 to-purple-600 text-white text-xs font-bold px-3 py-1.5 rounded-lg shrink-0 shadow-md">
+              <div className="bg-linear-to-r from-blue-500/20 to-purple-500/20 backdrop-blur-sm border border-blue-500/30 rounded-xl sm:rounded-2xl p-3 sm:p-4 shadow-lg">
+                <div className="flex items-start gap-2 sm:gap-3">
+                  <span className="bg-linear-to-br from-blue-500 to-purple-600 text-white text-[10px] sm:text-xs font-bold px-2 sm:px-3 py-1 sm:py-1.5 rounded-lg shrink-0 shadow-md">
                     Step {currentStep + 1}
                   </span>
-                  <p className="text-white text-sm leading-relaxed pt-0.5">{getText(currentStepData.instruction)}</p>
+                  <p className="text-white text-xs sm:text-sm leading-relaxed pt-0.5">{getText(currentStepData.instruction)}</p>
                 </div>
               </div>
             )}
           </div>
 
           {/* Available Commands - Enhanced pills */}
-          <div className="p-6 border-b border-slate-700/50 bg-slate-900/30">
-            <p className="text-slate-400 text-xs font-semibold uppercase tracking-wider mb-3 flex items-center gap-2">
-              <span className="text-base">📦</span> Available Commands
+          <div className="p-4 sm:p-6 border-b border-slate-700/50 bg-slate-900/30">
+            <p className="text-slate-400 text-[10px] sm:text-xs font-semibold uppercase tracking-wider mb-2 sm:mb-3 flex items-center gap-2">
+              Available Commands
             </p>
-            <div className="flex flex-wrap gap-2">
+            <div className="flex flex-wrap gap-1.5 sm:gap-2">
               {availableCommands.map((cmd, i) => (
                 <button
                   key={i}
@@ -696,7 +748,7 @@ export function CodePlaygroundGame({
                       setStepValidation("idle");
                     }
                   }}
-                  className="px-3 py-2 bg-slate-800/80 hover:bg-slate-700 hover:shadow-lg hover:shadow-emerald-500/20 text-emerald-400 text-xs rounded-lg font-mono transition-all duration-200 cursor-pointer border border-slate-700/50 hover:border-emerald-500/50 hover:scale-105"
+                  className="px-2 sm:px-3 py-1.5 sm:py-2 bg-slate-800/80 hover:bg-slate-700 hover:shadow-lg hover:shadow-emerald-500/20 text-emerald-400 text-[10px] sm:text-xs rounded-lg font-mono transition-all duration-200 cursor-pointer border border-slate-700/50 hover:border-emerald-500/50 active:scale-95"
                 >
                   {cmd}
                 </button>
@@ -705,16 +757,16 @@ export function CodePlaygroundGame({
           </div>
 
           {/* Code Editor - Enhanced Monaco-style */}
-          <div className="flex-1 p-6 flex flex-col bg-slate-900/30">
-            <div className="flex items-center justify-between mb-3">
-              <span className="text-slate-400 text-xs font-semibold uppercase tracking-wider flex items-center gap-2">
-                <span className="text-base">💻</span> Your Code
+          <div className="flex-1 p-4 sm:p-6 flex flex-col bg-slate-900/30">
+            <div className="flex items-center justify-between mb-2 sm:mb-3">
+              <span className="text-slate-400 text-[10px] sm:text-xs font-semibold uppercase tracking-wider flex items-center gap-2">
+                Your Code
               </span>
-              <span className="text-slate-500 text-xs bg-slate-800/60 px-2 py-1 rounded-md">Ctrl+Enter to run</span>
+              <span className="hidden sm:block text-slate-500 text-xs bg-slate-800/60 px-2 py-1 rounded-md">Ctrl+Enter to run</span>
             </div>
             
-            <div className="relative flex-1">
-              <div className="absolute left-0 top-0 w-10 bg-slate-800/80 backdrop-blur-sm h-full rounded-l-2xl flex flex-col items-center pt-5 text-slate-500 text-xs font-mono border-r border-slate-700/50">
+            <div className="relative flex-1 min-h-[150px]">
+              <div className="absolute left-0 top-0 w-8 sm:w-10 bg-slate-800/80 backdrop-blur-sm h-full rounded-l-xl sm:rounded-l-2xl flex flex-col items-center pt-3 sm:pt-5 text-slate-500 text-[10px] sm:text-xs font-mono border-r border-slate-700/50">
                 {code.split("\n").map((_, i) => (
                   <div key={i} className="h-6 flex items-center">{i + 1}</div>
                 ))}
@@ -727,42 +779,42 @@ export function CodePlaygroundGame({
                   setStepValidation("idle");
                 }}
                 placeholder="# Write your Python code here..."
-                className="w-full h-full min-h-[200px] bg-slate-950/80 backdrop-blur-sm text-emerald-400 font-mono text-sm p-5 pl-14 rounded-2xl border border-slate-700/50 focus:outline-none focus:border-emerald-500/50 focus:shadow-lg focus:shadow-emerald-500/10 resize-none transition-all duration-200"
+                className="w-full h-full min-h-[150px] sm:min-h-[200px] bg-slate-950/80 backdrop-blur-sm text-emerald-400 font-mono text-xs sm:text-sm p-3 sm:p-5 pl-10 sm:pl-14 rounded-xl sm:rounded-2xl border border-slate-700/50 focus:outline-none focus:border-emerald-500/50 focus:shadow-lg focus:shadow-emerald-500/10 resize-none transition-all duration-200"
                 spellCheck={false}
               />
               
               {/* Validation Icon - Enhanced with backdrop */}
               {stepValidation === "correct" && (
-                <div className="absolute top-3 right-3 text-emerald-400 animate-bounce bg-emerald-500/20 backdrop-blur-sm rounded-full p-2 border border-emerald-500/30">
-                  <CheckCircle className="w-6 h-6" />
+                <div className="absolute top-2 sm:top-3 right-2 sm:right-3 text-emerald-400 animate-bounce bg-emerald-500/20 backdrop-blur-sm rounded-full p-1.5 sm:p-2 border border-emerald-500/30">
+                  <CheckCircle className="w-5 h-5 sm:w-6 sm:h-6" />
                 </div>
               )}
               {stepValidation === "incorrect" && (
-                <div className="absolute top-3 right-3 text-red-400 animate-shake bg-red-500/20 backdrop-blur-sm rounded-full p-2 border border-red-500/30">
-                  <XCircle className="w-6 h-6" />
+                <div className="absolute top-2 sm:top-3 right-2 sm:right-3 text-red-400 animate-shake bg-red-500/20 backdrop-blur-sm rounded-full p-1.5 sm:p-2 border border-red-500/30">
+                  <XCircle className="w-5 h-5 sm:w-6 sm:h-6" />
                 </div>
               )}
             </div>
           </div>
 
           {/* Controls - Enhanced buttons */}
-          <div className="p-6 border-t border-slate-700/50 bg-slate-900/50 backdrop-blur-sm space-y-4">
-            <div className="flex items-center justify-between gap-3">
-              <div className="flex items-center gap-2">
+          <div className="p-4 sm:p-6 border-t border-slate-700/50 bg-slate-900/50 backdrop-blur-sm space-y-3 sm:space-y-4">
+            <div className="flex items-center justify-between gap-2 sm:gap-3">
+              <div className="flex items-center gap-1.5 sm:gap-2">
                 <button
                   onClick={resetCharacter}
-                  className="px-4 py-2.5 bg-slate-800/80 hover:bg-slate-700 hover:shadow-lg hover:shadow-slate-500/20 text-white rounded-xl flex items-center gap-2 text-sm transition-all duration-200 border border-slate-700/50 hover:border-slate-600 font-medium"
+                  className="px-2.5 sm:px-4 py-2 sm:py-2.5 bg-slate-800/80 hover:bg-slate-700 hover:shadow-lg hover:shadow-slate-500/20 text-white rounded-lg sm:rounded-xl flex items-center gap-1.5 sm:gap-2 text-xs sm:text-sm transition-all duration-200 border border-slate-700/50 hover:border-slate-600 font-medium"
                 >
-                  <RotateCcw className="w-4 h-4" /> Reset
+                  <RotateCcw className="w-3.5 h-3.5 sm:w-4 sm:h-4" /> <span className="hidden xs:inline">Reset</span>
                 </button>
                 
                 {isRunning && (
                   <button
                     onClick={togglePause}
-                    className="px-4 py-2.5 bg-yellow-500/20 hover:bg-yellow-500/30 hover:shadow-lg hover:shadow-yellow-500/20 text-yellow-400 rounded-xl flex items-center gap-2 text-sm transition-all duration-200 border border-yellow-500/30 hover:border-yellow-500/50 font-medium"
+                    className="px-2.5 sm:px-4 py-2 sm:py-2.5 bg-yellow-500/20 hover:bg-yellow-500/30 hover:shadow-lg hover:shadow-yellow-500/20 text-yellow-400 rounded-lg sm:rounded-xl flex items-center gap-1.5 sm:gap-2 text-xs sm:text-sm transition-all duration-200 border border-yellow-500/30 hover:border-yellow-500/50 font-medium"
                   >
-                    {isPaused ? <Play className="w-4 h-4" /> : <Pause className="w-4 h-4" />}
-                    {isPaused ? "Resume" : "Pause"}
+                    {isPaused ? <Play className="w-3.5 h-3.5 sm:w-4 sm:h-4" /> : <Pause className="w-3.5 h-3.5 sm:w-4 sm:h-4" />}
+                    <span className="hidden xs:inline">{isPaused ? "Resume" : "Pause"}</span>
                   </button>
                 )}
               </div>
@@ -770,22 +822,38 @@ export function CodePlaygroundGame({
               <button
                 onClick={executeCode}
                 disabled={isRunning && !isPaused}
-                className="px-6 py-2.5 bg-linear-to-r from-emerald-500 to-teal-500 hover:from-emerald-600 hover:to-teal-600 disabled:from-emerald-500/50 disabled:to-teal-500/50 text-white rounded-xl flex items-center gap-2 font-bold transition-all duration-200 shadow-lg hover:shadow-xl hover:shadow-emerald-500/30 border border-white/20 hover:scale-105 disabled:scale-100"
+                className="px-4 sm:px-6 py-2 sm:py-2.5 bg-linear-to-r from-emerald-500 to-teal-500 hover:from-emerald-600 hover:to-teal-600 disabled:from-emerald-500/50 disabled:to-teal-500/50 text-white rounded-lg sm:rounded-xl flex items-center gap-1.5 sm:gap-2 text-sm font-bold transition-all duration-200 shadow-lg hover:shadow-xl hover:shadow-emerald-500/30 border border-white/20 active:scale-95 disabled:scale-100"
               >
-                <Play className="w-4 h-4" fill="currentColor" />
-                {isRunning ? "Running..." : "▶ Run Code"}
+                <Play className="w-3.5 h-3.5 sm:w-4 sm:h-4" fill="currentColor" />
+                {isRunning ? "Running..." : "▶ Run"}
               </button>
             </div>
 
-            {/* Hint & Navigation - Refined styling */}
-            <div className="flex items-center justify-between">
-              <button
-                onClick={() => setShowHint(!showHint)}
-                className="px-4 py-2.5 bg-yellow-500/20 hover:bg-yellow-500/30 hover:shadow-lg hover:shadow-yellow-500/20 text-yellow-400 rounded-xl flex items-center gap-2 text-sm transition-all duration-200 border border-yellow-500/30 hover:border-yellow-500/50 font-medium"
-              >
-                <Lightbulb className="w-4 h-4" />
-                {showHint ? "Hide Hint" : "💡 Need a Hint?"}
-              </button>
+            {/* Hint & AI Explain - Refined styling */}
+            <div className="flex items-center justify-between flex-wrap gap-2">
+              <div className="flex items-center gap-1.5 sm:gap-2">
+                <button
+                  onClick={() => {
+                    setShowHint(!showHint);
+                    setShowAIExplain(false);
+                  }}
+                  className="px-2.5 sm:px-4 py-2 sm:py-2.5 bg-yellow-500/20 hover:bg-yellow-500/30 hover:shadow-lg hover:shadow-yellow-500/20 text-yellow-400 rounded-lg sm:rounded-xl flex items-center gap-1.5 sm:gap-2 text-xs sm:text-sm transition-all duration-200 border border-yellow-500/30 hover:border-yellow-500/50 font-medium"
+                >
+                  <Lightbulb className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
+                  {showHint ? "Hide" : "💡 Hint"}
+                </button>
+                
+                <button
+                  onClick={() => {
+                    setShowAIExplain(!showAIExplain);
+                    setShowHint(false);
+                  }}
+                  className="px-4 py-2.5 bg-purple-500/20 hover:bg-purple-500/30 hover:shadow-lg hover:shadow-purple-500/20 text-purple-400 rounded-xl flex items-center gap-2 text-sm transition-all duration-200 border border-purple-500/30 hover:border-purple-500/50 font-medium"
+                >
+                  <Sparkles className="w-4 h-4" />
+                  {showAIExplain ? "Hide" : "✨ Explain"}
+                </button>
+              </div>
 
               <div className="flex items-center gap-3">
                 <button
@@ -816,24 +884,49 @@ export function CodePlaygroundGame({
                 </p>
               </div>
             )}
+
+            {/* AI Explain Panel - Safe, contextual explanations */}
+            {showAIExplain && (
+              <div className="bg-purple-500/15 backdrop-blur-sm border border-purple-500/30 rounded-xl p-4 shadow-lg relative">
+                <button
+                  onClick={() => setShowAIExplain(false)}
+                  className="absolute top-2 right-2 p-1 text-purple-400 hover:text-purple-300 transition-colors"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+                <div className="flex items-center gap-2 mb-3">
+                  <Sparkles className="w-5 h-5 text-purple-400" />
+                  <span className="text-purple-300 font-semibold text-sm">
+                    {language === 'en' ? 'Command Guide' : language === 'vi' ? 'Hướng dẫn lệnh' : 'Przewodnik po komendach'}
+                  </span>
+                </div>
+                <div className="text-purple-200 text-sm leading-relaxed whitespace-pre-line space-y-2">
+                  {getAIExplanation().split('\n').map((line, i) => (
+                    <p key={i} className={line.startsWith('💡') || line.startsWith('🔼') || line.startsWith('🔽') || line.startsWith('◀️') || line.startsWith('▶️') || line.startsWith('🎯') || line.startsWith('🔄') ? '' : 'pl-4'}>
+                      {line}
+                    </p>
+                  ))}
+                </div>
+              </div>
+            )}
           </div>
         </div>
 
         {/* Right Side - Game Canvas */}
-        <div className="flex flex-col">
+        <div className="flex flex-col order-1 lg:order-2 border-b lg:border-b-0 border-slate-700">
           {/* Game Grid */}
-          <div className="flex-1 flex items-center justify-center p-4 relative">
+          <div className="flex-1 flex items-center justify-center p-3 sm:p-4 relative min-h-[280px] sm:min-h-[350px]">
             {/* Celebration Overlay */}
             {showCelebration && (
               <div className="absolute inset-0 flex items-center justify-center bg-black/50 z-20 animate-fadeIn">
                 <div className="text-center">
-                  <div className="text-6xl mb-4 animate-bounce">🎉</div>
-                  <h2 className="text-3xl font-bold text-white mb-2">Amazing!</h2>
-                  <div className="flex justify-center gap-1 mb-4">
+                  <div className="text-5xl sm:text-6xl mb-3 sm:mb-4 animate-bounce">🎉</div>
+                  <h2 className="text-2xl sm:text-3xl font-bold text-white mb-2">Amazing!</h2>
+                  <div className="flex justify-center gap-1 mb-3 sm:mb-4">
                     {[1, 2, 3].map((i) => (
                       <Star
                         key={i}
-                        className={`w-10 h-10 ${
+                        className={`w-8 h-8 sm:w-10 sm:h-10 ${
                           i <= starsEarned
                             ? "text-yellow-400 fill-yellow-400 animate-pulse"
                             : "text-slate-600"
@@ -841,13 +934,13 @@ export function CodePlaygroundGame({
                       />
                     ))}
                   </div>
-                  <p className="text-emerald-400 text-xl">+{xpReward} XP</p>
+                  <p className="text-emerald-400 text-lg sm:text-xl">+{xpReward} XP</p>
                 </div>
               </div>
             )}
 
             <div
-              className="grid gap-0.5 bg-slate-900/50 p-3 rounded-xl shadow-inner"
+              className="grid gap-0.5 bg-slate-900/50 p-2 sm:p-3 rounded-lg sm:rounded-xl shadow-inner w-full max-w-[300px] sm:max-w-[400px]"
               style={{
                 gridTemplateColumns: `repeat(${grid.width}, minmax(0, 1fr))`,
               }}
@@ -859,32 +952,32 @@ export function CodePlaygroundGame({
           </div>
 
           {/* Status Bar - Enhanced cards */}
-          <div className="p-6 bg-slate-900/70 backdrop-blur-sm border-t border-slate-700/50">
-            <div className="grid grid-cols-3 gap-4 text-center">
-              <div className="bg-slate-800/60 backdrop-blur-sm rounded-2xl p-4 border border-slate-700/40 hover:border-slate-600/60 hover:shadow-lg transition-all">
-                <p className="text-slate-400 text-xs font-semibold uppercase tracking-wider mb-2">Steps</p>
-                <p className="text-white text-2xl font-bold">{characterState.steps}</p>
+          <div className="p-3 sm:p-6 bg-slate-900/70 backdrop-blur-sm border-t border-slate-700/50">
+            <div className="grid grid-cols-3 gap-2 sm:gap-4 text-center">
+              <div className="bg-slate-800/60 backdrop-blur-sm rounded-xl sm:rounded-2xl p-2 sm:p-4 border border-slate-700/40 hover:border-slate-600/60 hover:shadow-lg transition-all">
+                <p className="text-slate-400 text-[10px] sm:text-xs font-semibold uppercase tracking-wider mb-1 sm:mb-2">Steps</p>
+                <p className="text-white text-lg sm:text-2xl font-bold">{characterState.steps}</p>
                 {successConditions.maxSteps && (
-                  <p className="text-slate-500 text-xs mt-1">/ {successConditions.maxSteps}</p>
+                  <p className="text-slate-500 text-[10px] sm:text-xs mt-0.5 sm:mt-1">/ {successConditions.maxSteps}</p>
                 )}
               </div>
-              <div className="bg-slate-800/60 backdrop-blur-sm rounded-2xl p-4 border border-slate-700/40 hover:border-slate-600/60 hover:shadow-lg transition-all">
-                <p className="text-slate-400 text-xs font-semibold uppercase tracking-wider mb-2">Collected</p>
-                <p className="text-white text-2xl font-bold">
+              <div className="bg-slate-800/60 backdrop-blur-sm rounded-xl sm:rounded-2xl p-2 sm:p-4 border border-slate-700/40 hover:border-slate-600/60 hover:shadow-lg transition-all">
+                <p className="text-slate-400 text-[10px] sm:text-xs font-semibold uppercase tracking-wider mb-1 sm:mb-2">Collected</p>
+                <p className="text-white text-lg sm:text-2xl font-bold">
                   {characterState.collected.length}
                   {grid.collectibles && (
-                    <span className="text-slate-500 text-base">/{grid.collectibles.length}</span>
+                    <span className="text-slate-500 text-sm sm:text-base">/{grid.collectibles.length}</span>
                   )}
                 </p>
               </div>
-              <div className="bg-slate-800/60 backdrop-blur-sm rounded-2xl p-4 border border-slate-700/40 hover:border-slate-600/60 hover:shadow-lg transition-all">
-                <p className="text-slate-400 text-xs font-semibold uppercase tracking-wider mb-2">Status</p>
+              <div className="bg-slate-800/60 backdrop-blur-sm rounded-xl sm:rounded-2xl p-2 sm:p-4 border border-slate-700/40 hover:border-slate-600/60 hover:shadow-lg transition-all">
+                <p className="text-slate-400 text-[10px] sm:text-xs font-semibold uppercase tracking-wider mb-1 sm:mb-2">Status</p>
                 <div className="flex items-center justify-center gap-1">
                   {characterState.crashed ? (
-                    <span className="text-red-400 font-bold text-sm">Crashed!</span>
+                    <span className="text-red-400 font-bold text-xs sm:text-sm">Crashed!</span>
                   ) : characterState.goalReached ? (
-                    <span className="text-emerald-400 font-bold text-sm flex items-center gap-1">
-                      <Trophy className="w-4 h-4" /> Goal!
+                    <span className="text-emerald-400 font-bold text-xs sm:text-sm flex items-center gap-1">
+                      <Trophy className="w-3 h-3 sm:w-4 sm:h-4" /> Goal!
                     </span>
                   ) : (
                     <span className="text-blue-400 font-bold text-sm">Ready</span>

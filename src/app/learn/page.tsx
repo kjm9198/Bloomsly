@@ -1,19 +1,19 @@
 'use client';
 
-import { Flame, BookOpen, Star, ChevronRight, TrendingUp, Zap, Target } from 'lucide-react';
+import { Flame, BookOpen, Star, ChevronRight, Zap, Sparkles, PlayCircle, Trophy, Medal } from 'lucide-react';
 import Link from 'next/link';
 import { useQuery } from 'convex/react';
 import { api } from '@/../convex/_generated/api';
 import { useCurrentUser } from '@/hooks/use-current-user';
 import { UnifiedSidebar } from '@/components/layout/unified-sidebar';
+import { MobileNav } from '@/components/layout/mobile-nav';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { Avatar, AvatarFallback } from '@/components/ui/avatar';
+import { Progress } from '@/components/ui/progress';
 import { motion } from 'framer-motion';
 import { useI18n } from '@/providers/i18n-provider';
-import { PLATFORM_THEME } from '@/lib/language-config';
+import { SproutlyLogo } from '@/components/ui/sproutly-logo';
 
 export default function LearnPage() {
   const { user, isLoading } = useCurrentUser();
@@ -30,6 +30,12 @@ export default function LearnPage() {
     api.functions.getUserClassProgress,
     user?._id ? { userId: user._id } : 'skip'
   );
+  
+  // Get leaderboard data
+  const leaderboard = useQuery(
+    api.functions.getLeaderboard,
+    { limit: 10 }
+  );
 
   // Calculate level from XP (every 1000 XP = 1 level)
   const calculateLevel = (xp: number) => Math.floor(xp / 1000) + 1;
@@ -42,7 +48,7 @@ export default function LearnPage() {
   
   // Use real user data - no hardcoded values
   const userData = user && progress ? {
-    name: user.displayName,
+    name: user.displayName || user.username || 'Student',
     level: calculateLevel(progress.totalXP),
     currentXP: progress.totalXP,
     nextLevelXP: calculateLevel(progress.totalXP) * 1000,
@@ -57,11 +63,14 @@ export default function LearnPage() {
     completedLessons: 0,
   };
 
+  // Calculate success score (percentage of progress)
+  const successScore = Math.min(100, Math.round((userData.currentXP % 1000) / 10));
+
   if (isLoading) {
     return (
       <div className="flex items-center justify-center min-h-screen bg-background">
         <div className="text-center">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-emerald-600 mx-auto mb-4"></div>
+          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-indigo-600 mx-auto mb-4"></div>
           <p className="text-muted-foreground">{t.common.loading}</p>
         </div>
       </div>
@@ -72,321 +81,344 @@ export default function LearnPage() {
   const firstClass = classes?.[0];
 
   return (
-    <div className="flex h-screen bg-linear-to-br from-slate-50 via-white to-slate-100 dark:from-slate-950 dark:via-slate-900 dark:to-slate-950">
-      <UnifiedSidebar />
+    <div className="flex min-h-screen bg-background">
+      {/* Desktop Sidebar - Hidden on mobile */}
+      <div className="hidden lg:block">
+        <UnifiedSidebar />
+      </div>
       
-      {/* Main Content Area - takes remaining space */}
-      <main className="flex-1 overflow-y-auto">
-        {/* Modern Top Navbar with Glassmorphism */}
-        <nav className="sticky top-0 z-40 backdrop-blur-xl bg-white/80 dark:bg-slate-900/80 border-b border-slate-200/50 dark:border-slate-800/50 shadow-sm">
-          <div className="px-6 py-4 flex items-center justify-between">
-            <div className="flex items-center gap-4">
-              <Avatar className="h-10 w-10 ring-2 ring-emerald-500/20">
-                <AvatarFallback className="bg-linear-to-br from-emerald-500 to-teal-500 text-white font-bold">
-                  {userData.name.charAt(0).toUpperCase()}
-                </AvatarFallback>
-              </Avatar>
-              <div>
-                <h2 className="text-lg font-bold text-slate-900 dark:text-white">
-                  {t.dashboard.subtitle}, <span className="text-emerald-600 dark:text-emerald-400">{userData.name}</span> 👋
-                </h2>
-                <p className="text-xs text-slate-600 dark:text-slate-400 flex items-center gap-1">
-                  <Target className="w-3 h-3" />
-                  Level {userData.level} • {userData.completedLessons} lessons complete
-                </p>
-              </div>
-            </div>
-            
-            <div className="flex items-center gap-3">
-              <Badge variant="secondary" className="hidden sm:flex items-center gap-1 bg-yellow-100 dark:bg-yellow-900/30 text-yellow-700 dark:text-yellow-400 border-yellow-200 dark:border-yellow-800">
-                <Flame className="w-3 h-3" />
-                {userData.streak} day streak
-              </Badge>
-              <Button variant="ghost" size="icon" className="hidden sm:flex">
-                🔔
-              </Button>
-            </div>
-          </div>
-        </nav>
-
-        <div className="p-6 space-y-6 max-w-7xl mx-auto">
-          {/* Modern Stats Cards with Animation */}
-          <motion.div 
-            className="grid grid-cols-1 md:grid-cols-3 gap-4"
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5 }}
-          >
-            {/* Total XP Card */}
-            <Card className="relative overflow-hidden border-0 shadow-lg bg-linear-to-br from-yellow-50 to-amber-100 dark:from-yellow-900/20 dark:to-amber-900/20">
-              <div className="absolute top-0 right-0 w-32 h-32 bg-yellow-400/10 dark:bg-yellow-400/5 rounded-full blur-3xl" />
-              <CardHeader className="pb-3">
-                <div className="flex items-center justify-between">
-                  <CardTitle className="text-sm font-semibold text-yellow-900 dark:text-yellow-100 uppercase tracking-wide">
-                    {t.dashboard.totalXP}
-                  </CardTitle>
-                  <div className="w-10 h-10 rounded-xl bg-yellow-500/20 dark:bg-yellow-500/10 flex items-center justify-center backdrop-blur-sm border border-yellow-500/20">
-                    <Star className="w-5 h-5 text-yellow-600 dark:text-yellow-400" />
-                  </div>
-                </div>
-              </CardHeader>
-              <CardContent>
-                <div className="space-y-1">
-                  <p className="text-4xl font-black text-yellow-900 dark:text-yellow-100">
-                    {userData.currentXP.toLocaleString()}
-                  </p>
-                  <div className="flex items-center gap-1 text-yellow-700 dark:text-yellow-300">
-                    <TrendingUp className="w-3 h-3" />
-                    <span className="text-xs font-medium">Level {userData.level}</span>
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
-
-            {/* Streak Card */}
-            <Card className="relative overflow-hidden border-0 shadow-lg bg-linear-to-br from-orange-50 to-red-100 dark:from-orange-900/20 dark:to-red-900/20">
-              <div className="absolute top-0 right-0 w-32 h-32 bg-orange-400/10 dark:bg-orange-400/5 rounded-full blur-3xl" />
-              <CardHeader className="pb-3">
-                <div className="flex items-center justify-between">
-                  <CardTitle className="text-sm font-semibold text-orange-900 dark:text-orange-100 uppercase tracking-wide">
-                    {t.dashboard.streak}
-                  </CardTitle>
-                  <div className="w-10 h-10 rounded-xl bg-orange-500/20 dark:bg-orange-500/10 flex items-center justify-center backdrop-blur-sm border border-orange-500/20">
-                    <Flame className="w-5 h-5 text-orange-600 dark:text-orange-400" />
-                  </div>
-                </div>
-              </CardHeader>
-              <CardContent>
-                <div className="space-y-1">
-                  <p className="text-4xl font-black text-orange-900 dark:text-orange-100">
-                    {userData.streak}
-                  </p>
-                  <p className="text-xs font-medium text-orange-700 dark:text-orange-300">
-                    {userData.streak > 0 ? t.dashboard.keepItUp : t.dashboard.startYourStreak}
-                  </p>
-                </div>
-              </CardContent>
-            </Card>
-
-            {/* Lessons Completed Card */}
-            <Card className="relative overflow-hidden border-0 shadow-lg bg-linear-to-br from-purple-50 to-violet-100 dark:from-purple-900/20 dark:to-violet-900/20">
-              <div className="absolute top-0 right-0 w-32 h-32 bg-purple-400/10 dark:bg-purple-400/5 rounded-full blur-3xl" />
-              <CardHeader className="pb-3">
-                <div className="flex items-center justify-between">
-                  <CardTitle className="text-sm font-semibold text-purple-900 dark:text-purple-100 uppercase tracking-wide">
-                    {t.dashboard.lessonsCompleted}
-                  </CardTitle>
-                  <div className="w-10 h-10 rounded-xl bg-purple-500/20 dark:bg-purple-500/10 flex items-center justify-center backdrop-blur-sm border border-purple-500/20">
-                    <BookOpen className="w-5 h-5 text-purple-600 dark:text-purple-400" />
-                  </div>
-                </div>
-              </CardHeader>
-              <CardContent>
-                <div className="space-y-1">
-                  <p className="text-4xl font-black text-purple-900 dark:text-purple-100">
-                    {userData.completedLessons}
-                  </p>
-                  <p className="text-xs font-medium text-purple-700 dark:text-purple-300">
-                    {t.lessons.lesson}
-                  </p>
-                </div>
-              </CardContent>
-            </Card>
-          </motion.div>
-
-          {/* Modern Hero Card with Progress */}
+      {/* Mobile Navigation */}
+      <MobileNav />
+      
+      {/* Main Content Area */}
+      <main className="flex-1 overflow-hidden pt-16 pb-20 lg:pt-0 lg:pb-0">
+        <div className="h-full max-w-7xl mx-auto px-6 py-8 lg:px-12 lg:py-12 lg:ml-8 lg:mr-6 overflow-y-auto">
+          
+          {/* Hero Greeting Section */}
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5, delay: 0.2 }}
+            transition={{ duration: 0.5 }}
+            className="mb-8 lg:mb-12"
           >
-            <Card className={`relative overflow-hidden border-0 shadow-2xl bg-linear-to-br ${PLATFORM_THEME.heroBg}`}>
-              <div className="absolute inset-0 bg-[url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNjAiIGhlaWdodD0iNjAiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+PGRlZnM+PHBhdHRlcm4gaWQ9ImdyaWQiIHdpZHRoPSI2MCIgaGVpZ2h0PSI2MCIgcGF0dGVyblVuaXRzPSJ1c2VyU3BhY2VPblVzZSI+PHBhdGggZD0iTSAxMCAwIEwgMCAwIDAgMTAiIGZpbGw9Im5vbmUiIHN0cm9rZT0id2hpdGUiIHN0cm9rZS1vcGFjaXR5PSIwLjAzIiBzdHJva2Utd2lkdGg9IjEiLz48L3BhdHRlcm4+PC9kZWZzPjxyZWN0IHdpZHRoPSIxMDAlIiBoZWlnaHQ9IjEwMCUiIGZpbGw9InVybCgjZ3JpZCkiLz48L3N2Zz4=')] opacity-40" />
-              <CardContent className="relative z-10 p-8">
-                <div className="flex flex-col lg:flex-row items-center justify-between gap-6">
-                  <div className="flex-1 text-center lg:text-left">
-                    <div className="flex items-center gap-2 justify-center lg:justify-start mb-3">
-                      <Badge variant="secondary" className="bg-white/20 backdrop-blur-sm text-white border-white/30">
-                        Level {userData.level}
-                      </Badge>
-                      <Badge variant="secondary" className="bg-white/20 backdrop-blur-sm text-white border-white/30">
-                        {userData.completedLessons} {t.dashboard.lessonsCompleted.toLowerCase()}
-                      </Badge>
+            <Card className="overflow-hidden border-0 bg-linear-to-r from-indigo-500 via-purple-500 to-pink-500 text-white shadow-xl">
+              <CardContent className="p-6 lg:p-10">
+                <div className="flex flex-col lg:flex-row items-start lg:items-center gap-6 lg:gap-8 lg:justify-between">
+                  <div className="flex items-center gap-4 lg:gap-6 flex-1">
+                    {/* Mascot/Avatar */}
+                    <div className="w-16 h-16 lg:w-20 lg:h-20 rounded-2xl bg-white/20 backdrop-blur-sm flex items-center justify-center shadow-lg border-0 shrink-0">
+                      <SproutlyLogo className="w-10 h-10 lg:w-12 lg:h-12 text-white" />
                     </div>
-                    <h2 className="text-3xl font-black text-white mb-2">Sproutly</h2>
-                    <p className="text-white/80 text-sm mb-6 max-w-md">
-                      Keep learning every day to reach Level {userData.level + 1}!
-                    </p>
-                    
-                    <div className="mb-6 max-w-md mx-auto lg:mx-0">
-                      <div className="flex justify-between text-xs text-white/90 mb-2 font-medium">
-                        <span>{t.dashboard.xpToNextLevel.replace('{level}', String(userData.level + 1))}</span>
-                        <span>{userData.currentXP % 1000} / 1000 XP</span>
-                      </div>
-                      <div className="bg-white/20 backdrop-blur-sm rounded-full h-3 overflow-hidden border border-white/30">
-                        <motion.div
-                          className="bg-white h-full rounded-full"
-                          initial={{ width: 0 }}
-                          animate={{ width: `${((userData.currentXP % 1000) / 1000) * 100}%` }}
-                          transition={{ duration: 1, delay: 0.5 }}
-                        />
+                    <div className="flex-1 min-w-0">
+                      <h1 className="text-2xl lg:text-3xl font-bold mb-3 tracking-tight">
+                        {t.dashboard.subtitle}, {userData.name}!
+                      </h1>
+                      <div className="flex flex-wrap items-center gap-3">
+                        <Badge className="bg-white/20 text-white border-0 hover:bg-white/30 text-sm py-1.5 px-3">
+                          {t.dashboard.level} {userData.level}
+                        </Badge>
+                        <Badge className="bg-white/20 text-white border-0 hover:bg-white/30 text-sm py-1.5 px-3">
+                          <Flame className="w-4 h-4 mr-1.5" />
+                          {userData.streak} {t.dashboard.dayStreak}
+                        </Badge>
                       </div>
                     </div>
-
-                    <Button 
-                      size="lg" 
-                      asChild 
-                      className="bg-white text-slate-900 hover:bg-white/90 shadow-xl hover:shadow-2xl transition-all hover:scale-105 font-bold"
-                    >
-                      <Link href={firstClass ? `/classes/${firstClass._id}` : '/classes'} className="gap-2">
-                        <Zap className="w-5 h-5" />
-                        {userData.completedLessons === 0 ? t.dashboard.startLesson : t.dashboard.continueLesson}
-                        <ChevronRight className="w-4 h-4" />
-                      </Link>
-                    </Button>
                   </div>
-
-                  {/* Illustration */}
-                  <div className="relative w-48 h-48 lg:w-64 lg:h-64">
-                    <div className="absolute inset-0 bg-white/10 backdrop-blur-md rounded-3xl border border-white/20 flex items-center justify-center text-7xl lg:text-8xl shadow-2xl">
-                      💻
-                    </div>
-                  </div>
+                  {/* Primary Action Button - HERO HIERARCHY */}
+                  <Button 
+                    size="lg" 
+                    asChild 
+                    className="bg-white text-indigo-600 hover:bg-white/95 hover:scale-105 shadow-2xl font-bold px-8 py-6 h-auto text-base shrink-0 transition-all"
+                  >
+                    <Link href={firstClass ? `/classes/${firstClass._id}` : '/classes'} className="gap-3">
+                      <PlayCircle className="w-5 h-5" />
+                      {userData.completedLessons === 0 ? t.dashboard.startLearning : t.dashboard.continueLesson}
+                    </Link>
+                  </Button>
                 </div>
               </CardContent>
             </Card>
           </motion.div>
 
-          {/* Activity & Classes Section with Tabs */}
-          <Tabs defaultValue="activity" className="w-full">
-            <TabsList className="grid w-full max-w-md grid-cols-2 mb-6">
-              <TabsTrigger value="activity" className="gap-2">
-                <TrendingUp className="w-4 h-4" />
-                {t.dashboard.recentActivity}
-              </TabsTrigger>
-              <TabsTrigger value="classes" className="gap-2">
-                <BookOpen className="w-4 h-4" />
-                {t.classes.allClasses}
-              </TabsTrigger>
-            </TabsList>
-            
-            <TabsContent value="activity" className="mt-0">
-              <Card className="border-0 shadow-lg">
-                <CardHeader>
-                  <CardTitle className="text-xl">Weekly Activity</CardTitle>
-                  <CardDescription>Your learning progress this week</CardDescription>
-                </CardHeader>
-                <CardContent>
-                  <div className="flex items-end justify-between gap-2 h-48">
-                    {['M', 'T', 'W', 'T', 'F', 'S', 'S'].map((day, index) => (
-                      <div key={`activity-${index}`} className="flex-1 flex flex-col items-center gap-3">
-                        <motion.div
-                          className="w-full flex items-end justify-center h-full"
-                          initial={{ height: 0 }}
-                          animate={{ height: '100%' }}
-                          transition={{ duration: 0.5, delay: index * 0.1 }}
-                        >
-                          <div
-                            className={`w-full rounded-t-xl transition-all cursor-pointer ${
-                              index === 3 
-                                ? 'bg-emerald-500 hover:bg-emerald-600 shadow-lg' 
-                                : 'bg-slate-200 dark:bg-slate-700 hover:bg-emerald-400 dark:hover:bg-emerald-600'
-                            }`}
-                            style={{ height: index === 3 ? '80%' : '12%' }}
-                            title={`${day}: ${index === 3 ? '2' : '0'} ${t.courses.lessons}`}
-                          />
-                        </motion.div>
-                        <span className="text-sm font-semibold text-slate-600 dark:text-slate-400">{day}</span>
-                      </div>
-                    ))}
+          {/* Stats Grid */}
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.5, delay: 0.1 }}
+            className="grid grid-cols-2 lg:grid-cols-4 gap-4 lg:gap-6 mb-8 lg:mb-12"
+          >
+            {/* XP Card */}
+            <motion.div whileHover={{ y: -4, scale: 1.02 }} transition={{ duration: 0.2 }}>
+              <Card className="border-0 bg-card/50 backdrop-blur hover:shadow-xl transition-all h-full">
+                <CardContent className="p-6">
+                  <div className="flex items-center justify-between mb-4">
+                    <div className="w-10 h-10 rounded-xl bg-indigo-100 dark:bg-indigo-900/30 flex items-center justify-center">
+                      <Zap className="w-5 h-5 text-indigo-600 dark:text-indigo-400" />
+                    </div>
                   </div>
-                  <p className="text-sm text-center text-slate-600 dark:text-slate-400 mt-6">
-                    {t.lessons.keepPracticing} 📈
-                  </p>
+                  <p className="text-3xl font-bold text-foreground mb-2">{userData.currentXP}</p>
+                  <p className="text-sm text-muted-foreground">{t.dashboard.totalXP}</p>
                 </CardContent>
               </Card>
-            </TabsContent>
+            </motion.div>
+
+            {/* Streak Card */}
+            <motion.div whileHover={{ y: -4, scale: 1.02 }} transition={{ duration: 0.2 }}>
+              <Card className="border-0 bg-card/50 backdrop-blur hover:shadow-xl transition-all h-full">
+                <CardContent className="p-6">
+                  <div className="flex items-center justify-between mb-4">
+                    <div className="w-10 h-10 rounded-xl bg-orange-100 dark:bg-orange-900/30 flex items-center justify-center">
+                      <Flame className="w-5 h-5 text-orange-600 dark:text-orange-400" />
+                    </div>
+                  </div>
+                  <p className="text-3xl font-bold text-foreground mb-2">{userData.streak}</p>
+                  <p className="text-sm text-muted-foreground">{t.dashboard.streak}</p>
+                </CardContent>
+              </Card>
+            </motion.div>
+
+            {/* Lessons Card */}
+            <motion.div whileHover={{ y: -4, scale: 1.02 }} transition={{ duration: 0.2 }}>
+              <Card className="border-0 bg-card/50 backdrop-blur hover:shadow-xl transition-all h-full">
+                <CardContent className="p-6">
+                  <div className="flex items-center justify-between mb-4">
+                    <div className="w-10 h-10 rounded-xl bg-emerald-100 dark:bg-emerald-900/30 flex items-center justify-center">
+                      <BookOpen className="w-5 h-5 text-emerald-600 dark:text-emerald-400" />
+                    </div>
+                  </div>
+                  <p className="text-3xl font-bold text-foreground mb-2">{userData.completedLessons}</p>
+                  <p className="text-sm text-muted-foreground">{t.lessons.lesson}</p>
+                </CardContent>
+              </Card>
+            </motion.div>
+
+            {/* Level Card */}
+            <motion.div whileHover={{ y: -4, scale: 1.02 }} transition={{ duration: 0.2 }}>
+              <Card className="border-0 bg-card/50 backdrop-blur hover:shadow-xl transition-all h-full">
+                <CardContent className="p-6">
+                  <div className="flex items-center justify-between mb-4">
+                    <div className="w-10 h-10 rounded-xl bg-purple-100 dark:bg-purple-900/30 flex items-center justify-center">
+                      <Star className="w-5 h-5 text-purple-600 dark:text-purple-400" />
+                    </div>
+                  </div>
+                  <p className="text-3xl font-bold text-foreground mb-2">{userData.level}</p>
+                  <p className="text-sm text-muted-foreground">{t.dashboard.level}</p>
+                </CardContent>
+              </Card>
+            </motion.div>
+          </motion.div>
+
+          {/* Main Content Grid */}
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 lg:gap-8">
             
-            <TabsContent value="classes" className="mt-0">
-              <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-                {classes && classes.length > 0 ? (
-                  classes.slice(0, 6).map((cls) => {
-                    const progress = classProgress?.find(cp => cp.classId === cls._id);
+            {/* Left Column - Tasks/Activity */}
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.5, delay: 0.2 }}
+              className="lg:col-span-2"
+            >
+              {/* Continue Learning Card */}
+              <Card className="border-0 bg-card/50 backdrop-blur shadow-lg">
+                <CardHeader className="pb-6 pt-6 px-6">
+                  <div className="flex items-center justify-between">
+                    <CardTitle className="text-xl font-bold text-foreground">{t.dashboard.yourLearningPath}</CardTitle>
+                    <Link href="/classes">
+                      <Badge variant="outline" className="cursor-pointer hover:bg-accent text-xs">
+                        {t.dashboard.viewAll} <ChevronRight className="w-3 h-3 ml-1" />
+                      </Badge>
+                    </Link>
+                  </div>
+                </CardHeader>
+                <CardContent className="space-y-4 px-6 pb-6">
+                  {classes?.slice(0, 2).map((cls) => {
+                    const cp = classProgress?.find(p => p.classId === cls._id);
+                    const lessonsCompleted = cp?.lessonsCompleted ?? 0;
+                    const totalLessons = cls.totalLessons ?? 5;
+                    const progressPercent = Math.round((lessonsCompleted / totalLessons) * 100);
+                    const statusKey = progressPercent === 100 ? 'completed' : progressPercent > 0 ? 'inProgress' : 'notStarted';
+                    const status = t.dashboard[statusKey];
+                    
                     return (
                       <Link key={cls._id} href={`/classes/${cls._id}`}>
-                        <Card className="border-0 shadow-lg hover:shadow-xl transition-all hover:scale-[1.02] cursor-pointer group">
-                          <CardHeader className="pb-3">
-                            <div className="flex items-center justify-between mb-2">
-                              <span className="text-3xl">{cls.icon}</span>
-                              <Badge variant={progress?.status === 'completed' ? 'default' : 'secondary'} className="gap-1">
-                                {progress?.status === 'completed' ? (
-                                  <>✓ {t.lessons.completed}</>
-                                ) : progress?.starsEarned ? (
-                                  <>{progress.starsEarned}⭐</>
-                                ) : (
-                                  t.courses.start
-                                )}
+                        <motion.div 
+                          className="flex items-center gap-3 p-3 rounded-lg border border-border hover:bg-accent/50 transition-all cursor-pointer group"
+                          whileHover={{ x: 2 }}
+                          transition={{ duration: 0.2 }}
+                        >
+                          <div className="w-10 h-10 rounded-lg bg-linear-to-br from-indigo-500 to-purple-600 flex items-center justify-center shadow-sm shrink-0">
+                            <BookOpen className="w-5 h-5 text-white" />
+                          </div>
+                          <div className="flex-1 min-w-0">
+                            <div className="flex items-center justify-between mb-1">
+                              <h3 className="text-sm font-semibold text-foreground truncate pr-2">{cls.name}</h3>
+                              <Badge 
+                                variant={statusKey === 'completed' ? 'default' : statusKey === 'inProgress' ? 'secondary' : 'outline'}
+                                className={`text-[10px] px-2 py-0 ${statusKey === 'completed' ? 'bg-emerald-500' : ''}`}
+                              >
+                                {status}
                               </Badge>
                             </div>
-                            <CardTitle className="text-lg group-hover:text-emerald-600 dark:group-hover:text-emerald-400 transition-colors">
-                              {cls.name}
-                            </CardTitle>
-                            <CardDescription className="line-clamp-2">
-                              {cls.description}
-                            </CardDescription>
-                          </CardHeader>
-                          <CardContent>
-                            <div className="flex items-center justify-between">
-                              <span className="text-sm font-semibold text-emerald-600 dark:text-emerald-400 flex items-center gap-1">
-                                <Zap className="w-4 h-4" />
-                                {cls.xpReward} XP
+                            <div className="flex items-center gap-2">
+                              <Progress value={progressPercent} className="h-1.5 flex-1" />
+                              <span className="text-[10px] text-muted-foreground whitespace-nowrap">
+                                {lessonsCompleted}/{totalLessons}
                               </span>
-                              <ChevronRight className="w-5 h-5 text-slate-400 group-hover:text-emerald-600 dark:group-hover:text-emerald-400 group-hover:translate-x-1 transition-all" />
                             </div>
-                          </CardContent>
-                        </Card>
+                          </div>
+                          <ChevronRight className="w-4 h-4 text-muted-foreground group-hover:text-foreground transition-colors shrink-0" />
+                        </motion.div>
                       </Link>
                     );
-                  })
-                ) : (
-                  <Card className="border-dashed">
-                    <CardContent className="flex flex-col items-center justify-center h-48">
-                      <p className="text-sm font-semibold text-slate-600 dark:text-slate-400 mb-2">{t.admin.noUsers}</p>
-                      <p className="text-xs text-slate-500">{t.common.loading}</p>
-                    </CardContent>
-                  </Card>
-                )}
-              </div>
-            </TabsContent>
-          </Tabs>
+                  })}
+                  
+                  {(!classes || classes.length === 0) && (
+                    <div className="text-center py-4 text-muted-foreground">
+                      <BookOpen className="w-8 h-8 mx-auto mb-2 opacity-50" />
+                      <p className="text-sm">{t.dashboard.noClassesAvailable}</p>
+                    </div>
+                  )}
+                </CardContent>
+              </Card>
+            </motion.div>
 
-          {/* Quick Links Grid */}
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-            {[
-              { href: '/classes', icon: '📚', label: t.classes.allClasses, color: 'from-blue-500 to-purple-500' },
-              { href: '/profile', icon: '🏆', label: t.achievements.title, color: 'from-amber-500 to-orange-500' },
-              { href: '/dojo/join', icon: '🥋', label: t.dojo.title, color: 'from-emerald-500 to-teal-500' },
-              { href: '/settings', icon: '⚙️', label: t.settings.title, color: 'from-slate-500 to-slate-600' },
-            ].map((link, index) => (
-              <Link key={link.href} href={link.href}>
-                <motion.div
-                  initial={{ opacity: 0, y: 20 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.3, delay: index * 0.1 }}
-                >
-                  <Card className="border-0 shadow-lg hover:shadow-xl transition-all hover:scale-105 cursor-pointer group">
-                    <CardContent className="p-6 text-center">
-                      <div className={`w-16 h-16 mx-auto mb-3 rounded-2xl bg-linear-to-br ${link.color} flex items-center justify-center text-3xl shadow-lg group-hover:scale-110 transition-transform`}>
-                        {link.icon}
+            {/* Right Column - Success Score & Leaderboard */}
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.5, delay: 0.3 }}
+              className="space-y-6"
+            >
+              {/* Success Score */}
+              <Card className="border-0 bg-card/50 backdrop-blur shadow-lg">
+                <CardHeader className="pb-4 pt-6 px-6">
+                  <CardTitle className="text-xl font-bold text-foreground">{t.dashboard.successScore}</CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <div className="flex items-center justify-between py-2">
+                    {/* Circular Progress */}
+                    <div className="relative w-20 h-20">
+                      <svg className="w-full h-full transform -rotate-90">
+                        <circle
+                          cx="40"
+                          cy="40"
+                          r="34"
+                          stroke="currentColor"
+                          strokeWidth="8"
+                          fill="none"
+                          className="text-muted"
+                        />
+                        <circle
+                          cx="40"
+                          cy="40"
+                          r="34"
+                          stroke="currentColor"
+                          strokeWidth="8"
+                          fill="none"
+                          strokeDasharray={`${successScore * 2.136} 213.6`}
+                          strokeLinecap="round"
+                          className="text-indigo-500"
+                        />
+                      </svg>
+                      <div className="absolute inset-0 flex items-center justify-center">
+                        <span className="text-xl font-bold text-foreground">{successScore}%</span>
                       </div>
-                      <span className="text-sm font-semibold text-slate-900 dark:text-white">
-                        {link.label}
-                      </span>
-                    </CardContent>
-                  </Card>
-                </motion.div>
-              </Link>
-            ))}
+                    </div>
+                    <p className="text-xs text-muted-foreground flex-1 pl-3">
+                      {successScore >= 80 ? t.dashboard.amazingWork : successScore >= 50 ? t.dashboard.keepGoing : t.dashboard.practiceMore}
+                    </p>
+                  </div>
+                </CardContent>
+              </Card>
+              {/* Leaderboard */}
+              <Card className="border-0 bg-card/50 backdrop-blur shadow-lg flex flex-col">
+                <CardHeader className="pb-4 pt-6 px-6 shrink-0">
+                  <div className="flex items-center gap-3">
+                    <Trophy className="w-5 h-5 text-amber-500" />
+                    <CardTitle className="text-xl font-bold text-foreground">
+                      {t.dashboard.leaderboard || 'Leaderboard'}
+                    </CardTitle>
+                  </div>
+                </CardHeader>
+                <CardContent className="space-y-3 overflow-y-auto flex-1 max-h-[400px] px-6 pb-6">
+                  {leaderboard?.map((player, index) => {
+                    const isCurrentUser = user?._id === player.userId;
+                    return (
+                      <motion.div
+                        key={player.userId}
+                        initial={{ opacity: 0, x: -20 }}
+                        animate={{ opacity: 1, x: 0 }}
+                        transition={{ duration: 0.3, delay: index * 0.05 }}
+                        className={`flex items-center gap-2 p-2 rounded-lg transition-all ${
+                          isCurrentUser 
+                            ? 'bg-indigo-100 dark:bg-indigo-900/30 border border-indigo-500/50' 
+                            : 'hover:bg-accent/50'
+                        }`}
+                      >
+                        {/* Rank */}
+                        <div className={`flex items-center justify-center w-6 h-6 rounded-full font-bold text-xs shrink-0 ${
+                          index === 0 ? 'bg-amber-500 text-white' :
+                          index === 1 ? 'bg-slate-400 text-white' :
+                          index === 2 ? 'bg-orange-600 text-white' :
+                          'bg-muted text-muted-foreground'
+                        }`}>
+                          {index < 3 ? <Medal className="w-3.5 h-3.5" /> : player.rank}
+                        </div>
+                        
+                        {/* Avatar + Name */}
+                        <div className="flex-1 min-w-0">
+                          <p className="font-semibold text-foreground truncate text-xs">
+                            {player.displayName}
+                            {isCurrentUser && (
+                              <span className="ml-1 text-[10px] text-indigo-600 dark:text-indigo-400">({t.dashboard.you || 'You'})</span>
+                            )}
+                          </p>
+                          <div className="flex items-center gap-1.5 mt-0.5">
+                            <div className="flex items-center gap-0.5 text-[10px] text-muted-foreground">
+                              <Star className="w-2.5 h-2.5 text-purple-500" />
+                              <span>Lv {player.level}</span>
+                            </div>
+                            <span className="text-muted-foreground text-[10px]">•</span>
+                            <div className="flex items-center gap-0.5 text-[10px] text-muted-foreground">
+                              <Zap className="w-2.5 h-2.5 text-amber-500" />
+                              <span>{player.totalXP}</span>
+                            </div>
+                          </div>
+                        </div>
+                        
+                        {/* Streak */}
+                        {player.streak > 0 && (
+                          <div className="flex items-center gap-0.5 px-1.5 py-0.5 rounded-full bg-orange-100 dark:bg-orange-900/30 shrink-0">
+                            <Flame className="w-2.5 h-2.5 text-orange-500" />
+                            <span className="text-[10px] font-semibold text-orange-600 dark:text-orange-400">{player.streak}</span>
+                          </div>
+                        )}
+                      </motion.div>
+                    );
+                  })}
+                  
+                  {(!leaderboard || leaderboard.length === 0) && (
+                    <div className="text-center py-4 text-muted-foreground">
+                      <Trophy className="w-8 h-8 mx-auto mb-2 opacity-50" />
+                      <p className="text-xs">No players yet</p>
+                    </div>
+                  )}
+                  
+                  {/* View full leaderboard link */}
+                  <Link href="/profile" className="block mt-2">
+                    <motion.div
+                      className="flex items-center justify-center gap-1.5 p-2 rounded-lg bg-linear-to-r from-indigo-500/10 to-purple-500/10 hover:from-indigo-500/20 hover:to-purple-500/20 border border-indigo-500/20 transition-all cursor-pointer group"
+                      whileHover={{ scale: 1.02 }}
+                      transition={{ duration: 0.2 }}
+                    >
+                      <Trophy className="w-3 h-3 text-indigo-600 dark:text-indigo-400" />
+                      <span className="text-xs font-medium text-indigo-600 dark:text-indigo-400">View Your Profile</span>
+                      <ChevronRight className="w-3 h-3 text-indigo-600 dark:text-indigo-400 group-hover:translate-x-1 transition-transform" />
+                    </motion.div>
+                  </Link>
+                </CardContent>
+              </Card>
+            </motion.div>
           </div>
         </div>
       </main>

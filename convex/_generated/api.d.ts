@@ -9,6 +9,7 @@
  */
 
 import type * as adminSetup from "../adminSetup.js";
+import type * as auth from "../auth.js";
 import type * as functions from "../functions.js";
 import type * as http from "../http.js";
 import type * as internal_ from "../internal.js";
@@ -24,6 +25,7 @@ import type {
 
 declare const fullApi: ApiFromModules<{
   adminSetup: typeof adminSetup;
+  auth: typeof auth;
   functions: typeof functions;
   http: typeof http;
   internal: typeof internal_;

@@ -3,6 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
+import { Medal } from "lucide-react";
 
 interface Student {
   id: string;
@@ -60,16 +61,16 @@ export default function ClassPage({ params }: { params: { id: string } }) {
     },
   ]);
 
-  const getMedalEmoji = (position: number) => {
+  const getMedalIcon = (position: number) => {
     switch (position) {
       case 1:
-        return "🥇";
+        return <Medal className="w-5 h-5 text-amber-500" />;
       case 2:
-        return "🥈";
+        return <Medal className="w-5 h-5 text-slate-400" />;
       case 3:
-        return "🥉";
+        return <Medal className="w-5 h-5 text-orange-600" />;
       default:
-        return "•";
+        return <span className="text-muted-foreground">•</span>;
     }
   };
 
@@ -130,8 +131,8 @@ export default function ClassPage({ params }: { params: { id: string } }) {
               >
                 <div className="flex items-center gap-4 flex-1">
                   {/* Position */}
-                  <div className="text-2xl font-bold text-foreground w-12 text-center">
-                    {getMedalEmoji(student.position)}
+                  <div className="text-2xl font-bold text-foreground w-12 text-center flex items-center justify-center">
+                    {getMedalIcon(student.position)}
                   </div>
 
                   {/* Student Info */}

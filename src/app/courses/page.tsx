@@ -243,8 +243,8 @@ export default function CoursesPage() {
   };
 
   return (
-    <div className="min-h-screen bg-slate-900 p-6">
-      <div className="max-w-7xl mx-auto">
+    <div className="min-h-screen bg-slate-900 p-8">
+      <div className="space-y-8">
         {/* Header */}
         <div className="mb-8">
           <div className="flex items-center gap-3 mb-4">
@@ -293,7 +293,7 @@ export default function CoursesPage() {
 
         {/* Main Courses Grid */}
         <div className="mb-12">
-          <h2 className="text-lg font-bold text-white mb-4 flex items-center gap-2">
+          <h2 className="text-lg font-bold text-white mb-6 flex items-center gap-2">
             <Zap className="w-5 h-5 text-yellow-400" />
             Your Courses
           </h2>

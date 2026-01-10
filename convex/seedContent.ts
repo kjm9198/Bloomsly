@@ -1160,3 +1160,357 @@ export const seedCourses = mutation({
   },
 });
 
+// ============================================
+// Seed Complete Class Lessons with Block Puzzles
+// ============================================
+export const seedCompleteLessons = mutation({
+  args: {},
+  async handler(ctx) {
+    // Get the "Introduction to Programming" class
+    const introClass = await ctx.db
+      .query("classes")
+      .filter((q) => q.eq(q.field("order"), 1))
+      .first();
+
+    if (!introClass) {
+      return { status: "error", reason: "Classes not found. Run seedClasses first." };
+    }
+
+    // Get the "Variables & Data Types" class
+    const variablesClass = await ctx.db
+      .query("classes")
+      .filter((q) => q.eq(q.field("order"), 2))
+      .first();
+
+    // Complete lessons for Introduction to Programming
+    const introCompleteLessons = [
+      // Block Puzzle Quiz at the end of the class
+      {
+        classId: introClass._id,
+        title: {
+          en: "🧩 Code Arrangement Challenge",
+          vi: "🧩 Thử thách Sắp xếp Code",
+          pl: "🧩 Wyzwanie Układania Kodu",
+        },
+        description: {
+          en: "Put the code blocks in the correct order to complete the programs",
+          vi: "Đặt các khối code theo đúng thứ tự để hoàn thành chương trình",
+          pl: "Ułóż bloki kodu we właściwej kolejności, aby ukończyć programy",
+        },
+        type: "block_puzzle" as const,
+        order: 10, // At the end of the class
+        estimatedMinutes: 10,
+        xpReward: 75,
+        blockPuzzleQuestions: [
+          {
+            id: "bp1",
+            title: {
+              en: "Hello World Program",
+              vi: "Chương trình Hello World",
+              pl: "Program Hello World",
+            },
+            instruction: {
+              en: "Arrange the code to create a proper Hello World program",
+              vi: "Sắp xếp code để tạo chương trình Hello World đúng",
+              pl: "Ułóż kod, aby stworzyć poprawny program Hello World",
+            },
+            blocks: [
+              { id: "b1", code: "# My first program", correctOrder: 1 },
+              { id: "b2", code: "print(\"Hello, World!\")", correctOrder: 2 },
+              { id: "b3", code: "print(\"Welcome to coding!\")", correctOrder: 3 },
+            ],
+            explanation: {
+              en: "Comments come first, then we print messages in order. Code runs from top to bottom!",
+              vi: "Chú thích đến trước, sau đó chúng ta in thông báo theo thứ tự. Code chạy từ trên xuống dưới!",
+              pl: "Komentarze są pierwsze, potem wypisujemy wiadomości po kolei. Kod wykonuje się od góry do dołu!",
+            },
+            points: 25,
+          },
+          {
+            id: "bp2",
+            title: {
+              en: "Variable Assignment",
+              vi: "Gán Biến",
+              pl: "Przypisanie Zmiennej",
+            },
+            instruction: {
+              en: "Arrange the code to create a variable and use it",
+              vi: "Sắp xếp code để tạo biến và sử dụng nó",
+              pl: "Ułóż kod, aby utworzyć zmienną i jej użyć",
+            },
+            blocks: [
+              { id: "b1", code: "name = \"Alice\"", correctOrder: 1 },
+              { id: "b2", code: "age = 15", correctOrder: 2 },
+              { id: "b3", code: "print(name)", correctOrder: 3 },
+              { id: "b4", code: "print(age)", correctOrder: 4 },
+            ],
+            explanation: {
+              en: "First we create variables by assigning values, then we can use them with print()!",
+              vi: "Đầu tiên chúng ta tạo biến bằng cách gán giá trị, sau đó có thể sử dụng chúng với print()!",
+              pl: "Najpierw tworzymy zmienne przez przypisanie wartości, potem możemy ich użyć z print()!",
+            },
+            points: 25,
+          },
+          {
+            id: "bp3",
+            title: {
+              en: "Simple Calculation",
+              vi: "Tính toán Đơn giản",
+              pl: "Proste Obliczenie",
+            },
+            instruction: {
+              en: "Arrange the code to calculate and display the sum",
+              vi: "Sắp xếp code để tính toán và hiển thị tổng",
+              pl: "Ułóż kod, aby obliczyć i wyświetlić sumę",
+            },
+            blocks: [
+              { id: "b1", code: "a = 5", correctOrder: 1 },
+              { id: "b2", code: "b = 3", correctOrder: 2 },
+              { id: "b3", code: "result = a + b", correctOrder: 3 },
+              { id: "b4", code: "print(result)", correctOrder: 4 },
+            ],
+            explanation: {
+              en: "We define variables first, then calculate using them, and finally display the result!",
+              vi: "Chúng ta định nghĩa biến trước, sau đó tính toán sử dụng chúng, và cuối cùng hiển thị kết quả!",
+              pl: "Najpierw definiujemy zmienne, potem obliczamy używając ich, i na końcu wyświetlamy wynik!",
+            },
+            points: 25,
+          },
+          {
+            id: "bp4",
+            title: {
+              en: "User Greeting",
+              vi: "Chào người dùng",
+              pl: "Powitanie Użytkownika",
+            },
+            instruction: {
+              en: "Arrange the code to greet a user",
+              vi: "Sắp xếp code để chào người dùng",
+              pl: "Ułóż kod, aby powitać użytkownika",
+            },
+            blocks: [
+              { id: "b1", code: "# Welcome program", correctOrder: 1 },
+              { id: "b2", code: "username = \"Sproutly Student\"", correctOrder: 2 },
+              { id: "b3", code: "greeting = \"Hello, \" + username", correctOrder: 3 },
+              { id: "b4", code: "print(greeting)", correctOrder: 4 },
+              { id: "b5", code: "print(\"Enjoy learning!\")", correctOrder: 5 },
+            ],
+            explanation: {
+              en: "We start with a comment, create the username, combine strings, then print messages in order!",
+              vi: "Chúng ta bắt đầu với chú thích, tạo tên người dùng, kết hợp chuỗi, sau đó in thông báo theo thứ tự!",
+              pl: "Zaczynamy od komentarza, tworzymy nazwę użytkownika, łączymy ciągi, potem wypisujemy wiadomości po kolei!",
+            },
+            points: 25,
+          },
+        ],
+      },
+    ];
+
+    // Add lessons for Variables & Data Types class if it exists
+    const variablesLessons = variablesClass ? [
+      {
+        classId: variablesClass._id,
+        title: {
+          en: "Understanding Variables",
+          vi: "Hiểu về Biến",
+          pl: "Zrozumienie Zmiennych",
+        },
+        description: {
+          en: "Learn what variables are and how to use them",
+          vi: "Tìm hiểu biến là gì và cách sử dụng chúng",
+          pl: "Dowiedz się czym są zmienne i jak ich używać",
+        },
+        type: "theory" as const,
+        order: 1,
+        estimatedMinutes: 8,
+        xpReward: 30,
+        content: {
+          en: "# Understanding Variables\\n\\nA variable is like a labeled box that stores information.\\n\\n## Creating Variables\\n\\n```python\\nmessage = \\\"Hello\\\"\\ncount = 42\\nprice = 9.99\\nis_active = True\\n```\\n\\n## Key Points\\n\\n- Variables store values\\n- Use meaningful names\\n- Values can change\\n- Python figures out the type automatically",
+          vi: "# Hiểu về Biến\\n\\nBiến giống như một hộp có nhãn lưu trữ thông tin.\\n\\n## Tạo Biến\\n\\n```python\\nmessage = \\\"Hello\\\"\\ncount = 42\\nprice = 9.99\\nis_active = True\\n```",
+          pl: "# Zrozumienie Zmiennych\\n\\nZmienna jest jak pudełko z etykietą, które przechowuje informacje.\\n\\n## Tworzenie Zmiennych\\n\\n```python\\nmessage = \\\"Hello\\\"\\ncount = 42\\nprice = 9.99\\nis_active = True\\n```",
+        },
+      },
+      {
+        classId: variablesClass._id,
+        title: {
+          en: "Data Types",
+          vi: "Kiểu Dữ liệu",
+          pl: "Typy Danych",
+        },
+        description: {
+          en: "Explore different types of data in programming",
+          vi: "Khám phá các loại dữ liệu khác nhau trong lập trình",
+          pl: "Poznaj różne typy danych w programowaniu",
+        },
+        type: "theory" as const,
+        order: 2,
+        estimatedMinutes: 10,
+        xpReward: 35,
+        content: {
+          en: "# Data Types\\n\\n## Common Types\\n\\n- **String**: Text in quotes \\\"hello\\\"\\n- **Integer**: Whole numbers 42\\n- **Float**: Decimal numbers 3.14\\n- **Boolean**: True or False\\n\\n## Checking Types\\n\\n```python\\ntype(\\\"hello\\\")  # str\\ntype(42)      # int\\ntype(3.14)    # float\\ntype(True)    # bool\\n```",
+          vi: "# Kiểu Dữ liệu\\n\\n## Các Kiểu Phổ biến\\n\\n- **String**: Văn bản trong ngoặc kép\\n- **Integer**: Số nguyên\\n- **Float**: Số thập phân\\n- **Boolean**: Đúng hoặc Sai",
+          pl: "# Typy Danych\\n\\n## Popularne Typy\\n\\n- **String**: Tekst w cudzysłowie\\n- **Integer**: Liczby całkowite\\n- **Float**: Liczby dziesiętne\\n- **Boolean**: Prawda lub Fałsz",
+        },
+      },
+      {
+        classId: variablesClass._id,
+        title: {
+          en: "Working with Strings",
+          vi: "Làm việc với Chuỗi",
+          pl: "Praca z Ciągami",
+        },
+        description: {
+          en: "Learn to manipulate text in your programs",
+          vi: "Học cách xử lý văn bản trong chương trình của bạn",
+          pl: "Naucz się manipulować tekstem w swoich programach",
+        },
+        type: "theory" as const,
+        order: 3,
+        estimatedMinutes: 8,
+        xpReward: 30,
+        content: {
+          en: "# Working with Strings\\n\\n## Creating Strings\\n\\n```python\\nsingle = 'Hello'\\ndouble = \\\"World\\\"\\nmulti = '''Multiple\\nlines'''\\n```\\n\\n## String Operations\\n\\n```python\\nfirst = \\\"Hello\\\"\\nsecond = \\\"World\\\"\\ncombined = first + \\\" \\\" + second\\nprint(combined)  # Hello World\\n```",
+          vi: "# Làm việc với Chuỗi\\n\\n## Tạo Chuỗi\\n\\n```python\\nsingle = 'Hello'\\ndouble = \\\"World\\\"\\n```",
+          pl: "# Praca z Ciągami\\n\\n## Tworzenie Ciągów\\n\\n```python\\nsingle = 'Hello'\\ndouble = \\\"World\\\"\\n```",
+        },
+      },
+      {
+        classId: variablesClass._id,
+        title: {
+          en: "🧩 Variables Block Challenge",
+          vi: "🧩 Thử thách Khối Biến",
+          pl: "🧩 Wyzwanie Blokowe Zmiennych",
+        },
+        description: {
+          en: "Test your understanding by arranging code blocks",
+          vi: "Kiểm tra hiểu biết của bạn bằng cách sắp xếp các khối code",
+          pl: "Sprawdź swoje zrozumienie układając bloki kodu",
+        },
+        type: "block_puzzle" as const,
+        order: 10,
+        estimatedMinutes: 12,
+        xpReward: 80,
+        blockPuzzleQuestions: [
+          {
+            id: "vbp1",
+            title: {
+              en: "String Concatenation",
+              vi: "Nối Chuỗi",
+              pl: "Łączenie Ciągów",
+            },
+            instruction: {
+              en: "Arrange the code to combine strings correctly",
+              vi: "Sắp xếp code để kết hợp chuỗi đúng cách",
+              pl: "Ułóż kod, aby poprawnie połączyć ciągi",
+            },
+            blocks: [
+              { id: "b1", code: "first_name = \"John\"", correctOrder: 1 },
+              { id: "b2", code: "last_name = \"Doe\"", correctOrder: 2 },
+              { id: "b3", code: "full_name = first_name + \" \" + last_name", correctOrder: 3 },
+              { id: "b4", code: "print(full_name)", correctOrder: 4 },
+            ],
+            explanation: {
+              en: "Define both name parts first, then combine them with the + operator, and finally print!",
+              vi: "Định nghĩa cả hai phần tên trước, sau đó kết hợp chúng với toán tử +, và cuối cùng in ra!",
+              pl: "Najpierw zdefiniuj obie części imienia, potem połącz je operatorem +, i na końcu wypisz!",
+            },
+            points: 25,
+          },
+          {
+            id: "vbp2",
+            title: {
+              en: "Type Conversion",
+              vi: "Chuyển đổi Kiểu",
+              pl: "Konwersja Typów",
+            },
+            instruction: {
+              en: "Arrange the code to convert and display a number with text",
+              vi: "Sắp xếp code để chuyển đổi và hiển thị số với văn bản",
+              pl: "Ułóż kod, aby przekonwertować i wyświetlić liczbę z tekstem",
+            },
+            blocks: [
+              { id: "b1", code: "age = 15", correctOrder: 1 },
+              { id: "b2", code: "message = \"I am \" + str(age) + \" years old\"", correctOrder: 2 },
+              { id: "b3", code: "print(message)", correctOrder: 3 },
+            ],
+            explanation: {
+              en: "First assign the number, then convert it to string with str() when combining with text!",
+              vi: "Đầu tiên gán số, sau đó chuyển nó thành chuỗi với str() khi kết hợp với văn bản!",
+              pl: "Najpierw przypisz liczbę, potem przekonwertuj ją na ciąg z str() przy łączeniu z tekstem!",
+            },
+            points: 25,
+          },
+          {
+            id: "vbp3",
+            title: {
+              en: "Multiple Variables",
+              vi: "Nhiều Biến",
+              pl: "Wiele Zmiennych",
+            },
+            instruction: {
+              en: "Arrange the code to create and use multiple variables",
+              vi: "Sắp xếp code để tạo và sử dụng nhiều biến",
+              pl: "Ułóż kod, aby utworzyć i użyć wielu zmiennych",
+            },
+            blocks: [
+              { id: "b1", code: "x = 10", correctOrder: 1 },
+              { id: "b2", code: "y = 20", correctOrder: 2 },
+              { id: "b3", code: "z = x + y", correctOrder: 3 },
+              { id: "b4", code: "print(\"Sum:\", z)", correctOrder: 4 },
+              { id: "b5", code: "print(\"Average:\", z / 2)", correctOrder: 5 },
+            ],
+            explanation: {
+              en: "Define all variables first, calculate with them, then display results in order!",
+              vi: "Định nghĩa tất cả biến trước, tính toán với chúng, sau đó hiển thị kết quả theo thứ tự!",
+              pl: "Najpierw zdefiniuj wszystkie zmienne, oblicz z nimi, potem wyświetl wyniki po kolei!",
+            },
+            points: 25,
+          },
+          {
+            id: "vbp4",
+            title: {
+              en: "Boolean Logic",
+              vi: "Logic Boolean",
+              pl: "Logika Boolowska",
+            },
+            instruction: {
+              en: "Arrange the code to check if a number is positive",
+              vi: "Sắp xếp code để kiểm tra xem số có dương không",
+              pl: "Ułóż kod, aby sprawdzić czy liczba jest dodatnia",
+            },
+            blocks: [
+              { id: "b1", code: "number = 5", correctOrder: 1 },
+              { id: "b2", code: "is_positive = number > 0", correctOrder: 2 },
+              { id: "b3", code: "print(\"Is positive:\", is_positive)", correctOrder: 3 },
+            ],
+            explanation: {
+              en: "First define the number, then create a boolean by comparing, and print the result!",
+              vi: "Đầu tiên định nghĩa số, sau đó tạo boolean bằng cách so sánh, và in kết quả!",
+              pl: "Najpierw zdefiniuj liczbę, potem utwórz boolean przez porównanie, i wypisz wynik!",
+            },
+            points: 25,
+          },
+        ],
+      },
+    ] : [];
+
+    // Insert all lessons
+    let insertedCount = 0;
+
+    for (const lesson of introCompleteLessons) {
+      await ctx.db.insert("lessons", lesson);
+      insertedCount++;
+    }
+
+    for (const lesson of variablesLessons) {
+      await ctx.db.insert("lessons", lesson);
+      insertedCount++;
+    }
+
+    return { 
+      status: "success", 
+      count: insertedCount,
+      message: `Created ${insertedCount} complete lessons with block puzzles` 
+    };
+  },
+});

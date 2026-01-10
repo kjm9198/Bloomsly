@@ -141,6 +141,7 @@ export default defineSchema({
       v.literal("python_challenge"), // Grid robot game!
       v.literal("quiz"),
       v.literal("project"),
+      v.literal("block_puzzle"), // Drag-and-drop code block arrangement
       // DEPRECATED: Old types kept for migration
       v.literal("exercise"),
       v.literal("code_along")
@@ -196,6 +197,20 @@ export default defineSchema({
         vi: v.string(),
         pl: v.string(),
       })),
+      points: v.number(),
+    }))),
+    
+    // For block_puzzle lessons - code block arrangement questions
+    blockPuzzleQuestions: v.optional(v.array(v.object({
+      id: v.string(),
+      title: v.object({ en: v.string(), vi: v.string(), pl: v.string() }),
+      instruction: v.object({ en: v.string(), vi: v.string(), pl: v.string() }),
+      blocks: v.array(v.object({
+        id: v.string(),
+        code: v.string(),
+        correctOrder: v.number(),
+      })),
+      explanation: v.object({ en: v.string(), vi: v.string(), pl: v.string() }),
       points: v.number(),
     }))),
   })
@@ -467,4 +482,46 @@ export default defineSchema({
   })
     .index("by_user", ["userId"])
     .index("by_user_class", ["userId", "classId"]),
+
+  // ============================================
+  // Game Level Progress (Code Playground)
+  // Persists completed levels, stars, XP for users
+  // ============================================
+  gameLevelProgress: defineTable({
+    userId: v.id("users"),
+    gameId: v.string(), // e.g., "code-playground"
+    levelId: v.string(), // e.g., "level-1-1"
+    
+    completed: v.boolean(),
+    stars: v.number(), // 0-3 stars
+    moves: v.optional(v.number()), // Number of moves used
+    isOptimal: v.boolean(), // Whether they achieved optimal solution
+    xpEarned: v.number(), // Total XP earned for this level
+    
+    bestMoves: v.optional(v.number()), // Best (lowest) moves achieved
+    bestStars: v.number(), // Best stars achieved
+    attempts: v.number(), // Number of attempts
+    
+    completedAt: v.number(),
+    lastAttemptAt: v.number(),
+  })
+    .index("by_user", ["userId"])
+    .index("by_user_game", ["userId", "gameId"])
+    .index("by_user_game_level", ["userId", "gameId", "levelId"]),
+
+  // ============================================
+  // User Achievements
+  // Tracks unlocked achievements for badges
+  // ============================================
+  userAchievements: defineTable({
+    userId: v.id("users"),
+    achievementId: v.string(), // e.g., "first-star", "10-stars", "speed-demon"
+    unlockedAt: v.number(),
+    metadata: v.optional(v.object({
+      value: v.optional(v.number()), // e.g., number of stars when unlocked
+      levelId: v.optional(v.string()), // level where it was unlocked
+    })),
+  })
+    .index("by_user", ["userId"])
+    .index("by_user_achievement", ["userId", "achievementId"]),
 });

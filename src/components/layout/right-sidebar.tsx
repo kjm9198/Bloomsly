@@ -2,6 +2,7 @@
 
 import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
 import { useCurrentUser, useProgress } from '@/hooks/use-current-user';
+import { BookOpen } from 'lucide-react';
 
 export function RightSidebar() {
   const { user } = useCurrentUser();
@@ -70,8 +71,8 @@ export function RightSidebar() {
               </div>
             ))}
           </div>
-          <p className="text-xs text-muted-foreground mt-4 text-center">
-            Start learning to track your activity! 📚
+          <p className="text-xs text-muted-foreground mt-4 text-center flex items-center justify-center gap-1">
+            <BookOpen className="w-3 h-3" /> Start learning to track your activity!
           </p>
         </CardContent>
       </Card>

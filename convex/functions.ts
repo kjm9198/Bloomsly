@@ -1,5 +1,6 @@
 import { query, mutation } from "./_generated/server";
 import { v } from "convex/values";
+import { getCurrentAuthUser } from "./auth";
 
 // Type for interface language
 type InterfaceLanguage = "en" | "vi" | "pl";
@@ -140,11 +141,13 @@ export const createOrUpdateUser = mutation({
 
 export const updateInterfaceLanguage = mutation({
   args: {
-    userId: v.id("users"),
     language: v.union(v.literal("en"), v.literal("vi"), v.literal("pl")),
   },
   async handler(ctx, args) {
-    await ctx.db.patch(args.userId, {
+    // SECURITY: Derive userId from auth token, never trust client
+    const user = await getCurrentAuthUser(ctx);
+    
+    await ctx.db.patch(user._id, {
       interfaceLanguage: args.language,
     });
   },
@@ -414,12 +417,15 @@ export const initializeUserProgress = mutation({
 
 export const completeLesson = mutation({
   args: {
-    userId: v.id("users"),
     lessonId: v.id("lessons"),
     score: v.optional(v.number()),
     timeSpentSeconds: v.number(),
   },
   async handler(ctx, args) {
+    // SECURITY: Derive userId from auth token, never trust client
+    const currentUser = await getCurrentAuthUser(ctx);
+    const userId = currentUser._id;
+    
     const lesson = await ctx.db.get(args.lessonId);
     if (!lesson) throw new Error("Lesson not found");
 
@@ -427,7 +433,7 @@ export const completeLesson = mutation({
     const lessonProgress = await ctx.db
       .query("lessonProgress")
       .withIndex("by_user_lesson", (q) => 
-        q.eq("userId", args.userId).eq("lessonId", args.lessonId)
+        q.eq("userId", userId).eq("lessonId", args.lessonId)
       )
       .first();
 
@@ -444,7 +450,7 @@ export const completeLesson = mutation({
       });
     } else {
       await ctx.db.insert("lessonProgress", {
-        userId: args.userId,
+        userId: userId,
         lessonId: args.lessonId,
         classId: lesson.classId, // Optional, may be undefined for new lessons
         courseId: lesson.courseId, // Optional, for new lessons
@@ -459,7 +465,7 @@ export const completeLesson = mutation({
     }
 
     // Update user's total XP and streak
-    const user = await ctx.db.get(args.userId);
+    const user = await ctx.db.get(userId);
     if (user) {
       const today = new Date().toISOString().split('T')[0];
       const yesterday = new Date(Date.now() - 86400000).toISOString().split('T')[0];
@@ -471,7 +477,7 @@ export const completeLesson = mutation({
         newStreak = 1;
       }
 
-      await ctx.db.patch(args.userId, {
+      await ctx.db.patch(userId, {
         progress: {
           ...user.progress,
           totalXP: user.progress.totalXP + xpEarned,
@@ -487,7 +493,7 @@ export const completeLesson = mutation({
       const classProgress = await ctx.db
         .query("classProgress")
         .withIndex("by_user_class", (q) => 
-          q.eq("userId", args.userId).eq("classId", lesson.classId!)
+          q.eq("userId", userId).eq("classId", lesson.classId!)
         )
         .first();
 
@@ -495,7 +501,7 @@ export const completeLesson = mutation({
         // Get all lesson progress for this class by filtering
         const allUserProgress = await ctx.db
           .query("lessonProgress")
-          .withIndex("by_user", (q) => q.eq("userId", args.userId))
+          .withIndex("by_user", (q) => q.eq("userId", userId))
           .collect();
         
         const lessonsInClass = allUserProgress.filter(
@@ -1209,5 +1215,424 @@ export const adminRevokeAllGameAccess = mutation({
     }
 
     return { success: true, deletedCount: accessEntries.length };
+  },
+});
+
+// ============================================
+// Game Level Progress
+// ============================================
+
+// Get all game progress for a user
+export const getUserGameProgress = query({
+  args: {
+    gameId: v.string(),
+  },
+  async handler(ctx, args) {
+    const identity = await ctx.auth.getUserIdentity();
+    if (!identity) return [];
+
+    const user = await ctx.db
+      .query("users")
+      .withIndex("by_clerkId", (q) => q.eq("clerkId", identity.subject))
+      .first();
+
+    if (!user) return [];
+
+    return await ctx.db
+      .query("gameLevelProgress")
+      .withIndex("by_user_game", (q) => 
+        q.eq("userId", user._id).eq("gameId", args.gameId)
+      )
+      .collect();
+  },
+});
+
+// Save game level completion
+export const saveGameLevelProgress = mutation({
+  args: {
+    gameId: v.string(),
+    levelId: v.string(),
+    stars: v.number(),
+    moves: v.optional(v.number()),
+    isOptimal: v.boolean(),
+    xpEarned: v.number(),
+  },
+  async handler(ctx, args) {
+    const identity = await ctx.auth.getUserIdentity();
+    if (!identity) throw new Error("Not authenticated");
+
+    const user = await ctx.db
+      .query("users")
+      .withIndex("by_clerkId", (q) => q.eq("clerkId", identity.subject))
+      .first();
+
+    if (!user) throw new Error("User not found");
+
+    const now = Date.now();
+
+    // Check for existing progress
+    const existing = await ctx.db
+      .query("gameLevelProgress")
+      .withIndex("by_user_game_level", (q) => 
+        q.eq("userId", user._id).eq("gameId", args.gameId).eq("levelId", args.levelId)
+      )
+      .first();
+
+    let additionalXP = args.xpEarned;
+    let newStarsEarned = args.stars;
+
+    if (existing) {
+      // Only add XP if this is better performance OR first completion
+      // Don't give double XP for replaying levels
+      const improvedStars = args.stars > existing.bestStars;
+      const improvedMoves = args.moves !== undefined && 
+        (existing.bestMoves === undefined || args.moves < existing.bestMoves);
+      
+      // Calculate additional XP based on improvement
+      if (improvedStars || improvedMoves) {
+        // Give bonus XP for improvement (25% of base)
+        additionalXP = Math.floor(args.xpEarned * 0.25);
+      } else {
+        // No additional XP for replay without improvement
+        additionalXP = 0;
+      }
+
+      // Update with best stats
+      await ctx.db.patch(existing._id, {
+        completed: true,
+        stars: args.stars,
+        moves: args.moves,
+        isOptimal: args.isOptimal || existing.isOptimal,
+        xpEarned: existing.xpEarned + additionalXP,
+        bestMoves: args.moves !== undefined 
+          ? (existing.bestMoves !== undefined ? Math.min(existing.bestMoves, args.moves) : args.moves)
+          : existing.bestMoves,
+        bestStars: Math.max(existing.bestStars, args.stars),
+        attempts: existing.attempts + 1,
+        lastAttemptAt: now,
+      });
+
+      newStarsEarned = Math.max(0, args.stars - existing.bestStars);
+    } else {
+      // First time completing this level
+      await ctx.db.insert("gameLevelProgress", {
+        userId: user._id,
+        gameId: args.gameId,
+        levelId: args.levelId,
+        completed: true,
+        stars: args.stars,
+        moves: args.moves,
+        isOptimal: args.isOptimal,
+        xpEarned: args.xpEarned,
+        bestMoves: args.moves,
+        bestStars: args.stars,
+        attempts: 1,
+        completedAt: now,
+        lastAttemptAt: now,
+      });
+    }
+
+    // Update user's total XP
+    if (additionalXP > 0) {
+      const today = new Date().toISOString().split('T')[0];
+      const yesterday = new Date(Date.now() - 86400000).toISOString().split('T')[0];
+      
+      let newStreak = user.progress.currentStreak;
+      if (user.progress.lastActiveDate === yesterday) {
+        newStreak += 1;
+      } else if (user.progress.lastActiveDate !== today) {
+        newStreak = 1;
+      }
+
+      // Calculate new level based on XP thresholds
+      const newTotalXP = user.progress.totalXP + additionalXP;
+      const newLevel = calculateLevel(newTotalXP);
+
+      await ctx.db.patch(user._id, {
+        progress: {
+          ...user.progress,
+          totalXP: newTotalXP,
+          currentLevel: newLevel,
+          currentStreak: newStreak,
+          longestStreak: Math.max(user.progress.longestStreak, newStreak),
+          lastActiveDate: today,
+        },
+      });
+    }
+
+    // Check and award achievements
+    await checkAndAwardAchievements(ctx, user._id, args.gameId);
+
+    return { 
+      success: true, 
+      xpAdded: additionalXP,
+      newStarsEarned,
+    };
+  },
+});
+
+// Helper to calculate user level from XP
+function calculateLevel(totalXP: number): number {
+  // Level thresholds: each level requires more XP
+  // Level 1: 0 XP, Level 2: 100 XP, Level 3: 300 XP, Level 4: 600 XP, etc.
+  const thresholds = [0, 100, 300, 600, 1000, 1500, 2100, 2800, 3600, 4500, 5500, 6600, 7800, 9100, 10500];
+  let level = 1;
+  for (let i = 0; i < thresholds.length; i++) {
+    if (totalXP >= thresholds[i]) {
+      level = i + 1;
+    }
+  }
+  return level;
+}
+
+// Achievement definitions
+const ACHIEVEMENTS = [
+  { id: "first-star", name: "First Star", description: "Earn your first star", condition: (stars: number) => stars >= 1 },
+  { id: "10-stars", name: "Star Collector", description: "Collect 10 stars", condition: (stars: number) => stars >= 10 },
+  { id: "25-stars", name: "Star Master", description: "Collect 25 stars", condition: (stars: number) => stars >= 25 },
+  { id: "50-stars", name: "Star Legend", description: "Collect 50 stars", condition: (stars: number) => stars >= 50 },
+  { id: "100-stars", name: "Star Champion", description: "Collect 100 stars", condition: (stars: number) => stars >= 100 },
+  { id: "first-level", name: "First Steps", description: "Complete your first level", condition: (levels: number) => levels >= 1 },
+  { id: "5-levels", name: "Getting Started", description: "Complete 5 levels", condition: (levels: number) => levels >= 5 },
+  { id: "10-levels", name: "On a Roll", description: "Complete 10 levels", condition: (levels: number) => levels >= 10 },
+  { id: "25-levels", name: "Level Master", description: "Complete 25 levels", condition: (levels: number) => levels >= 25 },
+  { id: "first-optimal", name: "Efficiency Expert", description: "Complete a level with optimal moves", condition: (optimal: number) => optimal >= 1 },
+  { id: "5-optimal", name: "Optimization Pro", description: "Complete 5 levels with optimal moves", condition: (optimal: number) => optimal >= 5 },
+  { id: "first-perfect", name: "Perfect Score", description: "Get 3 stars with optimal moves", condition: (perfect: number) => perfect >= 1 },
+];
+
+// Check and award achievements
+async function checkAndAwardAchievements(
+  ctx: any, 
+  userId: any, 
+  gameId: string
+) {
+  // Get all user's game progress
+  const allProgress = await ctx.db
+    .query("gameLevelProgress")
+    .withIndex("by_user_game", (q: any) => 
+      q.eq("userId", userId).eq("gameId", gameId)
+    )
+    .collect();
+
+  // Calculate stats
+  const totalStars = allProgress.reduce((sum: number, p: any) => sum + p.bestStars, 0);
+  const completedLevels = allProgress.filter((p: any) => p.completed).length;
+  const optimalLevels = allProgress.filter((p: any) => p.isOptimal).length;
+  const perfectLevels = allProgress.filter((p: any) => p.bestStars === 3 && p.isOptimal).length;
+
+  // Get existing achievements
+  const existingAchievements = await ctx.db
+    .query("userAchievements")
+    .withIndex("by_user", (q: any) => q.eq("userId", userId))
+    .collect();
+
+  const existingIds = new Set(existingAchievements.map((a: any) => a.achievementId));
+
+  // Check star achievements
+  const starAchievements = ["first-star", "10-stars", "25-stars", "50-stars", "100-stars"];
+  for (const achId of starAchievements) {
+    if (!existingIds.has(achId)) {
+      const achievement = ACHIEVEMENTS.find(a => a.id === achId);
+      if (achievement && achievement.condition(totalStars)) {
+        await ctx.db.insert("userAchievements", {
+          userId,
+          achievementId: achId,
+          unlockedAt: Date.now(),
+          metadata: { value: totalStars },
+        });
+      }
+    }
+  }
+
+  // Check level achievements
+  const levelAchievements = ["first-level", "5-levels", "10-levels", "25-levels"];
+  for (const achId of levelAchievements) {
+    if (!existingIds.has(achId)) {
+      const achievement = ACHIEVEMENTS.find(a => a.id === achId);
+      if (achievement && achievement.condition(completedLevels)) {
+        await ctx.db.insert("userAchievements", {
+          userId,
+          achievementId: achId,
+          unlockedAt: Date.now(),
+          metadata: { value: completedLevels },
+        });
+      }
+    }
+  }
+
+  // Check optimal achievements
+  const optimalAchievements = ["first-optimal", "5-optimal"];
+  for (const achId of optimalAchievements) {
+    if (!existingIds.has(achId)) {
+      const achievement = ACHIEVEMENTS.find(a => a.id === achId);
+      if (achievement && achievement.condition(optimalLevels)) {
+        await ctx.db.insert("userAchievements", {
+          userId,
+          achievementId: achId,
+          unlockedAt: Date.now(),
+          metadata: { value: optimalLevels },
+        });
+      }
+    }
+  }
+
+  // Check perfect achievement
+  if (!existingIds.has("first-perfect")) {
+    const achievement = ACHIEVEMENTS.find(a => a.id === "first-perfect");
+    if (achievement && achievement.condition(perfectLevels)) {
+      await ctx.db.insert("userAchievements", {
+        userId,
+        achievementId: "first-perfect",
+        unlockedAt: Date.now(),
+        metadata: { value: perfectLevels },
+      });
+    }
+  }
+}
+
+// Get user achievements
+export const getUserAchievements = query({
+  args: {},
+  async handler(ctx) {
+    const identity = await ctx.auth.getUserIdentity();
+    if (!identity) return [];
+
+    const user = await ctx.db
+      .query("users")
+      .withIndex("by_clerkId", (q) => q.eq("clerkId", identity.subject))
+      .first();
+
+    if (!user) return [];
+
+    return await ctx.db
+      .query("userAchievements")
+      .withIndex("by_user", (q) => q.eq("userId", user._id))
+      .collect();
+  },
+});
+
+// Get user's total game stats (for profile/achievements page)
+export const getUserGameStats = query({
+  args: {
+    gameId: v.optional(v.string()),
+  },
+  async handler(ctx, args) {
+    const identity = await ctx.auth.getUserIdentity();
+    if (!identity) return null;
+
+    const user = await ctx.db
+      .query("users")
+      .withIndex("by_clerkId", (q) => q.eq("clerkId", identity.subject))
+      .first();
+
+    if (!user) return null;
+
+    // Get all game progress
+    let allProgress;
+    if (args.gameId) {
+      allProgress = await ctx.db
+        .query("gameLevelProgress")
+        .withIndex("by_user_game", (q) => 
+          q.eq("userId", user._id).eq("gameId", args.gameId!)
+        )
+        .collect();
+    } else {
+      allProgress = await ctx.db
+        .query("gameLevelProgress")
+        .withIndex("by_user", (q) => q.eq("userId", user._id))
+        .collect();
+    }
+
+    // Get achievements
+    const achievements = await ctx.db
+      .query("userAchievements")
+      .withIndex("by_user", (q) => q.eq("userId", user._id))
+      .collect();
+
+    // Calculate stats
+    const totalStars = allProgress.reduce((sum, p) => sum + p.bestStars, 0);
+    const completedLevels = allProgress.filter(p => p.completed).length;
+    const optimalLevels = allProgress.filter(p => p.isOptimal).length;
+    const perfectLevels = allProgress.filter(p => p.bestStars === 3 && p.isOptimal).length;
+    const totalGameXP = allProgress.reduce((sum, p) => sum + p.xpEarned, 0);
+    const totalAttempts = allProgress.reduce((sum, p) => sum + p.attempts, 0);
+
+    // Calculate average score (stars as percentage)
+    const avgScore = completedLevels > 0 
+      ? Math.round((totalStars / (completedLevels * 3)) * 100) 
+      : 0;
+
+    // Calculate total time (rough estimate based on attempts)
+    const estimatedMinutes = totalAttempts * 2; // ~2 min per attempt
+
+    // Achievement display info (without functions - Convex can't serialize functions)
+    const achievementInfo = ACHIEVEMENTS.map(a => ({
+      id: a.id,
+      name: a.name,
+      description: a.description,
+    }));
+
+    return {
+      user: {
+        displayName: user.displayName,
+        username: user.username,
+        avatar: user.avatar,
+        createdAt: user.createdAt,
+        progress: user.progress,
+      },
+      stats: {
+        totalStars,
+        completedLevels,
+        optimalLevels,
+        perfectLevels,
+        totalGameXP,
+        totalAttempts,
+        avgScore,
+        estimatedMinutes,
+      },
+      achievements: achievements.map(a => ({
+        achievementId: a.achievementId,
+        unlockedAt: a.unlockedAt,
+      })),
+      allAchievements: achievementInfo,
+    };
+  },
+});
+
+// ============================================
+// Leaderboard
+// ============================================
+
+export const getLeaderboard = query({
+  args: {
+    limit: v.optional(v.number()),
+  },
+  async handler(ctx, args) {
+    const limit = args.limit || 10;
+    
+    // Get all users with their progress
+    const users = await ctx.db.query("users").collect();
+    
+    // Sort by total XP descending
+    const sortedUsers = users
+      .filter(user => user.progress && user.progress.totalXP > 0)
+      .sort((a, b) => (b.progress?.totalXP || 0) - (a.progress?.totalXP || 0))
+      .slice(0, limit);
+    
+    // Calculate level from XP
+    const calculateLevel = (xp: number) => Math.floor(xp / 1000) + 1;
+    
+    // Return leaderboard data
+    return sortedUsers.map((user, index) => ({
+      rank: index + 1,
+      userId: user._id,
+      displayName: user.displayName || user.username,
+      username: user.username,
+      avatar: user.avatar,
+      totalXP: user.progress?.totalXP || 0,
+      level: calculateLevel(user.progress?.totalXP || 0),
+      streak: user.progress?.currentStreak || 0,
+    }));
   },
 });

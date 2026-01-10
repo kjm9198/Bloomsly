@@ -3,6 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
+import { Trophy, Medal, GraduationCap, BarChart3 } from "lucide-react";
 
 export default function JoinClassPage() {
   const [code, setCode] = useState("");
@@ -145,28 +146,36 @@ export default function JoinClassPage() {
         {/* Info Cards */}
         <div className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2">
           <div className="bg-card rounded-xl p-4 border border-border">
-            <div className="text-2xl mb-2">🏆</div>
+            <div className="w-10 h-10 rounded-lg bg-amber-100 dark:bg-amber-900/30 flex items-center justify-center mb-2">
+              <Trophy className="w-5 h-5 text-amber-500" />
+            </div>
             <h3 className="font-semibold text-foreground text-sm">Earn Points</h3>
             <p className="text-xs text-muted-foreground">
               Complete lessons and exercises to earn class points
             </p>
           </div>
           <div className="bg-card rounded-xl p-4 border border-border">
-            <div className="text-2xl mb-2">🥇</div>
+            <div className="w-10 h-10 rounded-lg bg-yellow-100 dark:bg-yellow-900/30 flex items-center justify-center mb-2">
+              <Medal className="w-5 h-5 text-yellow-500" />
+            </div>
             <h3 className="font-semibold text-foreground text-sm">Leaderboard</h3>
             <p className="text-xs text-muted-foreground">
               Climb the class leaderboard and compete with friends
             </p>
           </div>
           <div className="bg-card rounded-xl p-4 border border-border">
-            <div className="text-2xl mb-2">👨‍🏫</div>
+            <div className="w-10 h-10 rounded-lg bg-indigo-100 dark:bg-indigo-900/30 flex items-center justify-center mb-2">
+              <GraduationCap className="w-5 h-5 text-indigo-500" />
+            </div>
             <h3 className="font-semibold text-foreground text-sm">Teacher Awards</h3>
             <p className="text-xs text-muted-foreground">
               Earn bonus points from your teacher for great work
             </p>
           </div>
           <div className="bg-card rounded-xl p-4 border border-border">
-            <div className="text-2xl mb-2">📊</div>
+            <div className="w-10 h-10 rounded-lg bg-emerald-100 dark:bg-emerald-900/30 flex items-center justify-center mb-2">
+              <BarChart3 className="w-5 h-5 text-emerald-500" />
+            </div>
             <h3 className="font-semibold text-foreground text-sm">Progress</h3>
             <p className="text-xs text-muted-foreground">
               Track your progress and achievements together

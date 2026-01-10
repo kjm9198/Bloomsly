@@ -192,8 +192,8 @@ export default function ClassDetailPage({ params }: PageProps) {
           </div>
         </nav>
 
-        <div className="min-h-screen transition-colors duration-500 p-4 sm:p-6 bg-gradient-to-br from-slate-900 via-emerald-950/30 to-slate-900">
-          <div className="max-w-4xl mx-auto">
+        <div className="min-h-screen transition-colors duration-500 p-8 bg-linear-to-br from-slate-900 via-emerald-950/30 to-slate-900">
+          <div className="w-full px-8">
 
             {/* Class Header */}
             <div className="bg-slate-800/50 rounded-2xl border border-slate-700/50 p-4 sm:p-6 mb-4 sm:mb-6">
@@ -279,12 +279,12 @@ export default function ClassDetailPage({ params }: PageProps) {
             </div>
 
             {/* Lessons List */}
-            <div className="bg-slate-800/50 rounded-2xl border border-slate-700/50 overflow-hidden">
-              <div className="p-3 sm:p-4 border-b border-slate-700/50">
-                <h2 className="text-base sm:text-lg font-semibold text-white">Lessons</h2>
+            <div className="w-full bg-slate-800/50 rounded-2xl border border-slate-700/50 overflow-hidden">
+              <div className="p-6 border-b border-slate-700/50">
+                <h2 className="text-xl font-semibold text-white">Lessons</h2>
               </div>
               
-              <div className="divide-y divide-slate-700/50">
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 p-6">
                 {lessons.map((lesson: { _id: string; title: string; type?: string }, index: number) => {
                   const status = getLessonStatus(lesson._id, index);
                   const progress = progressMap[lesson._id];
@@ -293,65 +293,65 @@ export default function ClassDetailPage({ params }: PageProps) {
                     <div
                       key={lesson._id}
                       className={`
-                        flex items-center gap-3 sm:gap-4 p-3 sm:p-4 transition-colors
+                        bg-slate-700/30 rounded-xl p-6 transition-all border border-slate-600/50
                         ${status === 'locked' 
                           ? 'opacity-50 cursor-not-allowed' 
-                          : 'hover:bg-slate-700/30 cursor-pointer'
+                          : 'hover:bg-slate-700/50 hover:scale-105 hover:shadow-xl cursor-pointer'
                         }
                       `}
                       onClick={() => status !== 'locked' && router.push(`/lesson/${lesson._id}`)}
                     >
                       {/* Lesson Number/Status */}
-                      <div className={`
-                        w-9 h-9 sm:w-10 sm:h-10 rounded-full flex items-center justify-center shrink-0
-                        ${status === 'completed' 
-                          ? `bg-gradient-to-br ${config.gradient}` 
-                          : status === 'available'
-                          ? 'bg-slate-700 border-2 border-slate-600'
-                          : 'bg-slate-800'
-                        }
-                      `}>
-                        {status === 'completed' ? (
-                          <CheckCircle2 className="w-4 h-4 sm:w-5 sm:h-5 text-white" />
-                        ) : status === 'locked' ? (
-                          <Lock className="w-3 h-3 sm:w-4 sm:h-4 text-slate-500" />
-                        ) : (
-                          <span className="text-sm font-semibold text-white">{index + 1}</span>
-                        )}
-                      </div>
-
-                      {/* Lesson Info */}
-                      <div className="flex-1 min-w-0">
-                        <div className="flex flex-wrap items-center gap-2">
-                          <h3 className={`font-medium text-sm sm:text-base truncate ${
-                            status === 'locked' ? 'text-slate-500' : 'text-white'
-                          }`}>
-                            {lesson.title}
-                          </h3>
-                          {lesson.type && (
-                            <span className={`
-                              inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs
-                              ${lesson.type === 'quiz' ? 'bg-purple-500/20 text-purple-400' :
-                                lesson.type === 'exercise' ? 'bg-blue-500/20 text-blue-400' :
-                                lesson.type === 'code_along' ? 'bg-cyan-500/20 text-cyan-400' :
-                                lesson.type === 'project' ? 'bg-amber-500/20 text-amber-400' :
-                                'bg-emerald-500/20 text-emerald-400'}
-                            `}>
-                              {getLessonTypeIcon(lesson.type)}
-                              <span className="hidden sm:inline">{lesson.type.replace('_', ' ')}</span>
-                            </span>
+                      <div className="flex items-center justify-center mb-4">
+                        <div className={`
+                          w-16 h-16 rounded-full flex items-center justify-center shrink-0
+                          ${status === 'completed' 
+                            ? `bg-linear-to-br ${config.gradient}` 
+                            : status === 'available'
+                            ? 'bg-slate-700 border-2 border-slate-600'
+                            : 'bg-slate-800'
+                          }
+                        `}>
+                          {status === 'completed' ? (
+                            <CheckCircle2 className="w-8 h-8 text-white" />
+                          ) : status === 'locked' ? (
+                            <Lock className="w-6 h-6 text-slate-500" />
+                          ) : (
+                            <span className="text-2xl font-bold text-white">{index + 1}</span>
                           )}
                         </div>
                       </div>
 
+                      {/* Lesson Info */}
+                      <div className="text-center mb-4">
+                        <h3 className={`font-semibold text-base mb-2 ${
+                          status === 'locked' ? 'text-slate-500' : 'text-white'
+                        }`}>
+                          {lesson.title}
+                        </h3>
+                        {lesson.type && (
+                          <span className={`
+                            inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-medium
+                            ${lesson.type === 'quiz' ? 'bg-purple-500/20 text-purple-400' :
+                              lesson.type === 'exercise' ? 'bg-blue-500/20 text-blue-400' :
+                              lesson.type === 'code_along' ? 'bg-cyan-500/20 text-cyan-400' :
+                              lesson.type === 'project' ? 'bg-amber-500/20 text-amber-400' :
+                              'bg-emerald-500/20 text-emerald-400'}
+                          `}>
+                            {getLessonTypeIcon(lesson.type)}
+                            <span>{lesson.type.replace('_', ' ')}</span>
+                          </span>
+                        )}
+                      </div>
+
                       {/* Stars & Actions */}
-                      <div className="flex items-center gap-2 sm:gap-4 shrink-0">
+                      <div className="flex items-center justify-center gap-4">
                         {status === 'completed' && (
                           <StarDisplay stars={progress?.stars || 0} />
                         )}
 
                         {status === 'available' && (
-                          <div className={`px-2 sm:px-3 py-1 rounded-full text-xs font-medium ${config.accentBg} text-white`}>
+                          <div className={`px-4 py-2 rounded-full text-sm font-medium ${config.accentBg} text-white`}>
                             Start
                           </div>
                         )}

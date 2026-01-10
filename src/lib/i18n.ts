@@ -29,6 +29,7 @@ export interface Translations {
     viewAll: string;
     seeMore: string;
     seeLess: string;
+    more: string;
   };
   
   // Navigation
@@ -64,6 +65,32 @@ export interface Translations {
     xpToNextLevel: string;
     keepItUp: string;
     startYourStreak: string;
+    readyToContinue: string;
+    startLearning: string;
+    experiencePoints: string;
+    yourLearningPath: string;
+    viewAll: string;
+    notStarted: string;
+    completed: string;
+    inProgress: string;
+    lessons: string;
+    noClassesAvailable: string;
+    weeklyActivity: string;
+    weeklyActivityDesc: string;
+    successScore: string;
+    overallProgress: string;
+    amazingWork: string;
+    keepGoing: string;
+    practiceMore: string;
+    dailyTip: string;
+    dailyTipContent: string;
+    quickActions: string;
+    xpToNext: string;
+    leaderboard: string;
+    topPlayers: string;
+    rank: string;
+    player: string;
+    you: string;
   };
   
   // Lessons
@@ -279,15 +306,16 @@ export const en: Translations = {
     viewAll: 'View all',
     seeMore: 'See more',
     seeLess: 'See less',
+    more: 'More',
   },
   nav: {
     dashboard: 'Dashboard',
     classes: 'Classes',
     game: 'Game',
+    profile: 'Profile',
     achievements: 'Achievements',
     dojoClasses: 'Dojo Classes',
     teacher: 'Teacher',
-    profile: 'Profile',
     settings: 'Settings',
     signOut: 'Sign out',
     learningTrack: 'Learning Track',
@@ -302,7 +330,7 @@ export const en: Translations = {
     recentActivity: 'Recent Activity',
     streak: 'Streak',
     streakDays: 'days',
-    dayStreak: 'day streak!',
+    dayStreak: 'day streak',
     totalXP: 'Total XP',
     level: 'Level',
     lessonsCompleted: 'Lessons completed',
@@ -310,6 +338,32 @@ export const en: Translations = {
     xpToNextLevel: 'XP to next level',
     keepItUp: 'Keep it up!',
     startYourStreak: 'Start your streak today!',
+    readyToContinue: 'Ready to continue your coding adventure?',
+    startLearning: 'Start Learning',
+    experiencePoints: 'Experience points',
+    yourLearningPath: 'Your Learning Path',
+    viewAll: 'View All',
+    notStarted: 'Not Started',
+    completed: 'Completed',
+    inProgress: 'In Progress',
+    lessons: 'lessons',
+    noClassesAvailable: 'No classes available yet',
+    weeklyActivity: 'Weekly Activity',
+    weeklyActivityDesc: 'Your learning progress this week',
+    successScore: 'Success Score',
+    overallProgress: 'Your overall progress',
+    amazingWork: 'Amazing work! 🎉',
+    keepGoing: 'Keep going! 💪',
+    practiceMore: "Let's practice more! 🌱",
+    dailyTip: 'Daily Tip',
+    dailyTipContent: '💡 Practice makes perfect! Try to complete at least one lesson every day to build a strong streak.',
+    quickActions: 'Quick Actions',
+    xpToNext: '/ 1000 XP to next',
+    leaderboard: 'Leaderboard',
+    topPlayers: 'Top Players',
+    rank: 'Rank',
+    player: 'Player',
+    you: 'You',
   },
   lessons: {
     chapter: 'Chapter',
@@ -505,6 +559,7 @@ export const vi: Translations = {
     viewAll: 'Xem tất cả',
     seeMore: 'Xem thêm',
     seeLess: 'Thu gọn',
+    more: 'Thêm',
   },
   nav: {
     dashboard: 'Bảng điều khiển',
@@ -528,7 +583,7 @@ export const vi: Translations = {
     recentActivity: 'Hoạt động gần đây',
     streak: 'Chuỗi ngày',
     streakDays: 'ngày',
-    dayStreak: 'ngày liên tiếp!',
+    dayStreak: 'chuỗi ngày',
     totalXP: 'Tổng XP',
     level: 'Cấp độ',
     lessonsCompleted: 'Bài học đã hoàn thành',
@@ -536,6 +591,32 @@ export const vi: Translations = {
     xpToNextLevel: 'XP đến cấp tiếp theo',
     keepItUp: 'Tiếp tục phát huy!',
     startYourStreak: 'Bắt đầu chuỗi ngày hôm nay!',
+    readyToContinue: 'Sẵn sàng tiếp tục cuộc phiêu lưu lập trình của bạn?',
+    startLearning: 'Bắt Đầu Học',
+    experiencePoints: 'Điểm kinh nghiệm',
+    yourLearningPath: 'Lộ Trình Học Của Bạn',
+    viewAll: 'Xem Tất Cả',
+    notStarted: 'Chưa Bắt Đầu',
+    completed: 'Hoàn Thành',
+    inProgress: 'Đang Học',
+    lessons: 'bài học',
+    noClassesAvailable: 'Chưa có lớp học nào',
+    weeklyActivity: 'Hoạt Động Tuần',
+    weeklyActivityDesc: 'Tiến độ học tập của bạn tuần này',
+    successScore: 'Điểm Thành Công',
+    overallProgress: 'Tiến độ tổng thể của bạn',
+    amazingWork: 'Tuyệt vời! 🎉',
+    keepGoing: 'Tiếp tục phát huy! 💪',
+    practiceMore: 'Hãy luyện tập thêm! 🌱',
+    dailyTip: 'Mẹo Hàng Ngày',
+    dailyTipContent: '💡 Luyện tập tạo nên sự hoàn hảo! Cố gắng hoàn thành ít nhất một bài học mỗi ngày để xây dựng chuỗi ngày mạnh mẽ.',
+    quickActions: 'Hành Động Nhanh',
+    xpToNext: '/ 1000 XP đến cấp tiếp',
+    leaderboard: 'Bảng Xếp Hạng',
+    topPlayers: 'Người Chơi Hàng Đầu',
+    rank: 'Hạng',
+    player: 'Người Chơi',
+    you: 'Bạn',
   },
   lessons: {
     chapter: 'Chương',
@@ -731,6 +812,7 @@ export const pl: Translations = {
     viewAll: 'Zobacz wszystko',
     seeMore: 'Zobacz więcej',
     seeLess: 'Zobacz mniej',
+    more: 'Więcej',
   },
   nav: {
     dashboard: 'Panel',
@@ -754,7 +836,7 @@ export const pl: Translations = {
     recentActivity: 'Ostatnia aktywność',
     streak: 'Seria',
     streakDays: 'dni',
-    dayStreak: 'dni serii!',
+    dayStreak: 'seria dni',
     totalXP: 'Łączne XP',
     level: 'Poziom',
     lessonsCompleted: 'Ukończone lekcje',
@@ -762,6 +844,32 @@ export const pl: Translations = {
     xpToNextLevel: 'XP do następnego poziomu',
     keepItUp: 'Tak trzymaj!',
     startYourStreak: 'Rozpocznij swoją serię dzisiaj!',
+    readyToContinue: 'Gotowy do kontynuacji swojej przygody z kodowaniem?',
+    startLearning: 'Rozpocznij Naukę',
+    experiencePoints: 'Punkty doświadczenia',
+    yourLearningPath: 'Twoja Ścieżka Nauki',
+    viewAll: 'Zobacz Wszystkie',
+    notStarted: 'Nie Rozpoczęto',
+    completed: 'Ukończono',
+    inProgress: 'W Trakcie',
+    lessons: 'lekcji',
+    noClassesAvailable: 'Brak dostępnych klas',
+    weeklyActivity: 'Tygodniowa Aktywność',
+    weeklyActivityDesc: 'Twój postęp w nauce w tym tygodniu',
+    successScore: 'Wynik Sukcesu',
+    overallProgress: 'Twój ogólny postęp',
+    amazingWork: 'Świetna robota! 🎉',
+    keepGoing: 'Tak trzymaj! 💪',
+    practiceMore: 'Ćwiczmy więcej! 🌱',
+    dailyTip: 'Wskazówka Dnia',
+    dailyTipContent: '💡 Praktyka czyni mistrza! Staraj się ukończyć przynajmniej jedną lekcję każdego dnia, aby zbudować silną serię.',
+    quickActions: 'Szybkie Akcje',
+    xpToNext: '/ 1000 XP do następnego',
+    leaderboard: 'Ranking',
+    topPlayers: 'Najlepsi Gracze',
+    rank: 'Pozycja',
+    player: 'Gracz',
+    you: 'Ty',
   },
   lessons: {
     chapter: 'Rozdział',

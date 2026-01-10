@@ -1,12 +1,13 @@
 import { auth } from "@clerk/nextjs/server";
 import { redirect } from "next/navigation";
+import LandingPage from "./landing-page";
 
 export default async function HomePage() {
   const { userId } = await auth();
   
   if (userId) {
     redirect("/learn");
-  } else {
-    redirect("/auth/sign-in");
   }
+  
+  return <LandingPage />;
 }
