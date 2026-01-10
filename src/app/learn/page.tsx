@@ -92,7 +92,7 @@ export default function LearnPage() {
       
       {/* Main Content Area */}
       <main className="flex-1 overflow-hidden pt-16 pb-20 lg:pt-0 lg:pb-0">
-        <div className="h-full max-w-7xl mx-auto px-6 py-8 lg:px-12 lg:py-12 lg:ml-8 lg:mr-6 overflow-y-auto">
+        <div className="h-full max-w-7xl mx-auto px-4 py-4 lg:px-12 lg:py-12 lg:ml-8 lg:mr-6 overflow-y-auto">
           
           {/* Hero Greeting Section */}
           <motion.div
