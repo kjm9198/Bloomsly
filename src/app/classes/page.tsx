@@ -3093,7 +3093,7 @@ export default function GamePage() {
   // LINEAR PROGRESSION: Get levels for active category (NO "All Levels" option)
   const displayLevels = units[activeCategory]?.levels || [];
 
-  // STRICT LINEAR UNLOCK: Level N only unlocks after completing Level N-1
+  // STRICT LINEAR PROGRESSION: Complete Unit 1 before Unit 2, Unit 2 before Unit 3, etc.
   const isLevelLocked = (levelIndex: number): boolean => {
     // Admin has everything unlocked
     if (isAdmin) return false;
@@ -3101,25 +3101,29 @@ export default function GamePage() {
     // Find which unit this level belongs to
     const unitIndex = units.findIndex(u => u.levels.includes(levelIndex));
     
-    // Check if the unit is unlocked
+    // Check if the unit is unlocked via admin access
     if (!unlockedUnits.includes(unitIndex)) return true;
     
-    // The very first level in Unit 1 (index 12 = "Baby Steps") is ALWAYS unlocked
-    if (levelIndex === 12) return false;
+    // Get all levels that come before this one in the global sequence
+    const allLevelsInOrder: number[] = [];
+    for (let i = 0; i <= unitIndex; i++) {
+      allLevelsInOrder.push(...units[i].levels);
+    }
     
-    // LINEAR PROGRESSION: Check if the IMMEDIATELY PREVIOUS level is completed
-    const currentUnit = units[unitIndex];
-    const levelPositionInUnit = currentUnit.levels.indexOf(levelIndex);
+    // Find the position of current level in the global sequence
+    const globalPosition = allLevelsInOrder.indexOf(levelIndex);
     
-    // If it's the first level of this unit, it's unlocked (unit is unlocked)
-    if (levelPositionInUnit === 0) return false;
+    // Very first level (Unit 1, Level 1) is always unlocked
+    if (globalPosition === 0) return false;
     
-    // STRICT: Previous level MUST be completed
-    const prevLevelIndexInUnit = currentUnit.levels[levelPositionInUnit - 1];
-    const prevLevelId = DEMO_LEVELS[prevLevelIndexInUnit]?.id;
-    
-    if (prevLevelId && !completedLevels[prevLevelId]?.completed) {
-      return true; // Previous level NOT completed - LOCKED
+    // Check if ALL previous levels are completed
+    for (let i = 0; i < globalPosition; i++) {
+      const prevLevelIndex = allLevelsInOrder[i];
+      const prevLevelId = DEMO_LEVELS[prevLevelIndex]?.id;
+      
+      if (prevLevelId && !completedLevels[prevLevelId]?.completed) {
+        return true; // Previous level NOT completed - LOCKED
+      }
     }
     
     return false;
