@@ -79,7 +79,7 @@ export function UnifiedSidebar({
   return (
     <aside className={`
       ${isCollapsed ? 'w-20' : 'w-60'} 
-      bg-[#0f172a]/60 backdrop-blur-2xl flex flex-col h-screen transition-all duration-300 ease-in-out relative border-r border-white/5
+      bg-[#0f172a]/60 backdrop-blur-md flex flex-col h-screen transition-all duration-300 ease-in-out relative border-r border-white/5 z-50
     `}>
       {/* Logo/Brand */}
       <div className={`px-4 pt-8 pb-4 ${isCollapsed ? 'flex flex-col items-center' : ''}`}>
@@ -140,7 +140,7 @@ export function UnifiedSidebar({
                 
                 {/* Tooltip for collapsed state */}
                 {isCollapsed && (
-                  <div className="absolute left-full ml-3 px-3 py-2 bg-popover text-popover-foreground text-sm rounded-xl opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 whitespace-nowrap z-50 shadow-2xl border border-border">
+                  <div className="absolute left-full ml-3 px-3 py-2 bg-popover text-popover-foreground text-sm rounded-xl opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 whitespace-nowrap z-60 shadow-2xl border border-border pointer-events-none">
                     {item.label}
                   </div>
                 )}

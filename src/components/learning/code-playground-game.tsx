@@ -20,6 +20,8 @@ import {
   Settings,
   Sparkles,
   X,
+  Rocket,
+  Bot,
 } from "lucide-react";
 
 // ============================================
@@ -781,44 +783,58 @@ export function CodePlaygroundGame({
 
   return (
     <div className={`bg-linear-to-br ${themeColors.bg} rounded-xl sm:rounded-2xl overflow-hidden border border-slate-700 shadow-2xl max-w-full`}>
-      {/* Header */}
-      <div className="bg-slate-900/80 backdrop-blur-sm p-3 sm:p-4 border-b border-slate-700">
-        <div className="flex items-center justify-between flex-wrap gap-2 sm:gap-3">
-          <div className="flex items-center gap-2 sm:gap-3 flex-1 min-w-0">
-            <div className={`w-10 h-10 sm:w-12 sm:h-12 shrink-0 rounded-lg sm:rounded-xl bg-${themeColors.accent}-500/20 flex items-center justify-center`}>
-              <span className="text-xl sm:text-2xl">{characterEmoji.right}</span>
+      {/* Unified Mission HUD Header */}
+      <div className="bg-slate-900/95 backdrop-blur-md border-b border-slate-700/50">
+        <div className="flex items-center justify-between px-4 sm:px-6 py-3 sm:py-4">
+          {/* Left Side: Rocket Icon + Level Info */}
+          <div className="flex items-center gap-3 flex-1 min-w-0">
+            <div className="w-10 h-10 sm:w-12 sm:h-12 shrink-0 rounded-xl bg-linear-to-br from-blue-500 to-purple-600 flex items-center justify-center shadow-lg shadow-blue-500/30">
+              <Rocket className="w-5 h-5 sm:w-6 sm:h-6 text-white" />
             </div>
             <div className="min-w-0">
-              <h3 className="text-base sm:text-lg font-black text-white truncate tracking-tighter">{title}</h3>
-              <p className="text-slate-400 text-xs sm:text-sm truncate tracking-tight">{description}</p>
+              <p className="text-xs text-slate-400 mb-0.5">Level 2</p>
+              <h3 className="text-lg sm:text-xl font-black text-white tracking-tight leading-none">{title}</h3>
             </div>
           </div>
           
-          <div className="flex items-center gap-3">
-            {/* XP Reward */}
-            <div className="flex items-center gap-2 px-3 py-1.5 bg-yellow-500/20 rounded-full text-yellow-400">
+          {/* Center: Breadcrumb */}
+          <div className="hidden md:flex items-center gap-2 text-xs text-slate-500 mx-4">
+            <span>Basic Movement</span>
+            <ChevronRight className="w-3 h-3" />
+            <span className="text-slate-400">Straight</span>
+          </div>
+          
+          {/* Right Side: XP Badge + Settings */}
+          <div className="flex items-center gap-2 sm:gap-3 shrink-0">
+            <div className="flex items-center gap-2 px-3 py-1.5 bg-yellow-500/20 rounded-full text-yellow-400 border border-yellow-500/30 shadow-lg shadow-yellow-500/10">
               <Zap className="w-4 h-4" />
               <span className="font-bold text-sm">{xpReward} XP</span>
             </div>
-            
-            {/* Settings */}
             <button
               onClick={() => setShowSettings(!showSettings)}
-              className="p-2 hover:bg-slate-700 rounded-lg transition-colors"
+              className="p-2 hover:bg-slate-700/50 rounded-lg transition-colors"
             >
               <Settings className="w-5 h-5 text-slate-400" />
             </button>
           </div>
         </div>
+        
+        {/* Description Bar */}
+        <div className="px-4 sm:px-6 pb-3">
+          <p className="text-xs sm:text-sm text-slate-400 flex items-center gap-2">
+            <Bot className="w-4 h-4 text-indigo-400" />
+            {description}
+          </p>
+        </div>
 
         {/* Settings Panel */}
         {showSettings && (
-          <div className="mt-4 p-3 bg-slate-800/50 rounded-lg flex flex-wrap items-center gap-4">
+          <div className="mx-4 sm:mx-6 mb-3 p-3 bg-slate-800/50 backdrop-blur-sm rounded-lg flex flex-wrap items-center gap-4 border border-slate-700/30">
             <div className="flex items-center gap-2">
               <span className="text-sm text-slate-400">Sound:</span>
               <button
                 onClick={() => setSoundEnabled(!soundEnabled)}
-                className={`p-2 rounded-lg ${soundEnabled ? "bg-emerald-500/20 text-emerald-400" : "bg-slate-700 text-slate-400"}`}
+                className={`p-2 rounded-lg transition-colors ${soundEnabled ? "bg-emerald-500/20 text-emerald-400" : "bg-slate-700 text-slate-400 hover:bg-slate-600"}`}
               >
                 {soundEnabled ? <Volume2 className="w-4 h-4" /> : <VolumeX className="w-4 h-4" />}
               </button>
@@ -830,10 +846,10 @@ export function CodePlaygroundGame({
                 <button
                   key={speed}
                   onClick={() => setAnimationSpeed(speed)}
-                  className={`px-3 py-1 rounded text-xs font-medium ${
+                  className={`px-3 py-1 rounded text-xs font-medium transition-colors ${
                     animationSpeed === speed
-                      ? "bg-blue-500 text-white"
-                      : "bg-slate-700 text-slate-400"
+                      ? "bg-blue-500 text-white shadow-lg shadow-blue-500/30"
+                      : "bg-slate-700 text-slate-400 hover:bg-slate-600"
                   }`}
                 >
                   {speed}
@@ -849,7 +865,7 @@ export function CodePlaygroundGame({
         {/* Left Side - Code Editor */}
         <div className="bg-slate-900/50 lg:border-r border-slate-700 flex flex-col order-2 lg:order-1 overflow-hidden">
           {/* Step Progress */}
-          <div className="p-4 sm:p-6 border-b border-slate-700/50 bg-slate-900/50 backdrop-blur-sm">
+          <div className="p-4 sm:p-6 border-b border-slate-700/50 bg-slate-900/50 backdrop-blur-md">
             <div className="flex items-center gap-1.5 sm:gap-2 mb-3 sm:mb-4">
               {steps.map((_, index) => (
                 <div
@@ -883,7 +899,7 @@ export function CodePlaygroundGame({
           </div>
 
           {/* Available Commands - Enhanced pills */}
-          <div className="p-4 sm:p-6 border-b border-slate-700/50 bg-slate-900/30">
+          <div className="p-4 sm:p-6 border-b border-slate-700/50 bg-slate-900/30 backdrop-blur-md">
             <p className="text-slate-400 text-[10px] sm:text-xs font-semibold uppercase tracking-wider mb-2 sm:mb-3 flex items-center gap-2">
               Available Commands
             </p>
@@ -900,7 +916,7 @@ export function CodePlaygroundGame({
           </div>
 
           {/* Code Editor - Enhanced Monaco-style */}
-          <div className="flex-1 p-4 sm:p-6 flex flex-col bg-slate-900/30">
+          <div className="flex-1 p-4 sm:p-6 flex flex-col bg-slate-900/30 backdrop-blur-md">
             <div className="flex items-center justify-between mb-2 sm:mb-3">
               <span className="text-slate-400 text-[10px] sm:text-xs font-semibold uppercase tracking-wider flex items-center gap-2">
                 Your Code
@@ -985,7 +1001,7 @@ export function CodePlaygroundGame({
           </div>
 
           {/* Controls - Enhanced buttons */}
-          <div className="p-4 sm:p-6 border-t border-slate-700/50 bg-slate-900/50 backdrop-blur-sm space-y-3 sm:space-y-4">
+          <div className="p-4 sm:p-6 border-t border-slate-700/50 bg-slate-900/50 backdrop-blur-md space-y-3 sm:space-y-4">
             <div className="flex items-center justify-between gap-2 sm:gap-3">
               <div className="flex items-center gap-1.5 sm:gap-2">
                 <button

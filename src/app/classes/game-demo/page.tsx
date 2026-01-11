@@ -440,16 +440,16 @@ export default function GameDemoPage() {
     <div className="flex h-screen bg-background overflow-hidden">
       <UnifiedSidebar />
       
-      <main className="flex-1 overflow-y-auto pt-12 pb-12 pr-12 pl-4">
+      <main className="flex-1 flex flex-col overflow-hidden pt-12 pb-12 pr-12 pl-4">
         {/* Header */}
-        <div className="bg-slate-900/80 backdrop-blur-sm border-b border-slate-800 px-6 py-4 sticky top-0 z-40">
+        <div className="bg-slate-900/80 backdrop-blur-md border-b border-slate-800 px-6 py-4 sticky top-0 z-40 shrink-0">
           <div className="max-w-7xl mx-auto">
             <h1 className="text-2xl font-bold text-white mb-2">🎮 Code Adventure - Learn to Program!</h1>
             <p className="text-slate-400">Write code to control the robot. Each level teaches you something new!</p>
           </div>
         </div>
 
-        <div className="p-4 sm:p-6 bg-slate-900 min-h-screen">
+        <div className="flex-1 overflow-y-auto p-4 sm:p-6 bg-slate-900">
           <div className="max-w-7xl mx-auto">
             {/* Progress Overview */}
             <div className="mb-6 bg-slate-800/50 rounded-xl p-4 border border-slate-700/50">
