@@ -3144,16 +3144,6 @@ export default function GamePage() {
     
     return false; // Unlocked and can progress
   };
-      const prevLevelIndex = allLevelsInOrder[i];
-      const prevLevelId = DEMO_LEVELS[prevLevelIndex]?.id;
-      
-      if (prevLevelId && !completedLevels[prevLevelId]?.completed) {
-        return true; // Previous level NOT completed - LOCKED
-      }
-    }
-    
-    return false;
-  };
   
   // Helper to check if a unit is locked
   const isUnitLocked = (unitIndex: number): boolean => {
