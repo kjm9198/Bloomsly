@@ -3271,6 +3271,13 @@ export default function GamePage() {
                     const levelNumberInUnit = unitForLevel.levels.indexOf(levelIndex) + 1;
                     const stageNumber = `${unitIdx + 1}-${levelNumberInUnit}`;
                     
+                    // Calculate global position for tooltip message
+                    const allLevelsInOrder: number[] = [];
+                    for (let i = 0; i <= unitIdx; i++) {
+                      allLevelsInOrder.push(...units[i].levels);
+                    }
+                    const globalPosition = allLevelsInOrder.indexOf(levelIndex);
+                    
                     // Get flat color icon based on unit type
                     const getIconClass = () => {
                       if (unitIdx === 0) return "fi-rr-arrow-right text-blue-400";
