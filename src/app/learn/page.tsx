@@ -1,47 +1,17 @@
 'use client';
 
-import { Flame, BookOpen, Star, Zap, Sparkles, PlayCircle, Trophy, TrendingUp, Target, Rocket } from 'lucide-react';
+import { Flame, BookOpen, Star, Sparkles, PlayCircle, Trophy, Target, Rocket } from 'lucide-react';
 import Link from 'next/link';
-import Image from 'next/image';
 import { useQuery } from 'convex/react';
 import { api } from '@/../convex/_generated/api';
 import { useCurrentUser } from '@/hooks/use-current-user';
-import { UnifiedSidebar } from '@/components/layout/unified-sidebar';
-import { MobileNav } from '@/components/layout/mobile-nav';
+import { AppShell } from '@/components/layout/app-shell';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Progress } from '@/components/ui/progress';
-import { motion, useMotionValue, useSpring } from 'framer-motion';
+import { motion } from 'framer-motion';
 import { useI18n } from '@/providers/i18n-provider';
 import { RadialBarChart, RadialBar, PolarAngleAxis, ResponsiveContainer } from 'recharts';
-import { useRef } from 'react';
-
-// Magnetic hover hook
-function useMagneticHover() {
-  const ref = useRef<HTMLDivElement>(null);
-  const x = useMotionValue(0);
-  const y = useMotionValue(0);
-  
-  const springConfig = { damping: 15, stiffness: 150 };
-  const springX = useSpring(x, springConfig);
-  const springY = useSpring(y, springConfig);
-
-  const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
-    if (!ref.current) return;
-    const rect = ref.current.getBoundingClientRect();
-    const centerX = rect.left + rect.width / 2;
-    const centerY = rect.top + rect.height / 2;
-    x.set((e.clientX - centerX) * 0.1);
-    y.set((e.clientY - centerY) * 0.1);
-  };
-
-  const handleMouseLeave = () => {
-    x.set(0);
-    y.set(0);
-  };
-
-  return { ref, springX, springY, handleMouseMove, handleMouseLeave };
-}
 
 export default function LearnPage() {
   const { user, isLoading } = useCurrentUser();
@@ -54,15 +24,6 @@ export default function LearnPage() {
   const calculateLevel = (xp: number) => Math.floor(xp / 1000) + 1;
   const progress = user?.progress;
   const completedLessonsCount = classProgress?.reduce((acc, cp) => acc + (cp.lessonsCompleted || 0), 0) ?? 0;
-  
-  // Find in-progress or next available class
-  const inProgressClass = classProgress?.find(cp => cp.status === 'in_progress');
-  const nextClass = inProgressClass 
-    ? classes?.find(c => c._id === inProgressClass.classId)
-    : classes?.find(c => {
-        const cp = classProgress?.find(p => p.classId === c._id);
-        return !cp || cp.status === 'available';
-      });
   
   // Calculate consistency score (max 100)
   const streakDays = progress?.currentStreak ?? 0;
@@ -97,59 +58,54 @@ export default function LearnPage() {
   }
 
   return (
-    <div className="flex min-h-screen bg-slate-950">
-      <div className="hidden lg:block"><UnifiedSidebar /></div>
-      <MobileNav />
-      
-      <main className="flex-1 overflow-y-auto pt-16 pb-20 lg:pt-12 lg:pb-12 lg:pr-12 lg:pl-4">
-        <div className="p-4 lg:p-6 max-w-[1600px] mx-auto">
-          
-          {/* Compact Bento Grid */}
-          <div className="grid grid-cols-12 gap-3 lg:gap-4">
+    <AppShell bgClass="bg-slate-950">
+      <div className="h-full w-full flex flex-col overflow-hidden relative">
+        {/* Animated Neural Grid Background */}
+        <div className="absolute inset-0 overflow-hidden pointer-events-none">
+          <svg className="absolute inset-0 w-full h-full opacity-[0.03]">
+            <defs>
+              <pattern id="neural-grid-dash" width="60" height="60" patternUnits="userSpaceOnUse">
+                <path d="M 60 0 L 0 0 0 60" fill="none" stroke="white" strokeWidth="0.5"/>
+                <circle cx="0" cy="0" r="1.5" fill="white" />
+                <circle cx="60" cy="0" r="1" fill="white" opacity="0.5" />
+                <circle cx="0" cy="60" r="1" fill="white" opacity="0.5" />
+              </pattern>
+            </defs>
+            <rect width="100%" height="100%" fill="url(#neural-grid-dash)" />
+          </svg>
+          <div className="absolute top-1/3 right-1/4 w-96 h-96 bg-indigo-500/10 rounded-full blur-[100px] animate-pulse" />
+          <div className="absolute bottom-1/3 left-1/4 w-80 h-80 bg-purple-500/10 rounded-full blur-[80px] animate-pulse" style={{ animationDelay: '1s' }} />
+        </div>
+
+        {/* FULL-HEIGHT BENTO GRID - Zero scroll at 100% zoom */}
+        <div className="flex-1 p-4 lg:p-6 relative z-10">
+          <div className="h-full grid grid-cols-12 grid-rows-6 gap-3 lg:gap-4 max-w-[1800px] mx-auto">
             
-            {/* Hero Welcome Card - Enhanced with Lesson Progress */}
-            <GlassCard className="col-span-12 lg:col-span-8 hover:scale-[1.02] transition-transform">
-              <div className="flex items-center gap-4">
-                <div className="w-16 h-16 lg:w-20 lg:h-20 rounded-2xl bg-linear-to-br from-indigo-500 to-purple-600 flex items-center justify-center shadow-xl">
-                  <Sparkles className="w-8 h-8 lg:w-10 lg:h-10 text-white" />
+            {/* Row 1: Hero Welcome Card (8 cols) + Consistency Score (4 cols) */}
+            <GlassCard className="col-span-12 lg:col-span-8 row-span-1 flex items-center">
+              <div className="flex items-center gap-4 w-full">
+                <div className="w-14 h-14 lg:w-16 lg:h-16 rounded-2xl bg-linear-to-br from-indigo-500 to-purple-600 flex items-center justify-center shadow-xl shrink-0">
+                  <Sparkles className="w-7 h-7 lg:w-8 lg:h-8 text-white" />
                 </div>
                 
                 <div className="flex-1 min-w-0">
-                  <h1 className="text-2xl lg:text-3xl font-black text-white mb-1">
+                  <h1 className="text-xl lg:text-2xl font-black text-white truncate">
                     {t.common.welcomeBack}, {userData.name}!
                   </h1>
-                  <div className="flex items-center gap-2 flex-wrap mb-2">
-                    <Badge variant="secondary" className="bg-white/10 text-white border-0 text-xs">
+                  <div className="flex items-center gap-2 flex-wrap">
+                    <Badge variant="secondary" className="bg-white/10 text-white border-0 text-[10px]">
                       {t.dashboard.level} {userData.level}
                     </Badge>
-                    <Badge variant="secondary" className="bg-orange-500/20 text-orange-300 border-0 text-xs">
+                    <Badge variant="secondary" className="bg-orange-500/20 text-orange-300 border-0 text-[10px]">
                       <Flame className="w-3 h-3 mr-1" />
                       {userData.streak} {t.dashboard.dayStreak}
                     </Badge>
                   </div>
-                  
-                  {/* Current Lesson Progress */}
-                  {nextClass && inProgressClass && (
-                    <div className="mt-2">
-                      <div className="flex items-center justify-between mb-1">
-                        <p className="text-xs text-slate-400 truncate">
-                          {nextClass.name}
-                        </p>
-                        <span className="text-[10px] text-indigo-400 font-semibold">
-                          {inProgressClass.lessonsCompleted}/{inProgressClass.totalLessons}
-                        </span>
-                      </div>
-                      <Progress 
-                        value={(inProgressClass.lessonsCompleted / inProgressClass.totalLessons) * 100} 
-                        className="h-1.5 bg-white/10"
-                      />
-                    </div>
-                  )}
                 </div>
                 
-                <Button size="lg" asChild className="bg-indigo-600 hover:bg-indigo-700 hover:scale-105 transition-transform hidden sm:flex shadow-lg shadow-indigo-500/25">
+                <Button size="sm" asChild className="bg-indigo-600 hover:bg-indigo-700 hover:scale-105 transition-transform hidden sm:flex shadow-lg shadow-indigo-500/25 shrink-0">
                   <Link href={'/games'} className="gap-2">
-                    <PlayCircle className="w-5 h-5" />
+                    <PlayCircle className="w-4 h-4" />
                     {t.dashboard.startLearning}
                   </Link>
                 </Button>
@@ -157,22 +113,22 @@ export default function LearnPage() {
             </GlassCard>
 
             {/* Consistency Score Chart */}
-            <GlassCard className="col-span-12 lg:col-span-4 hover:scale-[1.02] transition-transform">
+            <GlassCard className="col-span-12 lg:col-span-4 row-span-1">
               <div className="flex items-center justify-between h-full">
                 <div>
-                  <div className="flex items-center gap-1.5 mb-1">
+                  <div className="flex items-center gap-1.5 mb-0.5">
                     <Flame className="w-3.5 h-3.5 text-orange-400" />
-                    <div className="text-xs text-slate-400">Consistency</div>
+                    <div className="text-[10px] text-slate-400">Consistency</div>
                   </div>
-                  <div className="text-3xl font-black text-white">{userData.consistencyScore}</div>
-                  <div className="text-xs text-indigo-400 mt-1">
+                  <div className="text-2xl font-black text-white">{userData.consistencyScore}</div>
+                  <div className="text-[10px] text-indigo-400">
                     {userData.consistencyScore >= 80 ? 'Excellent!' : 
                      userData.consistencyScore >= 60 ? 'Great!' : 
                      userData.consistencyScore >= 40 ? 'Good!' : 
                      'Keep going!'}
                   </div>
                 </div>
-                <div className="w-20 h-20">
+                <div className="w-16 h-16">
                   <ResponsiveContainer width="100%" height="100%">
                     <RadialBarChart cx="50%" cy="50%" innerRadius="60%" outerRadius="100%" data={[{ name: 'Consistency', value: userData.consistencyScore, fill: 'url(#gradientConsistency)' }]} startAngle={90} endAngle={-270}>
                       <defs>
@@ -189,25 +145,57 @@ export default function LearnPage() {
               </div>
             </GlassCard>
 
-            {/* Stats Cards */}
-            <StatCard icon={Star} label={t.dashboard.totalXP} value={userData.currentXP} gradient='from-yellow-500 to-amber-500' />
-            <StatCard icon={BookOpen} label={t.dashboard.lessons} value={userData.completedLessons} gradient='from-emerald-500 to-teal-500' />
-            <StatCard icon={Flame} label={t.dashboard.streak} value={userData.streak} gradient='from-orange-500 to-red-500' />
-            <StatCard icon={Trophy} label={t.dashboard.level} value={userData.level} gradient='from-purple-500 to-pink-500' />
-
-            {/* Learning Path */}
-            <GlassCard className='col-span-12 lg:col-span-8 hover:scale-[1.01] transition-transform'>
-              <div className='flex items-center justify-between mb-3'>
-                <div className='flex items-center gap-2'>
-                  <Target className='w-5 h-5 text-indigo-400' />
-                  <h3 className='font-bold text-white text-sm'>{t.dashboard.yourLearningPath}</h3>
+            {/* Row 2: 4 Stat Cards */}
+            <div className="col-span-6 lg:col-span-3 row-span-1">
+              <GlassCard className="h-full flex flex-col justify-center hover:bg-white/10 transition-all cursor-pointer">
+                <div className="w-8 h-8 rounded-lg bg-linear-to-br from-yellow-500 to-amber-500 flex items-center justify-center mb-2">
+                  <Star className="w-4 h-4 text-white" />
                 </div>
-                <Button variant='ghost' size='sm' asChild className='text-xs text-indigo-400 hover:text-indigo-300'>
-                  <Link href='/classes'>{t.dashboard.viewAll} →</Link>
+                <div className="text-xl font-black text-white">{userData.currentXP.toLocaleString()}</div>
+                <div className="text-[10px] text-slate-400">{t.dashboard.totalXP}</div>
+              </GlassCard>
+            </div>
+            <div className="col-span-6 lg:col-span-3 row-span-1">
+              <GlassCard className="h-full flex flex-col justify-center hover:bg-white/10 transition-all cursor-pointer">
+                <div className="w-8 h-8 rounded-lg bg-linear-to-br from-emerald-500 to-teal-500 flex items-center justify-center mb-2">
+                  <BookOpen className="w-4 h-4 text-white" />
+                </div>
+                <div className="text-xl font-black text-white">{userData.completedLessons}</div>
+                <div className="text-[10px] text-slate-400">{t.dashboard.lessons}</div>
+              </GlassCard>
+            </div>
+            <div className="col-span-6 lg:col-span-3 row-span-1">
+              <GlassCard className="h-full flex flex-col justify-center hover:bg-white/10 transition-all cursor-pointer">
+                <div className="w-8 h-8 rounded-lg bg-linear-to-br from-orange-500 to-red-500 flex items-center justify-center mb-2">
+                  <Flame className="w-4 h-4 text-white" />
+                </div>
+                <div className="text-xl font-black text-white">{userData.streak}</div>
+                <div className="text-[10px] text-slate-400">{t.dashboard.streak}</div>
+              </GlassCard>
+            </div>
+            <div className="col-span-6 lg:col-span-3 row-span-1">
+              <GlassCard className="h-full flex flex-col justify-center hover:bg-white/10 transition-all cursor-pointer">
+                <div className="w-8 h-8 rounded-lg bg-linear-to-br from-purple-500 to-pink-500 flex items-center justify-center mb-2">
+                  <Trophy className="w-4 h-4 text-white" />
+                </div>
+                <div className="text-xl font-black text-white">{userData.level}</div>
+                <div className="text-[10px] text-slate-400">{t.dashboard.level}</div>
+              </GlassCard>
+            </div>
+
+            {/* Row 3-5: Learning Path (8 cols, 3 rows) */}
+            <GlassCard className="col-span-12 lg:col-span-8 row-span-3 flex flex-col">
+              <div className="flex items-center justify-between mb-3">
+                <div className="flex items-center gap-2">
+                  <Target className="w-5 h-5 text-indigo-400" />
+                  <h3 className="font-bold text-white text-sm">{t.dashboard.yourLearningPath}</h3>
+                </div>
+                <Button variant="ghost" size="sm" asChild className="text-xs text-indigo-400 hover:text-indigo-300">
+                  <Link href="/classes">{t.dashboard.viewAll} →</Link>
                 </Button>
               </div>
-              <div className='space-y-2'>
-                {classes?.slice(0, 3).map((cls) => {
+              <div className="flex-1 space-y-2 overflow-hidden">
+                {classes?.slice(0, 5).map((cls) => {
                   const cp = classProgress?.find(p => p.classId === cls._id);
                   const lessonsCompleted = cp?.lessonsCompleted ?? 0;
                   const totalLessons = cls.totalLessons ?? 5;
@@ -216,20 +204,20 @@ export default function LearnPage() {
                   return (
                     <Link key={cls._id} href={`/classes/${cls._id}`}>
                       <motion.div 
-                        className='flex items-center gap-3 p-3 rounded-xl border border-white/10 hover:bg-white/5 transition-all cursor-pointer group backdrop-blur-sm'
+                        className="flex items-center gap-3 p-3 rounded-xl border border-white/10 hover:bg-white/5 transition-all cursor-pointer group backdrop-blur-sm"
                         whileHover={{ x: 4, scale: 1.01 }}
                       >
-                        <div className='w-10 h-10 rounded-lg bg-linear-to-br from-indigo-500 to-purple-600 flex items-center justify-center shrink-0'>
-                          <BookOpen className='w-5 h-5 text-white' />
+                        <div className="w-10 h-10 rounded-lg bg-linear-to-br from-indigo-500 to-purple-600 flex items-center justify-center shrink-0">
+                          <BookOpen className="w-5 h-5 text-white" />
                         </div>
-                        <div className='flex-1 min-w-0'>
-                          <h4 className='text-sm font-bold text-white truncate'>{cls.name}</h4>
-                          <div className='flex items-center gap-2 mt-1'>
-                            <Progress value={progressPercent} className='h-1.5 flex-1' />
-                            <span className='text-[10px] text-slate-400'>{lessonsCompleted}/{totalLessons}</span>
+                        <div className="flex-1 min-w-0">
+                          <h4 className="text-sm font-bold text-white truncate">{cls.name}</h4>
+                          <div className="flex items-center gap-2 mt-1">
+                            <Progress value={progressPercent} className="h-1.5 flex-1" />
+                            <span className="text-[10px] text-slate-400">{lessonsCompleted}/{totalLessons}</span>
                           </div>
                         </div>
-                        <Badge variant='secondary' className={`text-[10px] ${progressPercent === 100 ? 'bg-emerald-500/20 text-emerald-400' : 'bg-white/10 text-white'}`}>
+                        <Badge variant="secondary" className={`text-[10px] ${progressPercent === 100 ? 'bg-emerald-500/20 text-emerald-400' : 'bg-white/10 text-white'}`}>
                           {progressPercent}%
                         </Badge>
                       </motion.div>
@@ -239,24 +227,24 @@ export default function LearnPage() {
               </div>
             </GlassCard>
 
-            {/* Mini Leaderboard */}
-            <GlassCard className='col-span-12 lg:col-span-4 hover:scale-[1.01] transition-transform'>
-              <div className='flex items-center gap-2 mb-3'>
-                <Trophy className='w-5 h-5 text-amber-500' />
-                <h3 className='font-bold text-white text-sm'>{t.dashboard.topPlayers}</h3>
+            {/* Row 3-6: Leaderboard (4 cols, 4 rows - fills entire right side) */}
+            <GlassCard className="col-span-12 lg:col-span-4 row-span-4 flex flex-col">
+              <div className="flex items-center gap-2 mb-3">
+                <Trophy className="w-5 h-5 text-amber-500" />
+                <h3 className="font-bold text-white text-sm">{t.dashboard.topPlayers}</h3>
               </div>
-              <div className='space-y-2'>
-                {leaderboard?.slice(0, 5).map((player, index) => {
+              <div className="flex-1 space-y-2 overflow-hidden">
+                {leaderboard?.slice(0, 10).map((player, index) => {
                   const isCurrentUser = user?._id === player.userId;
                   return (
                     <motion.div
                       key={player.userId}
                       initial={{ opacity: 0, x: -20 }}
                       animate={{ opacity: 1, x: 0 }}
-                      transition={{ delay: index * 0.1 }}
+                      transition={{ delay: index * 0.05 }}
                       className={`flex items-center gap-2 p-2 rounded-lg ${isCurrentUser ? 'bg-indigo-500/20 border border-indigo-500/50' : 'hover:bg-white/5'}`}
                     >
-                      <div className={`flex items-center justify-center w-6 h-6 rounded-full text-xs font-bold ${
+                      <div className={`flex items-center justify-center w-6 h-6 rounded-full text-xs font-bold shrink-0 ${
                         index === 0 ? 'bg-amber-500 text-white' :
                         index === 1 ? 'bg-slate-400 text-white' :
                         index === 2 ? 'bg-orange-600 text-white' :
@@ -264,25 +252,49 @@ export default function LearnPage() {
                       }`}>
                         {index + 1}
                       </div>
-                      <div className='flex-1 min-w-0'>
-                        <p className='text-xs font-semibold text-white truncate'>
+                      <div className="flex-1 min-w-0">
+                        <p className="text-xs font-semibold text-white truncate">
                           {player.displayName}
-                          {isCurrentUser && <span className='text-[10px] text-indigo-400 ml-1'>({t.dashboard.you})</span>}
+                          {isCurrentUser && <span className="text-[10px] text-indigo-400 ml-1">({t.dashboard.you})</span>}
                         </p>
-                        <p className='text-[10px] text-slate-400'>{player.totalXP} XP</p>
+                        <p className="text-[10px] text-slate-400">{player.totalXP.toLocaleString()} XP</p>
                       </div>
                     </motion.div>
                   );
                 })}
               </div>
-              <Button variant='ghost' size='sm' asChild className='w-full mt-2 text-xs text-indigo-400 hover:text-indigo-300'>
-                <Link href='/leaderboard'>{t.dashboard.viewAllLeaderboard} →</Link>
+              <Button variant="ghost" size="sm" asChild className="w-full mt-2 text-xs text-indigo-400 hover:text-indigo-300">
+                <Link href="/leaderboard">{t.dashboard.viewAllLeaderboard} →</Link>
               </Button>
             </GlassCard>
+
+            {/* Row 6: Quick Start / Daily Mission */}
+            <GlassCard className="col-span-12 lg:col-span-8 row-span-1 flex items-center">
+              <div className="flex items-center gap-4 w-full">
+                <div className="w-10 h-10 rounded-lg bg-linear-to-br from-emerald-500 to-cyan-500 flex items-center justify-center shrink-0">
+                  <Rocket className="w-5 h-5 text-white" />
+                </div>
+                <div className="flex-1 min-w-0">
+                  <h3 className="text-sm font-bold text-white">Daily Mission</h3>
+                  <p className="text-[10px] text-slate-400">Complete 3 lessons today to earn bonus XP</p>
+                </div>
+                <div className="flex items-center gap-2 shrink-0">
+                  <div className="flex gap-1">
+                    {[...Array(3)].map((_, i) => (
+                      <div key={i} className={`w-3 h-3 rounded-full ${i < userData.completedLessons % 3 ? 'bg-emerald-500' : 'bg-white/20'}`} />
+                    ))}
+                  </div>
+                  <Badge variant="secondary" className="bg-emerald-500/20 text-emerald-400 border-0 text-[10px]">
+                    +100 XP
+                  </Badge>
+                </div>
+              </div>
+            </GlassCard>
+
           </div>
         </div>
-      </main>
-    </div>
+      </div>
+    </AppShell>
   );
 }
 
@@ -296,29 +308,6 @@ function GlassCard({ children, className = '' }: { children: React.ReactNode; cl
       transition={{ duration: 0.5 }}
     >
       {children}
-    </motion.div>
-  );
-}
-
-// Compact Stat Card
-function StatCard({ icon: Icon, label, value, gradient }: { icon: any; label: string; value: number; gradient: string }) {
-  const magnetic = useMagneticHover();
-  
-  return (
-    <motion.div
-      ref={magnetic.ref}
-      onMouseMove={magnetic.handleMouseMove}
-      onMouseLeave={magnetic.handleMouseLeave}
-      style={{ x: magnetic.springX, y: magnetic.springY }}
-      className='col-span-6 lg:col-span-3'
-    >
-      <GlassCard className='cursor-pointer hover:bg-white/10 transition-all'>
-        <div className={`w-10 h-10 rounded-xl bg-linear-to-br ${gradient} flex items-center justify-center mb-2`}>
-          <Icon className='w-5 h-5 text-white' />
-        </div>
-        <div className='text-2xl font-black text-white'>{value.toLocaleString()}</div>
-        <div className='text-xs text-slate-400'>{label}</div>
-      </GlassCard>
     </motion.div>
   );
 }

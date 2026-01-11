@@ -3,8 +3,7 @@
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { UnifiedSidebar } from "@/components/layout/unified-sidebar";
-import { MobileNav } from "@/components/layout/mobile-nav";
+import { AppShell } from "@/components/layout/app-shell";
 import { useCurrentUser, useProgress } from "@/hooks/use-current-user";
 import { Trophy, Star, Target, Zap, Gem, Sparkles, Crown, Rocket, Flame, ArrowLeft, Lock } from "lucide-react";
 import { motion, useMotionValue, useSpring } from "framer-motion";
@@ -98,58 +97,48 @@ export default function AchievementsPage() {
   }
 
   return (
-    <div className="flex min-h-screen bg-slate-950">
-      {/* Desktop Sidebar */}
-      <div className="hidden lg:block">
-        <UnifiedSidebar />
-      </div>
-      
-      {/* Mobile Navigation */}
-      <MobileNav />
-      
-      <main className="flex-1 overflow-y-auto pt-16 pb-20 lg:pt-0 lg:pb-0">
-        <div className="p-4 lg:p-6 max-w-[1600px] mx-auto">
+    <AppShell bgClass="bg-slate-950">
+      <div className="p-4 lg:p-6 max-w-[1600px] mx-auto">
           
-          {/* Header */}
-          <div className="flex items-center gap-4 mb-6">
-            <Button variant="ghost" size="sm" asChild className="text-slate-400 hover:text-white hover:bg-white/10">
-              <Link href="/profile" className="gap-2">
-                <ArrowLeft className="w-4 h-4" />
-                {t.achievements.backToProfile}
-              </Link>
-            </Button>
-            <div className="flex-1">
-              <h1 className="text-3xl font-black text-white flex items-center gap-3">
-                <Trophy className="w-8 h-8 text-amber-500" />
-                {t.achievements.allAchievements}
-              </h1>
-              <p className="text-slate-400 text-sm mt-1">
-                {userBadges.length} {t.common.of} {Object.keys(ACHIEVEMENT_DISPLAY).length} {t.achievements.unlocked}
-              </p>
-            </div>
-            <Badge variant="secondary" className="bg-indigo-500/20 text-indigo-300 border-0 px-4 py-2">
-              {Math.round((userBadges.length / Object.keys(ACHIEVEMENT_DISPLAY).length) * 100)}% {t.lessons.completed}
-            </Badge>
+        {/* Header */}
+        <div className="flex items-center gap-4 mb-6">
+          <Button variant="ghost" size="sm" asChild className="text-slate-400 hover:text-white hover:bg-white/10">
+            <Link href="/profile" className="gap-2">
+              <ArrowLeft className="w-4 h-4" />
+              {t.achievements.backToProfile}
+            </Link>
+          </Button>
+          <div className="flex-1">
+            <h1 className="text-3xl font-black text-white flex items-center gap-3">
+              <Trophy className="w-8 h-8 text-amber-500" />
+              {t.achievements.allAchievements}
+            </h1>
+            <p className="text-slate-400 text-sm mt-1">
+              {userBadges.length} {t.common.of} {Object.keys(ACHIEVEMENT_DISPLAY).length} {t.achievements.unlocked}
+            </p>
           </div>
-
-          {/* Achievements Grid */}
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6 gap-4">
-            {Object.entries(ACHIEVEMENT_DISPLAY).map(([id, achievement]) => {
-              const isUnlocked = userBadges.includes(id);
-              return (
-                <AchievementCard
-                  key={id}
-                  achievementId={id}
-                  achievement={achievement}
-                  isUnlocked={isUnlocked}
-                  t={t}
-                />
-              );
-            })}
-          </div>
+          <Badge variant="secondary" className="bg-indigo-500/20 text-indigo-300 border-0 px-4 py-2">
+            {Math.round((userBadges.length / Object.keys(ACHIEVEMENT_DISPLAY).length) * 100)}% {t.lessons.completed}
+          </Badge>
         </div>
-      </main>
-    </div>
+
+        {/* Achievements Grid */}
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6 gap-4">
+          {Object.entries(ACHIEVEMENT_DISPLAY).map(([id, achievement]) => {
+            const isUnlocked = userBadges.includes(id);
+            return (
+              <AchievementCard
+                key={id}
+                achievementId={id}
+                achievement={achievement}
+                isUnlocked={isUnlocked}
+                t={t}
+              />
+            );
+          })}
+        </div>
+      </div>
+    </AppShell>
   );
 }
 

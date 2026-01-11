@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { UnifiedSidebar } from "@/components/layout/unified-sidebar";
+import { AppShell } from "@/components/layout/app-shell";
 import { CircuitMeshBackground } from "@/components/layout/circuit-mesh-background";
 import { FloatingHUDHeader } from "@/components/layout/floating-hud-header";
 import { GlassCard } from "@/components/ui/glass-card";
@@ -207,10 +207,9 @@ export default function GamesPage() {
   };
 
   return (
-    <div className="flex h-screen bg-slate-950">
+    <AppShell bgClass="bg-slate-950">
       <CircuitMeshBackground />
-      <UnifiedSidebar />
-      <div className="flex-1 overflow-y-auto min-h-screen relative z-10 pt-12 pb-12 pr-12 pl-4">
+      <div className="flex-1 overflow-y-auto min-h-screen relative z-10 py-12 px-4 lg:px-8">
         {/* Hero Section */}
         <div className="relative overflow-hidden">
           <div className="relative px-4 py-12 md:px-8 md:py-16">
@@ -438,6 +437,6 @@ export default function GamesPage() {
           </div>
         </div>
       </div>
-    </div>
+    </AppShell>
   );
 }

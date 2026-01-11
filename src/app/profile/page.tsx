@@ -5,8 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
-import { UnifiedSidebar } from "@/components/layout/unified-sidebar";
-import { MobileNav } from "@/components/layout/mobile-nav";
+import { AppShell } from "@/components/layout/app-shell";
 import { useCurrentUser, useProgress } from "@/hooks/use-current-user";
 import { Trophy, Star, BookOpen, Target, Zap, Gem, Sparkles, Crown, Rocket, CheckCircle, Flame } from "lucide-react";
 import { motion, useMotionValue, useSpring } from "framer-motion";
@@ -146,157 +145,220 @@ export default function ProfilePage() {
   }
 
   return (
-    <div className="flex min-h-screen bg-slate-950">
-      {/* Desktop Sidebar */}
-      <div className="hidden lg:block">
-        <UnifiedSidebar />
-      </div>
-      
-      {/* Mobile Navigation */}
-      <MobileNav />
-      
-      <main className="flex-1 overflow-y-auto pt-16 pb-20 lg:pt-12 lg:pb-12 lg:pr-12 lg:pl-4">
-        {/* COMPACT BENTO GRID - Everything fits on one screen */}
-        <div className="p-4 lg:p-8 max-w-[1600px] mx-auto">
-          
-          {/* Grid Layout - Optimized for no scrolling */}
-          <div className="grid grid-cols-12 gap-3 lg:gap-4">
+    <AppShell bgClass="bg-slate-950">
+      <div className="h-full w-full flex flex-col overflow-hidden relative">
+        {/* Animated Neural Grid Background */}
+        <div className="absolute inset-0 overflow-hidden pointer-events-none">
+          <svg className="absolute inset-0 w-full h-full opacity-[0.03]">
+            <defs>
+              <pattern id="neural-grid" width="60" height="60" patternUnits="userSpaceOnUse">
+                <path d="M 60 0 L 0 0 0 60" fill="none" stroke="white" strokeWidth="0.5"/>
+                <circle cx="0" cy="0" r="1.5" fill="white" />
+                <circle cx="60" cy="0" r="1" fill="white" opacity="0.5" />
+                <circle cx="0" cy="60" r="1" fill="white" opacity="0.5" />
+              </pattern>
+            </defs>
+            <rect width="100%" height="100%" fill="url(#neural-grid)" />
+          </svg>
+          <div className="absolute top-1/4 left-1/4 w-96 h-96 bg-indigo-500/10 rounded-full blur-[100px] animate-pulse" />
+          <div className="absolute bottom-1/4 right-1/4 w-80 h-80 bg-purple-500/10 rounded-full blur-[80px] animate-pulse" style={{ animationDelay: '1s' }} />
+        </div>
+
+        {/* FULL-HEIGHT BENTO GRID - Zero scroll at 100% zoom */}
+        <div className="flex-1 p-4 lg:p-6 relative z-10">
+          <div className="h-full grid grid-cols-12 grid-rows-6 gap-4 max-w-[1800px] mx-auto">
             
-            {/* Hero Profile Card - Spans top */}
-            <GlassCard className="col-span-12 lg:col-span-8">
-              <div className="flex items-center gap-4">
-                <Avatar className="h-16 w-16 lg:h-20 lg:w-20 ring-2 ring-indigo-500/50">
+            {/* Row 1: Hero Profile Card (8 cols) + Next Mission Preview (4 cols) */}
+            <GlassCard className="col-span-12 lg:col-span-8 row-span-1 flex items-center">
+              <div className="flex items-center gap-4 w-full">
+                <Avatar className="h-16 w-16 lg:h-20 lg:w-20 ring-2 ring-indigo-500/50 shrink-0">
                   <AvatarFallback className="bg-linear-to-br from-indigo-500 to-purple-500 text-white text-2xl font-black">
                     {userStats.displayName.charAt(0).toUpperCase()}
                   </AvatarFallback>
                 </Avatar>
                 
-                <div className="flex-1">
-                  <h1 className="text-2xl lg:text-3xl font-black text-white mb-1">
+                <div className="flex-1 min-w-0">
+                  <h1 className="text-2xl lg:text-3xl font-black text-white truncate">
                     {userStats.displayName}
                   </h1>
-                  <div className="flex items-center gap-2 flex-wrap">
-                    <Badge variant="secondary" className="bg-white/10 text-white border-0 text-xs">
+                  <div className="flex items-center gap-2 flex-wrap mt-1">
+                    <Badge variant="secondary" className="bg-white/10 text-white border-0 text-xs font-semibold">
                       @{userStats.username}
                     </Badge>
-                    <Badge variant="secondary" className="bg-indigo-500/20 text-indigo-300 border-0 text-xs">
+                    <Badge variant="secondary" className="bg-indigo-500/20 text-indigo-300 border-0 text-xs font-semibold">
                       {t.dashboard.level} {userStats.currentLevel}
+                    </Badge>
+                    <Badge variant="secondary" className="bg-yellow-500/20 text-yellow-300 border-0 text-xs font-semibold">
+                      <Star className="w-3 h-3 mr-1" />
+                      {userStats.totalStars} Stars
                     </Badge>
                   </div>
                 </div>
                 
-                <Button size="sm" asChild className="bg-indigo-600 hover:bg-indigo-700 hidden sm:flex">
-                  <Link href="/learn" className="gap-2">
-                    <Rocket className="w-4 h-4" />
-                    {t.dashboard.continueLesson}
-                  </Link>
-                </Button>
-              </div>
-            </GlassCard>
-
-            {/* XP Radial Chart */}
-            <GlassCard className="col-span-12 lg:col-span-4">
-              <div className="flex items-center justify-between h-full">
-                <div>
-                  <div className="text-xs text-slate-400 mb-1">{t.dashboard.totalXP}</div>
-                  <div className="text-3xl font-black text-white">{userStats.totalXP.toLocaleString()}</div>
-                  <div className="text-xs text-indigo-400 mt-1">{Math.floor((userStats.totalXP % 1000) / 10)}% to Level {userStats.currentLevel + 1}</div>
-                </div>
-                <div className="w-20 h-20">
-                  <ResponsiveContainer width="100%" height="100%">
-                    <RadialBarChart cx="50%" cy="50%" innerRadius="60%" outerRadius="100%" data={chartData} startAngle={90} endAngle={-270}>
-                      <defs>
-                        <linearGradient id="gradient1" x1="0" y1="0" x2="0" y2="1">
-                          <stop offset="0%" stopColor="#6366f1" />
-                          <stop offset="100%" stopColor="#8b5cf6" />
-                        </linearGradient>
-                      </defs>
-                      <PolarAngleAxis type="number" domain={[0, 100]} angleAxisId={0} tick={false} />
-                      <RadialBar background dataKey="value" cornerRadius={10} />
-                    </RadialBarChart>
-                  </ResponsiveContainer>
+                {/* XP Progress */}
+                <div className="hidden lg:flex items-center gap-3 shrink-0">
+                  <div className="text-right">
+                    <div className="text-xs text-slate-400 uppercase font-semibold">{t.dashboard.totalXP}</div>
+                    <div className="text-2xl font-black text-white">{userStats.totalXP.toLocaleString()}</div>
+                  </div>
+                  <div className="w-14 h-14">
+                    <ResponsiveContainer width="100%" height="100%">
+                      <RadialBarChart cx="50%" cy="50%" innerRadius="65%" outerRadius="100%" data={chartData} startAngle={90} endAngle={-270}>
+                        <defs>
+                          <linearGradient id="gradient1" x1="0" y1="0" x2="0" y2="1">
+                            <stop offset="0%" stopColor="#6366f1" />
+                            <stop offset="100%" stopColor="#8b5cf6" />
+                          </linearGradient>
+                        </defs>
+                        <PolarAngleAxis type="number" domain={[0, 100]} angleAxisId={0} tick={false} />
+                        <RadialBar background dataKey="value" cornerRadius={10} />
+                      </RadialBarChart>
+                    </ResponsiveContainer>
+                  </div>
                 </div>
               </div>
             </GlassCard>
 
-            {/* Compact Stats - 4 cards */}
-            <StatCard icon={Star} label={t.achievements.totalStars} value={userStats.totalStars} gradient="from-yellow-500 to-amber-500" />
-            <StatCard icon={CheckCircle} label={t.lessons.completed} value={userStats.completedLessons} gradient="from-emerald-500 to-teal-500" />
-            <StatCard icon={Zap} label={t.profile.successRate} value={userStats.optimalLevels} gradient="from-purple-500 to-pink-500" />
-            <StatCard icon={Gem} label={t.lessons.perfectScore} value={userStats.perfectLevels} gradient="from-cyan-500 to-blue-500" />
+            {/* Next Mission Preview - Replaces Continue Button */}
+            <Link href="/games" className="col-span-12 lg:col-span-4 row-span-1">
+              <motion.div 
+                whileHover={{ scale: 1.02 }}
+                className="h-full backdrop-blur-md bg-indigo-600/20 border border-indigo-500/50 rounded-2xl p-4 flex items-center gap-4 cursor-pointer group relative overflow-hidden"
+              >
+                {/* Animated Background */}
+                <div className="absolute inset-0 bg-linear-to-r from-indigo-600/20 to-purple-600/20 opacity-0 group-hover:opacity-100 transition-opacity" />
+                
+                <div className="w-12 h-12 rounded-xl bg-linear-to-br from-indigo-500 to-purple-600 flex items-center justify-center shrink-0 relative z-10">
+                  <Rocket className="w-6 h-6 text-white" />
+                </div>
+                <div className="flex-1 min-w-0 relative z-10">
+                  <div className="text-xs text-indigo-300 uppercase font-bold tracking-wider">Next Mission</div>
+                  <div className="text-lg font-black text-white truncate">Continue Learning</div>
+                  <div className="text-xs text-slate-400">Level {userStats.completedLessons + 1} awaits →</div>
+                </div>
+              </motion.div>
+            </Link>
 
-            {/* Badges - Mini Compact Version */}
-            <GlassCard className="col-span-12 lg:col-span-5">
-              <div className="flex items-center gap-2 mb-2">
-                <Trophy className="w-4 h-4 text-amber-500" />
-                <h3 className="font-bold text-white text-xs">{t.achievements.title}</h3>
-                <Badge variant="secondary" className="bg-white/10 text-white border-0 text-[10px] ml-auto">
+            {/* Row 2: 4 Stat Cards - Centered with larger fonts */}
+            {[
+              { icon: Star, value: userStats.totalStars, label: t.achievements.totalStars, gradient: "from-yellow-500 to-amber-500" },
+              { icon: CheckCircle, value: userStats.completedLessons, label: t.lessons.completed, gradient: "from-emerald-500 to-teal-500" },
+              { icon: Zap, value: userStats.optimalLevels, label: t.profile.successRate, gradient: "from-purple-500 to-pink-500" },
+              { icon: Gem, value: userStats.perfectLevels, label: t.lessons.perfectScore, gradient: "from-cyan-500 to-blue-500" },
+            ].map((stat, i) => (
+              <div key={i} className="col-span-6 lg:col-span-3 row-span-1">
+                <GlassCard className="h-full flex flex-col items-center justify-center text-center hover:bg-white/10 transition-all cursor-pointer">
+                  <div className={`w-10 h-10 rounded-xl bg-linear-to-br ${stat.gradient} flex items-center justify-center mb-2`}>
+                    <stat.icon className="w-5 h-5 text-white" />
+                  </div>
+                  <div className="text-3xl font-black text-white">{stat.value}</div>
+                  <div className="text-xs text-slate-400 uppercase font-semibold tracking-wide mt-1">{stat.label}</div>
+                </GlassCard>
+              </div>
+            ))}
+
+            {/* Row 3-5: Achievements (4 cols, 3 rows) + Skill Radar (4 cols, 3 rows) + Leaderboard (4 cols, 3 rows) */}
+            <GlassCard className="col-span-12 lg:col-span-4 row-span-3 flex flex-col">
+              <div className="flex items-center gap-2 mb-3">
+                <Trophy className="w-5 h-5 text-amber-500" />
+                <h3 className="font-bold text-white text-sm uppercase tracking-wide">{t.achievements.title}</h3>
+                <Badge variant="secondary" className="bg-white/10 text-white border-0 text-xs ml-auto">
                   {userStats.badges.length} / 12
                 </Badge>
               </div>
-              <div className="grid grid-cols-6 gap-1.5 mb-2">
-                {userStats.badges.slice(0, 6).map((badgeId) => (
-                  <MagneticBadge key={badgeId} badgeId={badgeId} />
-                ))}
-                {[...Array(Math.max(0, 6 - userStats.badges.length))].map((_, i) => (
-                  <div key={`empty-${i}`} className="aspect-square rounded-lg bg-white/5 border border-white/10 border-dashed flex items-center justify-center">
-                    <Star className="w-3 h-3 text-slate-600" />
-                  </div>
-                ))}
+              <div className="flex-1">
+                <div className="grid grid-cols-4 gap-2">
+                  {userStats.badges.slice(0, 12).map((badgeId) => (
+                    <MagneticBadge key={badgeId} badgeId={badgeId} />
+                  ))}
+                  {[...Array(Math.max(0, 12 - userStats.badges.length))].map((_, i) => (
+                    <div key={`empty-${i}`} className="aspect-square rounded-lg bg-white/5 border border-white/10 border-dashed flex items-center justify-center">
+                      <Star className="w-4 h-4 text-slate-600" />
+                    </div>
+                  ))}
+                </div>
               </div>
-              <Button variant="ghost" size="sm" asChild className="w-full text-xs text-indigo-400 hover:text-indigo-300 hover:bg-white/5">
+              <Button variant="ghost" size="sm" asChild className="w-full mt-3 text-xs text-indigo-400 hover:text-indigo-300 hover:bg-white/5">
                 <Link href="/profile/achievements">
                   {t.common.viewAll} {t.achievements.title} →
                 </Link>
               </Button>
             </GlassCard>
 
-            {/* Skill Mastery */}
-            <GlassCard className="col-span-12 lg:col-span-5">
-              <div className="flex items-center gap-2 mb-3">
-                <Target className="w-4 h-4 text-purple-400" />
-                <h3 className="font-bold text-white text-sm">Skill Mastery</h3>
+            {/* Skill Mastery - Radar Chart */}
+            <GlassCard className="col-span-12 lg:col-span-4 row-span-3 flex flex-col">
+              <div className="flex items-center gap-2 mb-2">
+                <Target className="w-5 h-5 text-purple-400" />
+                <h3 className="font-bold text-white text-sm uppercase tracking-wide">Skill Mastery</h3>
               </div>
-              <SkillMastery skills={skills} />
+              <div className="flex-1 min-h-0">
+                <SkillMastery skills={skills} />
+              </div>
             </GlassCard>
 
-            {/* Global Ranking */}
-            <GlassCard className="col-span-12 lg:col-span-4">
+            {/* Global Ranking - Full Leaderboard */}
+            <GlassCard className="col-span-12 lg:col-span-4 row-span-3 flex flex-col">
               <GlobalRanking 
                 rank={globalRank}
                 totalUsers={totalUsers}
-                xp={userStats.totalXP}
+                currentUserId={user?._id}
+                leaderboard={leaderboard?.slice(0, 5)}
               />
             </GlassCard>
 
-            {/* Quick Actions */}
-            <GlassCard className="col-span-12 lg:col-span-3">
-              <h3 className="font-bold text-white text-sm mb-3">{t.dashboard.quickActions}</h3>
-              <div className="space-y-2">
-                <Button variant="ghost" size="sm" asChild className="w-full justify-start text-white hover:bg-white/10">
-                  <Link href="/learn" className="gap-2">
-                    <BookOpen className="w-4 h-4" />
-                    {t.profile.continueLearning}
-                  </Link>
-                </Button>
-                <Button variant="ghost" size="sm" asChild className="w-full justify-start text-white hover:bg-white/10">
-                  <Link href="/classes" className="gap-2">
-                    <Target className="w-4 h-4" />
-                    {t.classes.allClasses}
-                  </Link>
-                </Button>
-                <Button variant="ghost" size="sm" asChild className="w-full justify-start text-white hover:bg-white/10">
-                  <Link href="/settings" className="gap-2">
-                    <Sparkles className="w-4 h-4" />
-                    {t.settings.title}
-                  </Link>
-                </Button>
+            {/* Row 6: Full-Width Activity Feed */}
+            <GlassCard className="col-span-12 row-span-1 flex items-center">
+              <div className="flex items-center gap-6 w-full">
+                {/* Quick Actions */}
+                <div className="flex items-center gap-2">
+                  <h3 className="font-bold text-white text-sm uppercase tracking-wide mr-2">{t.dashboard.quickActions}</h3>
+                  <Button variant="ghost" size="sm" asChild className="text-white hover:bg-white/10">
+                    <Link href="/learn" className="gap-2">
+                      <BookOpen className="w-4 h-4" />
+                      {t.profile.continueLearning}
+                    </Link>
+                  </Button>
+                  <Button variant="ghost" size="sm" asChild className="text-white hover:bg-white/10">
+                    <Link href="/classes" className="gap-2">
+                      <Target className="w-4 h-4" />
+                      {t.classes.allClasses}
+                    </Link>
+                  </Button>
+                  <Button variant="ghost" size="sm" asChild className="text-white hover:bg-white/10">
+                    <Link href="/settings" className="gap-2">
+                      <Sparkles className="w-4 h-4" />
+                      {t.settings.title}
+                    </Link>
+                  </Button>
+                </div>
+
+                {/* Divider */}
+                <div className="h-8 w-px bg-white/10 hidden lg:block" />
+
+                {/* Recent Activity */}
+                <div className="flex-1 hidden lg:flex items-center gap-4">
+                  <div className="flex items-center gap-2">
+                    <Flame className="w-4 h-4 text-orange-400" />
+                    <span className="font-bold text-white text-sm">Recent:</span>
+                  </div>
+                  {[
+                    { action: 'Completed Level 3', icon: CheckCircle, color: 'text-emerald-400' },
+                    { action: 'Earned 3 Stars', icon: Star, color: 'text-yellow-400' },
+                    { action: 'New Achievement', icon: Trophy, color: 'text-amber-400' },
+                  ].map((activity, i) => (
+                    <div key={i} className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-white/5">
+                      <activity.icon className={`w-3 h-3 ${activity.color}`} />
+                      <span className="text-xs text-white">{activity.action}</span>
+                    </div>
+                  ))}
+                </div>
               </div>
             </GlassCard>
+
           </div>
         </div>
-      </main>
-    </div>
+      </div>
+    </AppShell>
   );
 }
 
@@ -310,29 +372,6 @@ function GlassCard({ children, className = "" }: { children: React.ReactNode; cl
       transition={{ duration: 0.5 }}
     >
       {children}
-    </motion.div>
-  );
-}
-
-// Compact Stat Card
-function StatCard({ icon: Icon, label, value, gradient }: { icon: any; label: string; value: number; gradient: string }) {
-  const magnetic = useMagneticHover();
-  
-  return (
-    <motion.div
-      ref={magnetic.ref}
-      onMouseMove={magnetic.handleMouseMove}
-      onMouseLeave={magnetic.handleMouseLeave}
-      style={{ x: magnetic.springX, y: magnetic.springY }}
-      className="col-span-6 lg:col-span-3"
-    >
-      <GlassCard className="cursor-pointer hover:bg-white/10 transition-all">
-        <div className={`w-10 h-10 rounded-xl bg-linear-to-br ${gradient} flex items-center justify-center mb-2`}>
-          <Icon className="w-5 h-5 text-white" />
-        </div>
-        <div className="text-2xl font-black text-white">{value}</div>
-        <div className="text-xs text-slate-400">{label}</div>
-      </GlassCard>
     </motion.div>
   );
 }
@@ -354,7 +393,7 @@ function MagneticBadge({ badgeId }: { badgeId: string }) {
             whileHover={{ scale: 1.2 }}
             className="aspect-square rounded-lg bg-linear-to-br from-yellow-400/20 to-amber-400/20 border border-yellow-500/30 flex items-center justify-center cursor-pointer group relative"
           >
-            <AchievementIcon type={badge?.iconType || 'star'} className="w-3 h-3 text-yellow-400" />
+            <AchievementIcon type={badge?.iconType || 'star'} className="w-4 h-4 text-yellow-400" />
             <div className="absolute inset-0 rounded-lg bg-linear-to-br from-yellow-400/0 to-amber-400/0 group-hover:from-yellow-400/30 group-hover:to-amber-400/30 transition-all" />
           </motion.div>
         </TooltipTrigger>

@@ -2,8 +2,7 @@
 
 import { CodePlaygroundGame } from "@/components/learning/code-playground-game";
 import { PatternMatchingGame } from "@/components/learning/pattern-matching-game";
-import { UnifiedSidebar } from "@/components/layout/unified-sidebar";
-import { MobileNav } from "@/components/layout/mobile-nav";
+import { AppShell } from "@/components/layout/app-shell";
 import { CircuitMeshBackground } from "@/components/layout/circuit-mesh-background";
 import { FloatingHUDHeader } from "@/components/layout/floating-hud-header";
 import { GlassCard } from "@/components/ui/glass-card";
@@ -2792,7 +2791,7 @@ function AnimatedGridPreview({ grid, level }: { grid: typeof DEMO_LEVELS[0]['gri
           <Sparkles className="w-5 h-5 text-yellow-400" />
           Level Preview
         </h3>
-        <span className="text-slate-400 text-sm bg-slate-700/50 px-3 py-1 rounded-full">Auto-playing...</span>
+        <span className="text-emerald-400 text-sm bg-emerald-500/20 px-3 py-1 rounded-full border border-emerald-500/30">Live Demo</span>
       </div>
       
       <div className="flex-1 flex items-center justify-center py-4">
@@ -3164,28 +3163,21 @@ export default function GamePage() {
   // ==================== MISSION CONTROL - ZERO SCROLL INTERFACE ====================
   if (viewState === 'levels') {
     return (
-      <div className="h-screen w-full flex overflow-hidden bg-[#020617] relative">
-        {/* Atmospheric Grid SVG */}
-        <svg width="100%" height="100%" className="absolute inset-0 opacity-[0.08] pointer-events-none">
-          <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
-            <path d="M 40 0 L 0 0 0 40" fill="none" stroke="white" strokeWidth="1"/>
-            <circle cx="0" cy="0" r="1" fill="white" />
-          </pattern>
-          <rect width="100%" height="100%" fill="url(#grid)" />
-        </svg>
+      <AppShell bgClass="bg-[#020617]">
+        <div className="h-full w-full flex flex-col overflow-hidden relative">
+          {/* Atmospheric Grid SVG */}
+          <svg width="100%" height="100%" className="absolute inset-0 opacity-[0.08] pointer-events-none">
+            <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+              <path d="M 40 0 L 0 0 0 40" fill="none" stroke="white" strokeWidth="1"/>
+              <circle cx="0" cy="0" r="1" fill="white" />
+            </pattern>
+            <rect width="100%" height="100%" fill="url(#grid)" />
+          </svg>
         
-        {/* Desktop Sidebar - SLIM MODE (w-20 collapsed or w-64 slim) */}
-        <div className="hidden lg:block">
-          <UnifiedSidebar isCollapsed={false} />
-        </div>
-        
-        {/* Mobile Navigation */}
-        <MobileNav />
-        
-        {/* MAIN CONTENT - ZERO SCROLL GRID */}
-        <main className="flex-1 flex flex-col overflow-hidden pt-16 lg:pt-12 lg:pb-12 lg:pr-12 lg:pl-4">
-          {/* Circuit Mesh Background */}
-          <CircuitMeshBackground />
+          {/* MAIN CONTENT - ZERO SCROLL GRID */}
+          <main className="flex-1 flex flex-col overflow-hidden pt-4 lg:pt-8 pb-8 px-4 lg:px-8">
+            {/* Circuit Mesh Background */}
+            <CircuitMeshBackground />
           
           {/* COMMAND BAR - Fixed height with INCREASED vertical spacing */}
           <header className="shrink-0 px-6 pt-12 pb-6 relative z-10">
@@ -3369,17 +3361,17 @@ export default function GamePage() {
           </footer>
         </main>
       </div>
+    </AppShell>
     );
   }
 
   // ==================== MISSION BRIEFING SCREEN ====================
   if (viewState === 'intro') {
     return (
-      <div className="flex h-screen bg-[#0A1628] overflow-hidden">
-        <UnifiedSidebar />
-        <CircuitMeshBackground />
+      <AppShell bgClass="bg-[#0A1628]">
+        <div className="h-full w-full relative overflow-hidden">
+          <CircuitMeshBackground />
         
-        <main className="flex-1 relative overflow-hidden">
           {/* Scanline overlay animation */}
           <div className="absolute inset-0 pointer-events-none z-50 opacity-20">
             <div className="absolute inset-0 bg-gradient-to-b from-transparent via-indigo-500/10 to-transparent h-24 animate-scan" 
@@ -3701,22 +3693,22 @@ export default function GamePage() {
               </div>
             </motion.div>
           </div>
-        </main>
         
-        <style jsx>{`
-          @keyframes scan {
-            0% {
-              transform: translateY(-100%);
+          <style jsx>{`
+            @keyframes scan {
+              0% {
+                transform: translateY(-100%);
+              }
+              100% {
+                transform: translateY(100vh);
+              }
             }
-            100% {
-              transform: translateY(100vh);
+            .animate-scan {
+              animation: scan 4s linear infinite;
             }
-          }
-          .animate-scan {
-            animation: scan 4s linear infinite;
-          }
-        `}</style>
-      </div>
+          `}</style>
+        </div>
+      </AppShell>
     );
   }
 
@@ -3724,16 +3716,8 @@ export default function GamePage() {
   const unit = unitForSelected;
   
   return (
-    <div className="flex min-h-screen bg-slate-900">
-      {/* Desktop Sidebar - Hidden on mobile */}
-      <div className="hidden lg:block">
-        <UnifiedSidebar />
-      </div>
-      
-      {/* Mobile Navigation */}
-      <MobileNav />
-      
-      <main className="flex-1 overflow-y-auto pt-16 pb-20 lg:pt-0 lg:pb-0">
+    <AppShell bgClass="bg-slate-900">
+      <div className="h-full w-full flex flex-col overflow-hidden">
         {/* Compact colorful header */}
         <div className={`bg-gradient-to-r ${unit.color} px-3 sm:px-4 py-2 sm:py-3 flex items-center justify-between sticky top-0 z-30 shadow-lg`}>
           <Button
@@ -3785,7 +3769,7 @@ export default function GamePage() {
             onComplete={handleComplete}
           />
         </div>
-      </main>
-    </div>
+      </div>
+    </AppShell>
   );
 }

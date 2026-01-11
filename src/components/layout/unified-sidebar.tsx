@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useClerk } from '@clerk/nextjs';
@@ -21,29 +21,21 @@ import {
   Check
 } from 'lucide-react';
 import { useI18n } from '@/providers/i18n-provider';
+import { useSidebar } from '@/providers/sidebar-provider';
 import { SproutlyLogo } from '@/components/ui/sproutly-logo';
 import { Locale } from '@/lib/i18n';
 
-interface UnifiedSidebarProps {
-  isCollapsed?: boolean;
-  onCollapsedChange?: (collapsed: boolean) => void;
-}
-
-export function UnifiedSidebar({ 
-  isCollapsed: controlledCollapsed,
-  onCollapsedChange
-}: UnifiedSidebarProps) {
+export function UnifiedSidebar() {
   const { signOut } = useClerk();
   const { user } = useCurrentUser();
   const pathname = usePathname();
   const { t, locale, setLocale } = useI18n();
-  const [internalCollapsed, setInternalCollapsed] = useState(false);
+  
+  // Get sidebar state from global provider
+  const { isCollapsed, setIsCollapsed } = useSidebar();
+  
   const [showProfileMenu, setShowProfileMenu] = useState(false);
   const [showLanguageMenu, setShowLanguageMenu] = useState(false);
-
-  // Use controlled or internal state
-  const isCollapsed = controlledCollapsed ?? internalCollapsed;
-  const setIsCollapsed = onCollapsedChange ?? setInternalCollapsed;
 
   const isAdmin = user?.role === 'admin';
   const userName = user?.displayName || user?.username || 'Student';
@@ -79,7 +71,7 @@ export function UnifiedSidebar({
   return (
     <aside className={`
       ${isCollapsed ? 'w-20' : 'w-60'} 
-      bg-[#0f172a]/60 backdrop-blur-md flex flex-col h-screen transition-all duration-300 ease-in-out relative border-r border-white/5 z-50
+      bg-[#0f172a]/95 backdrop-blur-xl flex flex-col h-screen transition-all duration-300 ease-in-out fixed left-0 top-0 border-r border-white/10 z-100 shadow-2xl shadow-black/50
     `}>
       {/* Logo/Brand */}
       <div className={`px-4 pt-8 pb-4 ${isCollapsed ? 'flex flex-col items-center' : ''}`}>
@@ -140,7 +132,7 @@ export function UnifiedSidebar({
                 
                 {/* Tooltip for collapsed state */}
                 {isCollapsed && (
-                  <div className="absolute left-full ml-3 px-3 py-2 bg-popover text-popover-foreground text-sm rounded-xl opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 whitespace-nowrap z-60 shadow-2xl border border-border pointer-events-none">
+                  <div className="absolute left-full ml-3 px-3 py-2 bg-slate-800 text-white text-sm rounded-xl opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 whitespace-nowrap z-110 shadow-2xl border border-slate-700 pointer-events-none">
                     {item.label}
                   </div>
                 )}
@@ -230,7 +222,7 @@ export function UnifiedSidebar({
               </div>
             </div>
           ) : (
-            <div className="bg-gradient-to-r from-orange-100 to-amber-100 dark:from-orange-900/20 dark:to-amber-900/20 rounded-lg p-3 border border-orange-200 dark:border-orange-800/30">
+            <div className="bg-linear-to-r from-orange-100 to-amber-100 dark:from-orange-900/20 dark:to-amber-900/20 rounded-lg p-3 border border-orange-200 dark:border-orange-800/30">
               <div className="flex items-center gap-2 mb-2">
                 <div className="w-8 h-8 rounded-full bg-orange-200 dark:bg-orange-800/30 flex items-center justify-center">
                   <Flame className="w-4 h-4 text-orange-500" />
@@ -242,7 +234,7 @@ export function UnifiedSidebar({
               </div>
               <div className="h-1.5 bg-orange-200 dark:bg-orange-800/30 rounded-full overflow-hidden">
                 <div 
-                  className="h-full bg-gradient-to-r from-orange-500 to-amber-500 rounded-full transition-all duration-500"
+                  className="h-full bg-linear-to-r from-orange-500 to-amber-500 rounded-full transition-all duration-500"
                   style={{ width: `${(dailyGoal.completed / dailyGoal.total) * 100}%` }}
                 />
               </div>
@@ -256,7 +248,7 @@ export function UnifiedSidebar({
             <div className="relative group">
               <button
                 onClick={() => setShowProfileMenu(!showProfileMenu)}
-                className="w-10 h-10 rounded-full bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center text-white font-semibold text-sm relative"
+                className="w-10 h-10 rounded-full bg-linear-to-br from-indigo-500 to-purple-600 flex items-center justify-center text-white font-semibold text-sm relative"
               >
                 {userInitials}
                 <span className="absolute bottom-0 right-0 w-2.5 h-2.5 bg-green-500 rounded-full border-2 border-sidebar" />
@@ -273,7 +265,7 @@ export function UnifiedSidebar({
                 className="w-full flex items-center gap-3 p-2 rounded-lg hover:bg-accent transition-colors"
               >
                 {/* Avatar */}
-                <div className="w-10 h-10 rounded-full bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center text-white font-semibold text-sm relative shrink-0">
+                <div className="w-10 h-10 rounded-full bg-linear-to-br from-indigo-500 to-purple-600 flex items-center justify-center text-white font-semibold text-sm relative shrink-0">
                   {userInitials}
                   <span className="absolute bottom-0 right-0 w-2.5 h-2.5 bg-green-500 rounded-full border-2 border-sidebar" />
                 </div>

@@ -1,7 +1,7 @@
 "use client";
 
-import { Star } from "lucide-react";
 import { motion } from "framer-motion";
+import { Radar, RadarChart, PolarGrid, PolarAngleAxis, PolarRadiusAxis, ResponsiveContainer } from 'recharts';
 
 interface SkillMasteryProps {
   skills: {
@@ -12,36 +12,70 @@ interface SkillMasteryProps {
 }
 
 export function SkillMastery({ skills }: SkillMasteryProps) {
+  // Transform skills data for radar chart
+  const radarData = skills.map(skill => ({
+    subject: skill.name.split(' ').slice(0, 2).join(' '), // Shorten names for chart
+    fullName: skill.name,
+    A: skill.mastery * 20, // Convert 0-5 to 0-100 scale
+    fullMark: 100,
+  }));
+
   return (
-    <div className="space-y-3">
-      {skills.map((skill, index) => (
-        <motion.div
-          key={skill.name}
-          initial={{ opacity: 0, x: -20 }}
-          animate={{ opacity: 1, x: 0 }}
-          transition={{ delay: index * 0.1 }}
-          className="flex items-center justify-between p-3 rounded-xl bg-white/5 border border-white/10 hover:bg-white/10 transition-all"
-        >
-          <div className="flex-1">
-            <h4 className="text-sm font-bold text-white mb-1">{skill.name}</h4>
-            <div className="flex items-center gap-1">
-              {[...Array(5)].map((_, i) => (
-                <Star
-                  key={i}
-                  className={`w-3.5 h-3.5 ${
-                    i < skill.mastery
-                      ? "text-yellow-400 fill-yellow-400"
-                      : "text-slate-600"
-                  }`}
-                />
-              ))}
-            </div>
+    <motion.div
+      initial={{ opacity: 0, scale: 0.9 }}
+      animate={{ opacity: 1, scale: 1 }}
+      transition={{ duration: 0.5 }}
+      className="h-full flex flex-col"
+    >
+      {/* Radar Chart */}
+      <div className="flex-1 min-h-[200px]">
+        <ResponsiveContainer width="100%" height="100%">
+          <RadarChart cx="50%" cy="50%" outerRadius="70%" data={radarData}>
+            <defs>
+              <linearGradient id="skillGradient" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stopColor="#8b5cf6" stopOpacity={0.8} />
+                <stop offset="100%" stopColor="#6366f1" stopOpacity={0.4} />
+              </linearGradient>
+            </defs>
+            <PolarGrid 
+              stroke="rgba(255,255,255,0.1)" 
+              gridType="polygon"
+            />
+            <PolarAngleAxis 
+              dataKey="subject" 
+              tick={{ fill: '#94a3b8', fontSize: 10, fontWeight: 500 }}
+              tickLine={false}
+            />
+            <PolarRadiusAxis 
+              angle={90} 
+              domain={[0, 100]} 
+              tick={false}
+              axisLine={false}
+            />
+            <Radar
+              name="Mastery"
+              dataKey="A"
+              stroke="#8b5cf6"
+              fill="url(#skillGradient)"
+              strokeWidth={2}
+            />
+          </RadarChart>
+        </ResponsiveContainer>
+      </div>
+
+      {/* Legend */}
+      <div className="grid grid-cols-2 gap-2 mt-2">
+        {skills.slice(0, 4).map((skill, i) => (
+          <div key={i} className="flex items-center gap-2 text-[10px]">
+            <div 
+              className="w-2 h-2 rounded-full" 
+              style={{ backgroundColor: skill.mastery >= 3 ? '#8b5cf6' : '#475569' }}
+            />
+            <span className="text-slate-400 truncate">{skill.name.split(' ')[0]}</span>
+            <span className="text-white font-semibold ml-auto">{skill.mastery}/5</span>
           </div>
-          <div className="text-xs text-slate-400">
-            {skill.xpEarned} XP
-          </div>
-        </motion.div>
-      ))}
-    </div>
+        ))}
+      </div>
+    </motion.div>
   );
 }

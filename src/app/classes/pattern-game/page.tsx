@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { PatternMatchingGame, type CodeBlockType } from "@/components/learning/pattern-matching-game";
-import { UnifiedSidebar } from "@/components/layout/unified-sidebar";
+import { AppShell } from "@/components/layout/app-shell";
 import { ChevronLeft, ChevronRight, Star, Lock, Trophy, Zap } from "lucide-react";
 import Link from "next/link";
 
@@ -619,64 +619,61 @@ export default function PatternGamePage() {
   }
 
   return (
-    <div className="flex h-screen bg-background">
-      <UnifiedSidebar />
-      
-      <main className="flex-1 overflow-y-auto">
-        <div className="min-h-screen bg-linear-to-br from-slate-950 via-purple-950/30 to-slate-950 p-4 md:p-8">
-          <div className="max-w-4xl mx-auto">
-            {/* Back Button */}
-            <Link 
-              href="/games"
-              className="inline-flex items-center gap-2 text-slate-400 hover:text-white mb-6 transition-colors"
-            >
-              <ChevronLeft className="w-5 h-5" />
-              {t.backToGames}
-            </Link>
+    <AppShell bgClass="bg-slate-950">
+      <div className="min-h-screen bg-linear-to-br from-slate-950 via-purple-950/30 to-slate-950 p-4 md:p-8">
+        <div className="max-w-4xl mx-auto">
+          {/* Back Button */}
+          <Link 
+            href="/games"
+            className="inline-flex items-center gap-2 text-slate-400 hover:text-white mb-6 transition-colors"
+          >
+            <ChevronLeft className="w-5 h-5" />
+            {t.backToGames}
+          </Link>
 
-            {/* Header */}
-            <div className="text-center mb-8">
-              <h1 className="text-4xl font-black text-white mb-2">{t.patternMaster}</h1>
-              <p className="text-slate-400">{t.subtitle}</p>
+          {/* Header */}
+          <div className="text-center mb-8">
+            <h1 className="text-4xl font-black text-white mb-2">{t.patternMaster}</h1>
+            <p className="text-slate-400">{t.subtitle}</p>
+          </div>
+
+          {/* Progress Stats */}
+          <div className="grid grid-cols-3 gap-4 mb-8">
+            <div className="bg-white/5 backdrop-blur-xl rounded-2xl p-4 border border-white/10 text-center">
+              <Trophy className="w-8 h-8 text-amber-400 mx-auto mb-2" />
+              <p className="text-2xl font-bold text-white">{completedLevels.length}/{PATTERN_LEVELS.length}</p>
+              <p className="text-xs text-slate-500">{t.levelsCompleted}</p>
             </div>
-
-            {/* Progress Stats */}
-            <div className="grid grid-cols-3 gap-4 mb-8">
-              <div className="bg-white/5 backdrop-blur-xl rounded-2xl p-4 border border-white/10 text-center">
-                <Trophy className="w-8 h-8 text-amber-400 mx-auto mb-2" />
-                <p className="text-2xl font-bold text-white">{completedLevels.length}/{PATTERN_LEVELS.length}</p>
-                <p className="text-xs text-slate-500">{t.levelsCompleted}</p>
-              </div>
-              <div className="bg-white/5 backdrop-blur-xl rounded-2xl p-4 border border-white/10 text-center">
-                <Zap className="w-8 h-8 text-cyan-400 mx-auto mb-2" />
-                <p className="text-2xl font-bold text-white">{totalXP}</p>
-                <p className="text-xs text-slate-500">{t.totalXP}</p>
-              </div>
-              <div className="bg-white/5 backdrop-blur-xl rounded-2xl p-4 border border-white/10 text-center">
-                <Star className="w-8 h-8 text-yellow-400 mx-auto mb-2" />
-                <p className="text-2xl font-bold text-white">{totalStars}</p>
-                <p className="text-xs text-slate-500">{t.totalStars}</p>
-              </div>
+            <div className="bg-white/5 backdrop-blur-xl rounded-2xl p-4 border border-white/10 text-center">
+              <Zap className="w-8 h-8 text-cyan-400 mx-auto mb-2" />
+              <p className="text-2xl font-bold text-white">{totalXP}</p>
+              <p className="text-xs text-slate-500">{t.totalXP}</p>
             </div>
-
-            {/* Level Selector */}
-            <div className="bg-white/5 backdrop-blur-xl rounded-3xl p-6 border border-white/10 mb-6">
-              <LevelSelector
-                levels={PATTERN_LEVELS}
-                currentLevelIndex={currentLevelIndex}
-                onSelectLevel={setCurrentLevelIndex}
-                completedLevels={completedLevels}
-                language={language}
-              />
+            <div className="bg-white/5 backdrop-blur-xl rounded-2xl p-4 border border-white/10 text-center">
+              <Star className="w-8 h-8 text-yellow-400 mx-auto mb-2" />
+              <p className="text-2xl font-bold text-white">{totalStars}</p>
+              <p className="text-xs text-slate-500">{t.totalStars}</p>
             </div>
+          </div>
 
-            {/* Current Level Card */}
-            <div className="bg-white/5 backdrop-blur-xl rounded-3xl p-6 border border-white/10">
-              <div className="flex items-start gap-4 mb-6">
-                <div className="w-16 h-16 rounded-2xl bg-linear-to-br from-purple-500 to-pink-500 flex items-center justify-center text-2xl">
-                  {currentLevelIndex + 1}
-                </div>
-                <div className="flex-1">
+          {/* Level Selector */}
+          <div className="bg-white/5 backdrop-blur-xl rounded-3xl p-6 border border-white/10 mb-6">
+            <LevelSelector
+              levels={PATTERN_LEVELS}
+              currentLevelIndex={currentLevelIndex}
+              onSelectLevel={setCurrentLevelIndex}
+              completedLevels={completedLevels}
+              language={language}
+            />
+          </div>
+
+          {/* Current Level Card */}
+          <div className="bg-white/5 backdrop-blur-xl rounded-3xl p-6 border border-white/10">
+            <div className="flex items-start gap-4 mb-6">
+              <div className="w-16 h-16 rounded-2xl bg-linear-to-br from-purple-500 to-pink-500 flex items-center justify-center text-2xl">
+                {currentLevelIndex + 1}
+              </div>
+              <div className="flex-1">
                   <h2 className="text-2xl font-bold text-white mb-1">
                     {getText(currentLevel.title)}
                   </h2>
@@ -707,20 +704,19 @@ export default function PatternGamePage() {
                     <span className="text-sm text-slate-400">⏱️ {currentLevel.timeLimit}s</span>
                   </div>
                 )}
-              </div>
-
-              {/* Start Button */}
-              <button
-                onClick={() => setIsPlaying(true)}
-                className="w-full py-4 rounded-2xl font-bold text-white bg-linear-to-r from-purple-500 to-pink-500 hover:from-purple-600 hover:to-pink-600 transition-all flex items-center justify-center gap-2"
-              >
-                {completedLevels.includes(currentLevelIndex) ? t.continueLevel : t.startLevel}
-                <ChevronRight className="w-5 h-5" />
-              </button>
             </div>
+
+            {/* Start Button */}
+            <button
+              onClick={() => setIsPlaying(true)}
+              className="w-full py-4 rounded-2xl font-bold text-white bg-linear-to-r from-purple-500 to-pink-500 hover:from-purple-600 hover:to-pink-600 transition-all flex items-center justify-center gap-2"
+            >
+              {completedLevels.includes(currentLevelIndex) ? t.continueLevel : t.startLevel}
+              <ChevronRight className="w-5 h-5" />
+            </button>
           </div>
         </div>
-      </main>
-    </div>
+      </div>
+    </AppShell>
   );
 }

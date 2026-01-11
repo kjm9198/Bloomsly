@@ -3,7 +3,7 @@
 import { use, useMemo } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { UnifiedSidebar } from '@/components/layout/unified-sidebar';
+import { AppShell } from '@/components/layout/app-shell';
 import { 
   ArrowLeft, 
   Clock, 
@@ -118,14 +118,11 @@ export default function ClassDetailPage({ params }: PageProps) {
   // Loading state
   if (!classData || !lessons) {
     return (
-      <div className="flex h-screen bg-background">
-        <UnifiedSidebar />
-        <main className="flex-1 overflow-y-auto">
-          <div className="min-h-screen flex items-center justify-center bg-slate-900">
-            <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-emerald-500" />
-          </div>
-        </main>
-      </div>
+      <AppShell bgClass="bg-slate-900">
+        <div className="min-h-screen flex items-center justify-center">
+          <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-emerald-500" />
+        </div>
+      </AppShell>
     );
   }
 
@@ -175,29 +172,26 @@ export default function ClassDetailPage({ params }: PageProps) {
   };
 
   return (
-    <div className="flex h-screen bg-background">
-      <UnifiedSidebar />
-      
-      <main className="flex-1 overflow-y-auto">
-        {/* Top Navbar */}
-        <nav className="bg-slate-900/80 backdrop-blur-sm border-b border-slate-800 px-4 sm:px-6 py-3 flex items-center justify-between sticky top-0 z-40">
-          <div className="flex items-center gap-3">
-            <Link
-              href="/classes"
-              className="inline-flex items-center gap-2 text-slate-400 hover:text-white transition-colors"
-            >
-              <ArrowLeft className="w-4 h-4" />
-              <span className="hidden sm:inline">Back to Classes</span>
-            </Link>
-          </div>
-        </nav>
+    <AppShell bgClass="bg-slate-900">
+      {/* Top Navbar */}
+      <nav className="bg-slate-900/80 backdrop-blur-sm border-b border-slate-800 px-4 sm:px-6 py-3 flex items-center justify-between sticky top-0 z-40">
+        <div className="flex items-center gap-3">
+          <Link
+            href="/classes"
+            className="inline-flex items-center gap-2 text-slate-400 hover:text-white transition-colors"
+          >
+            <ArrowLeft className="w-4 h-4" />
+            <span className="hidden sm:inline">Back to Classes</span>
+          </Link>
+        </div>
+      </nav>
 
-        <div className="min-h-screen transition-colors duration-500 p-8 bg-linear-to-br from-slate-900 via-emerald-950/30 to-slate-900">
-          <div className="w-full px-8">
+      <div className="min-h-screen transition-colors duration-500 p-8 bg-linear-to-br from-slate-900 via-emerald-950/30 to-slate-900">
+        <div className="w-full px-8">
 
-            {/* Class Header */}
-            <div className="bg-slate-800/50 rounded-2xl border border-slate-700/50 p-4 sm:p-6 mb-4 sm:mb-6">
-              <div className="flex flex-col sm:flex-row items-start gap-4 sm:gap-5">
+          {/* Class Header */}
+          <div className="bg-slate-800/50 rounded-2xl border border-slate-700/50 p-4 sm:p-6 mb-4 sm:mb-6">
+            <div className="flex flex-col sm:flex-row items-start gap-4 sm:gap-5">
                 {/* Class Icon */}
                 <div className={`
                   w-14 h-14 sm:w-16 sm:h-16 rounded-2xl flex items-center justify-center text-2xl sm:text-3xl shrink-0
@@ -398,7 +392,6 @@ export default function ClassDetailPage({ params }: PageProps) {
             </div>
           </div>
         </div>
-      </main>
-    </div>
+    </AppShell>
   );
 }

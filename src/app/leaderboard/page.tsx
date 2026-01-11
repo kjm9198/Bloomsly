@@ -4,8 +4,7 @@ import { Trophy, Star, Flame, Medal, Crown, Users, Sparkles, Zap } from 'lucide-
 import { useQuery } from 'convex/react';
 import { api } from '@/../convex/_generated/api';
 import { useCurrentUser } from '@/hooks/use-current-user';
-import { UnifiedSidebar } from '@/components/layout/unified-sidebar';
-import { MobileNav } from '@/components/layout/mobile-nav';
+import { AppShell } from '@/components/layout/app-shell';
 import { motion } from 'framer-motion';
 import { useI18n } from '@/providers/i18n-provider';
 import { useState, useMemo } from 'react';
@@ -88,29 +87,25 @@ export default function LeaderboardPage() {
   }
 
   return (
-    <div className="flex min-h-screen bg-slate-950">
-      <div className="hidden lg:block"><UnifiedSidebar /></div>
-      <MobileNav />
-      
-      <main className="flex-1 overflow-y-auto pt-16 pb-20 lg:pt-12 lg:pb-12 lg:pr-12 lg:pl-4">
-        <div className="p-4 lg:p-8 max-w-[1400px] mx-auto">
+    <AppShell bgClass="bg-slate-950">
+      <div className="p-4 lg:p-8 max-w-[1400px] mx-auto">
           
-          {/* Header */}
-          <motion.div
-            initial={{ opacity: 0, y: -20 }}
-            animate={{ opacity: 1, y: 0 }}
-            className="mb-8"
-          >
-            <div className="flex items-center gap-3 mb-6">
-              <div className="p-3 rounded-xl bg-linear-to-br from-yellow-400 to-orange-500 shadow-lg shadow-yellow-500/25">
-                <Trophy className="w-8 h-8 text-white" />
-              </div>
-              <div>
-                <h1 className="text-3xl font-black text-white">{t.leaderboard.title}</h1>
-                <p className="text-slate-400 text-sm">{t.leaderboard.subtitle}</p>
-              </div>
+        {/* Header */}
+        <motion.div
+          initial={{ opacity: 0, y: -20 }}
+          animate={{ opacity: 1, y: 0 }}
+          className="mb-8"
+        >
+          <div className="flex items-center gap-3 mb-6">
+            <div className="p-3 rounded-xl bg-linear-to-br from-yellow-400 to-orange-500 shadow-lg shadow-yellow-500/25">
+              <Trophy className="w-8 h-8 text-white" />
             </div>
-          </motion.div>
+            <div>
+              <h1 className="text-3xl font-black text-white">{t.leaderboard.title}</h1>
+              <p className="text-slate-400 text-sm">{t.leaderboard.subtitle}</p>
+            </div>
+          </div>
+        </motion.div>
 
           {/* Stats Grid */}
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-8">
@@ -377,7 +372,6 @@ export default function LeaderboardPage() {
             </GlassCard>
           </div>
         </div>
-      </main>
-    </div>
+    </AppShell>
   );
 }

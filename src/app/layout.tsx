@@ -4,6 +4,7 @@ import "./globals.css";
 import { ConvexClientProvider } from "@/providers/convex-clerk-provider";
 import { ThemeProvider } from "next-themes";
 import { I18nProvider } from "@/providers/i18n-provider";
+import { SidebarProvider } from "@/providers/sidebar-provider";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -47,9 +48,11 @@ export default function RootLayout({
           disableTransitionOnChange
         >
           <ConvexClientProvider>
-            <I18nProvider>
-              {children}
-            </I18nProvider>
+            <SidebarProvider>
+              <I18nProvider>
+                {children}
+              </I18nProvider>
+            </SidebarProvider>
           </ConvexClientProvider>
         </ThemeProvider>
       </body>
