@@ -3,6 +3,9 @@
 import { useState } from "react";
 import Link from "next/link";
 import { UnifiedSidebar } from "@/components/layout/unified-sidebar";
+import { CircuitMeshBackground } from "@/components/layout/circuit-mesh-background";
+import { FloatingHUDHeader } from "@/components/layout/floating-hud-header";
+import { GlassCard } from "@/components/ui/glass-card";
 import { 
   Gamepad2, 
   Brain, 
@@ -204,109 +207,100 @@ export default function GamesPage() {
   };
 
   return (
-    <div className="flex h-screen bg-background">
+    <div className="flex h-screen bg-slate-950">
+      <CircuitMeshBackground />
       <UnifiedSidebar />
-      <div className="flex-1 overflow-y-auto min-h-screen bg-linear-to-br from-slate-950 via-purple-950/30 to-slate-950">
+      <div className="flex-1 overflow-y-auto min-h-screen relative z-10">
         {/* Hero Section */}
         <div className="relative overflow-hidden">
-          {/* Background Effects */}
-          <div className="absolute inset-0">
-            <div className="absolute top-0 left-1/4 w-96 h-96 bg-purple-500/20 rounded-full blur-3xl" />
-            <div className="absolute bottom-0 right-1/4 w-96 h-96 bg-cyan-500/20 rounded-full blur-3xl" />
-          </div>
-
           <div className="relative px-4 py-12 md:px-8 md:py-16">
             <div className="max-w-6xl mx-auto">
-              {/* Title */}
-              <div className="text-center mb-12">
-                <div className="inline-flex items-center gap-2 px-4 py-2 bg-white/5 rounded-full border border-white/10 mb-6">
-                  <Gamepad2 className="w-5 h-5 text-purple-400" />
-                  <span className="text-sm text-purple-400 font-medium">{t.selectGame}</span>
-                </div>
-                <h1 className="text-4xl md:text-6xl font-black text-white mb-4">
-                  {t.title}
-                </h1>
-                <p className="text-lg text-slate-400 max-w-2xl mx-auto">
-                  {t.subtitle}
-                </p>
+              {/* Floating HUD Title */}
+              <div className="flex justify-center mb-12">
+                <FloatingHUDHeader
+                  icon={Gamepad2}
+                  title={t.title}
+                  subtitle={t.subtitle}
+                  badge="SELECT GAME"
+                />
               </div>
 
-              {/* Stats Bar */}
+              {/* Stats Bar - Glass Cards */}
               <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-12">
-                <div className="bg-white/5 backdrop-blur-xl rounded-2xl p-4 border border-white/10">
+                <GlassCard glowColor="purple" className="p-4">
                   <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-purple-500 to-pink-500 flex items-center justify-center">
+                    <div className="w-10 h-10 rounded-xl bg-linear-to-br from-purple-500 to-pink-500 flex items-center justify-center">
                       <Gamepad2 className="w-5 h-5 text-white" />
                     </div>
                     <div>
-                      <p className="text-2xl font-bold text-white">{userProgress.gamesPlayed}</p>
-                      <p className="text-xs text-slate-500">{t.gamesPlayed}</p>
+                      <p className="text-2xl font-black text-white tracking-tighter">{userProgress.gamesPlayed}</p>
+                      <p className="text-xs text-slate-400">{t.gamesPlayed}</p>
                     </div>
                   </div>
-                </div>
-                <div className="bg-white/5 backdrop-blur-xl rounded-2xl p-4 border border-white/10">
+                </GlassCard>
+                <GlassCard glowColor="amber" className="p-4">
                   <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-500 to-orange-500 flex items-center justify-center">
+                    <div className="w-10 h-10 rounded-xl bg-linear-to-br from-amber-500 to-orange-500 flex items-center justify-center">
                       <Star className="w-5 h-5 text-white" />
                     </div>
                     <div>
-                      <p className="text-2xl font-bold text-white">{userProgress.totalStars}</p>
-                      <p className="text-xs text-slate-500">{t.totalStars}</p>
+                      <p className="text-2xl font-black text-white tracking-tighter">{userProgress.totalStars}</p>
+                      <p className="text-xs text-slate-400">{t.totalStars}</p>
                     </div>
                   </div>
-                </div>
-                <div className="bg-white/5 backdrop-blur-xl rounded-2xl p-4 border border-white/10">
+                </GlassCard>
+                <GlassCard glowColor="emerald" className="p-4">
                   <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-500 to-cyan-500 flex items-center justify-center">
+                    <div className="w-10 h-10 rounded-xl bg-linear-to-br from-emerald-500 to-cyan-500 flex items-center justify-center">
                       <Trophy className="w-5 h-5 text-white" />
                     </div>
                     <div>
-                      <p className="text-2xl font-bold text-white">{userProgress.bestScore}</p>
-                      <p className="text-xs text-slate-500">{t.bestScore}</p>
+                      <p className="text-2xl font-black text-white tracking-tighter">{userProgress.bestScore}</p>
+                      <p className="text-xs text-slate-400">{t.bestScore}</p>
                     </div>
                   </div>
-                </div>
-                <div className="bg-white/5 backdrop-blur-xl rounded-2xl p-4 border border-white/10">
+                </GlassCard>
+                <GlassCard glowColor="indigo" className="p-4">
                   <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-rose-500 to-red-500 flex items-center justify-center">
+                    <div className="w-10 h-10 rounded-xl bg-linear-to-br from-rose-500 to-red-500 flex items-center justify-center">
                       <Zap className="w-5 h-5 text-white" />
                     </div>
                     <div>
-                      <p className="text-2xl font-bold text-white">Level 8</p>
-                      <p className="text-xs text-slate-500">{t.achievements}</p>
+                      <p className="text-2xl font-black text-white tracking-tighter">Level 8</p>
+                      <p className="text-xs text-slate-400">{t.achievements}</p>
                     </div>
                   </div>
-                </div>
+                </GlassCard>
               </div>
 
-              {/* Weekly Challenge Banner */}
-              <div className="mb-12 bg-gradient-to-r from-purple-900/50 to-pink-900/50 rounded-3xl p-6 border border-purple-500/30 backdrop-blur-xl">
+              {/* Weekly Challenge Banner - Glass */}
+              <GlassCard glowColor="purple" className="mb-12 p-6">
                 <div className="flex flex-col md:flex-row items-center justify-between gap-4">
                   <div className="flex items-center gap-4">
-                    <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-purple-500 to-pink-500 flex items-center justify-center">
+                    <div className="w-14 h-14 rounded-2xl bg-linear-to-br from-purple-500 to-pink-500 flex items-center justify-center shadow-lg shadow-purple-500/50">
                       <Target className="w-7 h-7 text-white" />
                     </div>
                     <div>
-                      <h3 className="text-lg font-bold text-white">{t.weeklyChallenge}</h3>
+                      <h3 className="text-lg font-black text-white tracking-tight">{t.weeklyChallenge}</h3>
                       <p className="text-sm text-slate-400">{t.challengeDesc}</p>
                     </div>
                   </div>
                   <div className="flex items-center gap-4">
                     <div className="text-right">
                       <p className="text-sm text-slate-400">{t.progress}</p>
-                      <p className="text-2xl font-bold text-white">
+                      <p className="text-2xl font-black text-white tracking-tighter">
                         {userProgress.weeklyProgress}/{userProgress.weeklyGoal}
                       </p>
                     </div>
                     <div className="w-32 h-3 bg-white/10 rounded-full overflow-hidden">
                       <div 
-                        className="h-full bg-gradient-to-r from-purple-500 to-pink-500 rounded-full"
+                        className="h-full bg-linear-to-r from-purple-500 to-pink-500 rounded-full"
                         style={{ width: `${(userProgress.weeklyProgress / userProgress.weeklyGoal) * 100}%` }}
                       />
                     </div>
                   </div>
                 </div>
-              </div>
+              </GlassCard>
 
               {/* Games Grid */}
               <div className="grid md:grid-cols-2 gap-6">
@@ -314,23 +308,23 @@ export default function GamesPage() {
                   <Link 
                     key={game.id}
                     href={game.href}
-                    className="group relative bg-white/5 backdrop-blur-xl rounded-3xl border border-white/10 overflow-hidden hover:border-white/20 transition-all hover:scale-[1.02] hover:shadow-2xl"
                   >
-                    {/* Badge */}
-                    {game.badge && (
-                      <div className="absolute top-4 right-4 z-10">
-                        <span className={`px-3 py-1 rounded-full text-xs font-bold ${
-                          game.badge === "newGame" 
-                            ? "bg-gradient-to-r from-purple-500 to-pink-500 text-white" 
-                            : "bg-gradient-to-r from-emerald-500 to-cyan-500 text-white"
-                        }`}>
+                    <GlassCard glowColor={game.id === "code-playground" ? "emerald" : "purple"} className="group relative overflow-hidden">
+                      {/* Badge */}
+                      {game.badge && (
+                        <div className="absolute top-4 right-4 z-10">
+                          <span className={`px-3 py-1 rounded-full text-xs font-bold ${
+                            game.badge === "newGame" 
+                              ? "bg-linear-to-r from-purple-500 to-pink-500 text-white" 
+                              : "bg-linear-to-r from-emerald-500 to-cyan-500 text-white"
+                          }`}>
                           {game.badge === "newGame" ? t.newGame : t.popular}
                         </span>
                       </div>
                     )}
 
                     {/* Header Background */}
-                    <div className={`h-32 bg-gradient-to-br ${game.bgGradient} relative overflow-hidden`}>
+                    <div className={`h-32 bg-linear-to-br ${game.bgGradient} relative overflow-hidden`}>
                       <div className="absolute inset-0 flex items-center justify-center">
                         <game.icon className="w-20 h-20 text-white/20" />
                       </div>
@@ -346,7 +340,7 @@ export default function GamesPage() {
                     {/* Content */}
                     <div className="p-6">
                       <div className="flex items-start gap-4 mb-4">
-                        <div className={`w-14 h-14 rounded-2xl bg-gradient-to-br ${game.gradient} flex items-center justify-center shrink-0 shadow-lg`}>
+                        <div className={`w-14 h-14 rounded-2xl bg-linear-to-br ${game.gradient} flex items-center justify-center shrink-0 shadow-lg`}>
                           <game.icon className="w-7 h-7 text-white" />
                         </div>
                         <div className="flex-1">
@@ -395,7 +389,7 @@ export default function GamesPage() {
                       </div>
 
                       {/* Play Button */}
-                      <div className={`mt-6 py-3 rounded-xl font-bold text-white bg-gradient-to-r ${game.gradient} flex items-center justify-center gap-2 group-hover:shadow-lg transition-all`}>
+                      <div className={`mt-6 py-3 rounded-xl font-bold text-white bg-linear-to-r ${game.gradient} flex items-center justify-center gap-2 group-hover:shadow-lg transition-all`}>
                         {game.available ? (
                           <>
                             <Play className="w-5 h-5" />
@@ -410,17 +404,18 @@ export default function GamesPage() {
                         <ChevronRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
                       </div>
                     </div>
+                    </GlassCard>
                   </Link>
                 ))}
 
                 {/* Coming Soon Card */}
-                <div className="bg-white/5 backdrop-blur-xl rounded-3xl border border-white/10 overflow-hidden opacity-60">
-                  <div className="h-32 bg-gradient-to-br from-slate-700/30 to-slate-800/30 relative overflow-hidden flex items-center justify-center">
+                <GlassCard className="opacity-60">
+                  <div className="h-32 bg-linear-to-br from-slate-700/30 to-slate-800/30 relative overflow-hidden flex items-center justify-center">
                     <Brain className="w-20 h-20 text-white/10" />
                   </div>
                   <div className="p-6">
                     <div className="flex items-start gap-4 mb-4">
-                      <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-slate-600 to-slate-700 flex items-center justify-center shrink-0">
+                      <div className="w-14 h-14 rounded-2xl bg-linear-to-br from-slate-600 to-slate-700 flex items-center justify-center shrink-0">
                         <Crown className="w-7 h-7 text-white/50" />
                       </div>
                       <div className="flex-1">
@@ -437,7 +432,7 @@ export default function GamesPage() {
                       {t.comingSoon}
                     </div>
                   </div>
-                </div>
+                </GlassCard>
               </div>
             </div>
           </div>

@@ -30,6 +30,7 @@ export interface Translations {
     seeMore: string;
     seeLess: string;
     more: string;
+    of: string;
   };
   
   // Navigation
@@ -91,6 +92,37 @@ export interface Translations {
     rank: string;
     player: string;
     you: string;
+    viewAllLeaderboard: string;
+  };
+
+  // Leaderboard
+  leaderboard: {
+    title: string;
+    subtitle: string;
+    globalRankings: string;
+    rank: string;
+    player: string;
+    level: string;
+    xp: string;
+    streak: string;
+    achievements: string;
+    completedLessons: string;
+    joinDate: string;
+    status: string;
+    online: string;
+    offline: string;
+    youAreHere: string;
+    topPerformers: string;
+    risingStars: string;
+    allPlayers: string;
+    searchPlayers: string;
+    filterBy: string;
+    sortByXP: string;
+    sortByLevel: string;
+    sortByStreak: string;
+    noPlayersFound: string;
+    totalPlayers: string;
+    activeToday: string;
   };
   
   // Lessons
@@ -153,6 +185,21 @@ export interface Translations {
     unlocked: string;
     locked: string;
     progress: string;
+    viewAll: string;
+    backToProfile: string;
+    // Individual achievements
+    firstStar: { name: string; description: string; requirement: string };
+    starCollector: { name: string; description: string; requirement: string };
+    starMaster: { name: string; description: string; requirement: string };
+    starLegend: { name: string; description: string; requirement: string };
+    starChampion: { name: string; description: string; requirement: string };
+    firstSteps: { name: string; description: string; requirement: string };
+    gettingStarted: { name: string; description: string; requirement: string };
+    onARoll: { name: string; description: string; requirement: string };
+    levelMaster: { name: string; description: string; requirement: string };
+    efficiencyExpert: { name: string; description: string; requirement: string };
+    optimizationPro: { name: string; description: string; requirement: string };
+    perfectScore: { name: string; description: string; requirement: string };
   };
   
   // Profile page
@@ -307,6 +354,7 @@ export const en: Translations = {
     seeMore: 'See more',
     seeLess: 'See less',
     more: 'More',
+    of: 'of',
   },
   nav: {
     dashboard: 'Dashboard',
@@ -364,6 +412,35 @@ export const en: Translations = {
     rank: 'Rank',
     player: 'Player',
     you: 'You',
+    viewAllLeaderboard: 'View All Players',
+  },
+  leaderboard: {
+    title: 'Global Leaderboard',
+    subtitle: 'Top coding warriors from around the world',
+    globalRankings: 'Global Rankings',
+    rank: 'Rank',
+    player: 'Player',
+    level: 'Level',
+    xp: 'XP',
+    streak: 'Streak',
+    achievements: 'Achievements',
+    completedLessons: 'Completed',
+    joinDate: 'Joined',
+    status: 'Status',
+    online: 'Online',
+    offline: 'Offline',
+    youAreHere: "You're here!",
+    topPerformers: 'Top Performers',
+    risingStars: 'Rising Stars',
+    allPlayers: 'All Players',
+    searchPlayers: 'Search players...',
+    filterBy: 'Filter by',
+    sortByXP: 'Sort by XP',
+    sortByLevel: 'Sort by Level',
+    sortByStreak: 'Sort by Streak',
+    noPlayersFound: 'No players found',
+    totalPlayers: 'Total Players',
+    activeToday: 'Active Today',
   },
   lessons: {
     chapter: 'Chapter',
@@ -420,6 +497,20 @@ export const en: Translations = {
     unlocked: 'Unlocked',
     locked: 'Locked',
     progress: 'Progress',
+    viewAll: 'View All',
+    backToProfile: 'Back to Profile',
+    firstStar: { name: 'First Star', description: 'Earn your first star', requirement: 'Complete any level with 1 star' },
+    starCollector: { name: 'Star Collector', description: 'Collect 10 stars', requirement: 'Earn 10 stars total' },
+    starMaster: { name: 'Star Master', description: 'Collect 25 stars', requirement: 'Earn 25 stars total' },
+    starLegend: { name: 'Star Legend', description: 'Collect 50 stars', requirement: 'Earn 50 stars total' },
+    starChampion: { name: 'Star Champion', description: 'Collect 100 stars', requirement: 'Earn 100 stars total' },
+    firstSteps: { name: 'First Steps', description: 'Complete your first level', requirement: 'Complete 1 level' },
+    gettingStarted: { name: 'Getting Started', description: 'Complete 5 levels', requirement: 'Complete 5 levels total' },
+    onARoll: { name: 'On a Roll', description: 'Complete 10 levels', requirement: 'Complete 10 levels total' },
+    levelMaster: { name: 'Level Master', description: 'Complete 25 levels', requirement: 'Complete 25 levels total' },
+    efficiencyExpert: { name: 'Efficiency Expert', description: 'Complete a level with optimal moves', requirement: 'Beat a level in minimum moves' },
+    optimizationPro: { name: 'Optimization Pro', description: 'Complete 5 levels with optimal moves', requirement: 'Get optimal on 5 levels' },
+    perfectScore: { name: 'Perfect Score', description: 'Get 3 stars with optimal moves', requirement: '3★ + Optimal on 1 level' },
   },
   profile: {
     title: 'Profile',
@@ -560,6 +651,7 @@ export const vi: Translations = {
     seeMore: 'Xem thêm',
     seeLess: 'Thu gọn',
     more: 'Thêm',
+    of: 'của',
   },
   nav: {
     dashboard: 'Bảng điều khiển',
@@ -617,6 +709,35 @@ export const vi: Translations = {
     rank: 'Hạng',
     player: 'Người Chơi',
     you: 'Bạn',
+    viewAllLeaderboard: 'Xem Tất Cả Người Chơi',
+  },
+  leaderboard: {
+    title: 'Bảng Xếp Hạng Toàn Cầu',
+    subtitle: 'Những chiến binh lập trình hàng đầu từ khắp nơi trên thế giới',
+    globalRankings: 'Xếp Hạng Toàn Cầu',
+    rank: 'Hạng',
+    player: 'Người Chơi',
+    level: 'Cấp Độ',
+    xp: 'XP',
+    streak: 'Chuỗi Ngày',
+    achievements: 'Thành Tích',
+    completedLessons: 'Đã Hoàn Thành',
+    joinDate: 'Tham Gia',
+    status: 'Trạng Thái',
+    online: 'Trực Tuyến',
+    offline: 'Ngoại Tuyến',
+    youAreHere: 'Bạn ở đây!',
+    topPerformers: 'Người Chơi Xuất Sắc',
+    risingStars: 'Ngôi Sao Đang Lên',
+    allPlayers: 'Tất Cả Người Chơi',
+    searchPlayers: 'Tìm kiếm người chơi...',
+    filterBy: 'Lọc theo',
+    sortByXP: 'Sắp xếp theo XP',
+    sortByLevel: 'Sắp xếp theo Cấp Độ',
+    sortByStreak: 'Sắp xếp theo Chuỗi Ngày',
+    noPlayersFound: 'Không tìm thấy người chơi',
+    totalPlayers: 'Tổng Số Người Chơi',
+    activeToday: 'Hoạt Động Hôm Nay',
   },
   lessons: {
     chapter: 'Chương',
@@ -673,6 +794,20 @@ export const vi: Translations = {
     unlocked: 'Đã mở khóa',
     locked: 'Đã khóa',
     progress: 'Tiến độ',
+    viewAll: 'Xem Tất Cả',
+    backToProfile: 'Quay lại Hồ sơ',
+    firstStar: { name: 'Sao Đầu Tiên', description: 'Đạt được ngôi sao đầu tiên', requirement: 'Hoàn thành bất kỳ cấp độ nào với 1 sao' },
+    starCollector: { name: 'Người Sưu Tầm Sao', description: 'Thu thập 10 ngôi sao', requirement: 'Đạt 10 sao tổng cộng' },
+    starMaster: { name: 'Bậc Thầy Sao', description: 'Thu thập 25 ngôi sao', requirement: 'Đạt 25 sao tổng cộng' },
+    starLegend: { name: 'Huyền Thoại Sao', description: 'Thu thập 50 ngôi sao', requirement: 'Đạt 50 sao tổng cộng' },
+    starChampion: { name: 'Nhà Vô Địch Sao', description: 'Thu thập 100 ngôi sao', requirement: 'Đạt 100 sao tổng cộng' },
+    firstSteps: { name: 'Bước Đầu Tiên', description: 'Hoàn thành cấp độ đầu tiên', requirement: 'Hoàn thành 1 cấp độ' },
+    gettingStarted: { name: 'Bắt Đầu Hành Trình', description: 'Hoàn thành 5 cấp độ', requirement: 'Hoàn thành 5 cấp độ tổng cộng' },
+    onARoll: { name: 'Đang Lên Đà', description: 'Hoàn thành 10 cấp độ', requirement: 'Hoàn thành 10 cấp độ tổng cộng' },
+    levelMaster: { name: 'Bậc Thầy Cấp Độ', description: 'Hoàn thành 25 cấp độ', requirement: 'Hoàn thành 25 cấp độ tổng cộng' },
+    efficiencyExpert: { name: 'Chuyên Gia Hiệu Quả', description: 'Hoàn thành cấp độ với số nước đi tối ưu', requirement: 'Hoàn thành cấp độ với số nước đi tối thiểu' },
+    optimizationPro: { name: 'Chuyên Gia Tối Ưu', description: 'Hoàn thành 5 cấp độ với số nước đi tối ưu', requirement: 'Đạt tối ưu ở 5 cấp độ' },
+    perfectScore: { name: 'Điểm Hoàn Hảo', description: 'Đạt 3 sao với số nước đi tối ưu', requirement: '3★ + Tối ưu ở 1 cấp độ' },
   },
   profile: {
     title: 'Hồ sơ',
@@ -813,6 +948,7 @@ export const pl: Translations = {
     seeMore: 'Zobacz więcej',
     seeLess: 'Zobacz mniej',
     more: 'Więcej',
+    of: 'z',
   },
   nav: {
     dashboard: 'Panel',
@@ -870,6 +1006,35 @@ export const pl: Translations = {
     rank: 'Pozycja',
     player: 'Gracz',
     you: 'Ty',
+    viewAllLeaderboard: 'Zobacz Wszystkich Graczy',
+  },
+  leaderboard: {
+    title: 'Globalny Ranking',
+    subtitle: 'Najlepsi wojownicy kodowania z całego świata',
+    globalRankings: 'Rankingi Globalne',
+    rank: 'Pozycja',
+    player: 'Gracz',
+    level: 'Poziom',
+    xp: 'XP',
+    streak: 'Seria',
+    achievements: 'Osiągnięcia',
+    completedLessons: 'Ukończone',
+    joinDate: 'Dołączył',
+    status: 'Status',
+    online: 'Online',
+    offline: 'Offline',
+    youAreHere: 'Jesteś tutaj!',
+    topPerformers: 'Najlepsi Gracze',
+    risingStars: 'Wschodzące Gwiazdy',
+    allPlayers: 'Wszyscy Gracze',
+    searchPlayers: 'Szukaj graczy...',
+    filterBy: 'Filtruj według',
+    sortByXP: 'Sortuj według XP',
+    sortByLevel: 'Sortuj według Poziomu',
+    sortByStreak: 'Sortuj według Serii',
+    noPlayersFound: 'Nie znaleziono graczy',
+    totalPlayers: 'Łączna Liczba Graczy',
+    activeToday: 'Aktywni Dzisiaj',
   },
   lessons: {
     chapter: 'Rozdział',
@@ -926,6 +1091,20 @@ export const pl: Translations = {
     unlocked: 'Odblokowane',
     locked: 'Zablokowane',
     progress: 'Postęp',
+    viewAll: 'Zobacz Wszystko',
+    backToProfile: 'Wróć do Profilu',
+    firstStar: { name: 'Pierwsza Gwiazdka', description: 'Zdobądź swoją pierwszą gwiazdkę', requirement: 'Ukończ dowolny poziom z 1 gwiazdką' },
+    starCollector: { name: 'Kolekcjoner Gwiazdek', description: 'Zbierz 10 gwiazdek', requirement: 'Zdobądź 10 gwiazdek łącznie' },
+    starMaster: { name: 'Mistrz Gwiazdek', description: 'Zbierz 25 gwiazdek', requirement: 'Zdobądź 25 gwiazdek łącznie' },
+    starLegend: { name: 'Legenda Gwiazdek', description: 'Zbierz 50 gwiazdek', requirement: 'Zdobądź 50 gwiazdek łącznie' },
+    starChampion: { name: 'Mistrz Gwiazdek', description: 'Zbierz 100 gwiazdek', requirement: 'Zdobądź 100 gwiazdek łącznie' },
+    firstSteps: { name: 'Pierwsze Kroki', description: 'Ukończ swój pierwszy poziom', requirement: 'Ukończ 1 poziom' },
+    gettingStarted: { name: 'Dobry Start', description: 'Ukończ 5 poziomów', requirement: 'Ukończ 5 poziomów łącznie' },
+    onARoll: { name: 'Na Fali', description: 'Ukończ 10 poziomów', requirement: 'Ukończ 10 poziomów łącznie' },
+    levelMaster: { name: 'Mistrz Poziomów', description: 'Ukończ 25 poziomów', requirement: 'Ukończ 25 poziomów łącznie' },
+    efficiencyExpert: { name: 'Ekspert Wydajności', description: 'Ukończ poziom optymalną liczbą ruchów', requirement: 'Ukończ poziom minimalną liczbą ruchów' },
+    optimizationPro: { name: 'Profesjonalista Optymalizacji', description: 'Ukończ 5 poziomów optymalną liczbą ruchów', requirement: 'Osiągnij optymalizację na 5 poziomach' },
+    perfectScore: { name: 'Idealny Wynik', description: 'Zdobądź 3 gwiazdki z optymalną liczbą ruchów', requirement: '3★ + Optymalizacja na 1 poziomie' },
   },
   profile: {
     title: 'Profil',

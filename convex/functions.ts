@@ -1636,3 +1636,4 @@ export const getLeaderboard = query({
     }));
   },
 });
+

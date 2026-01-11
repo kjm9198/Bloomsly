@@ -7,18 +7,26 @@ import { useRouter } from "next/navigation";
 import { useI18n } from "@/providers/i18n-provider";
 import { Id } from "../../../convex/_generated/dataModel";
 import {
-  Lock,
-  Clock,
-  BookOpen,
-  ChevronRight,
-  Sparkles,
   Crown,
-  Zap,
-  Star,
+  Sparkles,
   GraduationCap,
-  Code,
   Rocket,
+  Code2,
+  Terminal,
+  Cpu,
+  Lock,
+  Play,
+  Award,
+  TrendingUp,
+  Search,
+  Filter,
+  Clock,
+  Target,
 } from "lucide-react";
+import { CircuitMeshBackground } from "@/components/layout/circuit-mesh-background";
+import { FloatingHUDHeader } from "@/components/layout/floating-hud-header";
+import { motion, useMotionValue, useTransform } from "framer-motion";
+import { useState, useRef } from "react";
 
 type AgeTrack = "junior" | "senior";
 type Difficulty = "beginner" | "intermediate" | "advanced";
@@ -51,10 +59,51 @@ interface CourseWithProgress extends LocalizedCourse {
   };
 }
 
+// Magnetic Tilt Card Component
+const MagneticCard = ({ children, className, isLocked, onClick }: any) => {
+  const ref = useRef<HTMLDivElement>(null);
+  const x = useMotionValue(0);
+  const y = useMotionValue(0);
+
+  const rotateX = useTransform(y, [-100, 100], [5, -5]);
+  const rotateY = useTransform(x, [-100, 100], [-5, 5]);
+
+  const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
+    if (!ref.current || isLocked) return;
+    const rect = ref.current.getBoundingClientRect();
+    const centerX = rect.left + rect.width / 2;
+    const centerY = rect.top + rect.height / 2;
+    x.set(e.clientX - centerX);
+    y.set(e.clientY - centerY);
+  };
+
+  const handleMouseLeave = () => {
+    x.set(0);
+    y.set(0);
+  };
+
+  return (
+    <motion.div
+      ref={ref}
+      className={className}
+      style={{ rotateX, rotateY, transformStyle: "preserve-3d" }}
+      onMouseMove={handleMouseMove}
+      onMouseLeave={handleMouseLeave}
+      whileHover={!isLocked ? { scale: 1.02 } : {}}
+      whileTap={!isLocked ? { scale: 0.98 } : {}}
+      onClick={onClick}
+    >
+      {children}
+    </motion.div>
+  );
+};
+
 export default function CoursesPage() {
   const { user, isLoading: userLoading } = useCurrentUser();
   const router = useRouter();
   const { t } = useI18n();
+  const [searchQuery, setSearchQuery] = useState("");
+  const [filterDifficulty, setFilterDifficulty] = useState<string>("all");
   
   // Fetch courses from Convex
   const coursesData = useQuery(
@@ -68,7 +117,11 @@ export default function CoursesPage() {
   if (userLoading || !coursesData) {
     return (
       <div className="min-h-screen bg-slate-900 flex items-center justify-center">
-        <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-emerald-500" />
+        <CircuitMeshBackground />
+        <div className="relative z-10 flex flex-col items-center gap-4">
+          <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-indigo-500" />
+          <p className="text-slate-400 text-sm">Loading courses...</p>
+        </div>
       </div>
     );
   }
@@ -76,264 +129,307 @@ export default function CoursesPage() {
   const courses = coursesData as CourseWithProgress[];
   const ageTrack = user?.ageTrack || "junior";
 
-  // Filter courses by age track
-  const filteredCourses = courses.filter((c: CourseWithProgress) => c.ageTrack === ageTrack);
-  const otherTrackCourses = courses.filter((c: CourseWithProgress) => c.ageTrack !== ageTrack);
-
-  const getColorClasses = (color: string) => {
-    const colors: Record<string, { gradient: string; border: string; bg: string }> = {
-      emerald: {
-        gradient: "from-emerald-500 to-teal-600",
-        border: "border-emerald-500/30",
-        bg: "bg-emerald-500/10",
-      },
-      blue: {
-        gradient: "from-blue-500 to-indigo-600",
-        border: "border-blue-500/30",
-        bg: "bg-blue-500/10",
-      },
-      purple: {
-        gradient: "from-purple-500 to-pink-600",
-        border: "border-purple-500/30",
-        bg: "bg-purple-500/10",
-      },
-      orange: {
-        gradient: "from-orange-500 to-red-600",
-        border: "border-orange-500/30",
-        bg: "bg-orange-500/10",
-      },
-      amber: {
-        gradient: "from-amber-500 to-yellow-600",
-        border: "border-amber-500/30",
-        bg: "bg-amber-500/10",
-      },
-      cyan: {
-        gradient: "from-cyan-500 to-blue-600",
-        border: "border-cyan-500/30",
-        bg: "bg-cyan-500/10",
-      },
-    };
-    return colors[color] || colors.emerald;
-  };
-
-  const getDifficultyBadge = (difficulty: Difficulty) => {
-    const config = {
-      beginner: { color: "text-emerald-400 bg-emerald-500/20", label: t.lessons.available },
-      intermediate: { color: "text-blue-400 bg-blue-500/20", label: t.lessons.inProgress },
-      advanced: { color: "text-purple-400 bg-purple-500/20", label: t.lessons.completed },
-    };
-    return config[difficulty];
-  };
-
-  const handleCourseClick = (course: CourseWithProgress) => {
-    if (!hasAccess && !course.progress) {
-      // Show subscription modal or redirect to subscribe page
-      // For now, we'll just show an alert
-      return;
-    }
-    router.push(`/course/${course._id}`);
-  };
-
-  const CourseCard = ({ course, locked }: { course: CourseWithProgress; locked: boolean }) => {
-    const colorClasses = getColorClasses(course.color);
-    const difficultyBadge = getDifficultyBadge(course.difficulty);
-    const progressPercent = course.progress 
-      ? Math.round((course.progress.lessonsCompleted / course.totalLessons) * 100)
-      : 0;
-
-    return (
-      <div
-        onClick={() => !locked && handleCourseClick(course)}
-        className={`relative rounded-2xl overflow-hidden transition-all duration-300 ${
-          locked
-            ? "opacity-75 cursor-not-allowed"
-            : "cursor-pointer hover:scale-[1.02] hover:shadow-xl"
-        } bg-slate-800/50 border ${colorClasses.border}`}
-      >
-        {/* Locked Overlay */}
-        {locked && (
-          <div className="absolute inset-0 bg-slate-900/60 backdrop-blur-sm z-10 flex flex-col items-center justify-center">
-            <Lock className="w-8 h-8 text-slate-400 mb-2" />
-            <p className="text-slate-400 text-sm font-medium">{t.courses.locked}</p>
-          </div>
-        )}
-
-        {/* Card Content */}
-        <div className="p-6">
-          {/* Header */}
-          <div className="flex items-start justify-between mb-4">
-            <div className={`p-3 rounded-xl bg-gradient-to-br ${colorClasses.gradient}`}>
-              <span className="text-2xl">{course.icon}</span>
-            </div>
-            <span className={`px-2 py-1 rounded-full text-xs font-medium ${difficultyBadge.color}`}>
-              {difficultyBadge.label}
-            </span>
-          </div>
-
-          {/* Title & Description */}
-          <h3 className="text-lg font-bold text-white mb-2">{course.name}</h3>
-          <p className="text-slate-400 text-sm mb-4 line-clamp-2">{course.description}</p>
-
-          {/* Stats */}
-          <div className="flex items-center gap-4 text-sm text-slate-400 mb-4">
-            <div className="flex items-center gap-1">
-              <BookOpen className="w-4 h-4" />
-              <span>{course.totalLessons} {t.courses.lessons}</span>
-            </div>
-            <div className="flex items-center gap-1">
-              <Clock className="w-4 h-4" />
-              <span>{course.estimatedHours}h</span>
-            </div>
-          </div>
-
-          {/* Concepts Tags */}
-          <div className="flex flex-wrap gap-2 mb-4">
-            {course.concepts.slice(0, 3).map((concept, i) => (
-              <span
-                key={i}
-                className="px-2 py-1 rounded-full text-xs bg-slate-700/50 text-slate-300"
-              >
-                {concept}
-              </span>
-            ))}
-            {course.concepts.length > 3 && (
-              <span className="px-2 py-1 rounded-full text-xs bg-slate-700/50 text-slate-400">
-                +{course.concepts.length - 3}
-              </span>
-            )}
-          </div>
-
-          {/* Progress or Start Button */}
-          {course.progress ? (
-            <div className="space-y-2">
-              <div className="flex justify-between text-sm">
-                <span className="text-slate-400">Progress</span>
-                <span className="text-white font-medium">{progressPercent}%</span>
-              </div>
-              <div className="h-2 bg-slate-700 rounded-full overflow-hidden">
-                <div
-                  className={`h-full bg-gradient-to-r ${colorClasses.gradient} transition-all duration-500`}
-                  style={{ width: `${progressPercent}%` }}
-                />
-              </div>
-            </div>
-          ) : (
-            <button
-              className={`w-full py-2 rounded-lg font-medium text-white flex items-center justify-center gap-2 transition-all ${
-                locked
-                  ? "bg-slate-700 cursor-not-allowed"
-                  : `bg-gradient-to-r ${colorClasses.gradient} hover:opacity-90`
-              }`}
-              disabled={locked}
-            >
-              {locked ? (
-                <>
-                  <Lock className="w-4 h-4" /> {t.courses.locked}
-                </>
-              ) : (
-                <>
-                  {t.courses.start} <ChevronRight className="w-4 h-4" />
-                </>
-              )}
-            </button>
-          )}
-        </div>
-      </div>
+  // Filter courses by age track and search
+  const filteredCourses = courses
+    .filter((c: CourseWithProgress) => c.ageTrack === ageTrack)
+    .filter((c: CourseWithProgress) => 
+      searchQuery === "" || c.name.toLowerCase().includes(searchQuery.toLowerCase())
+    )
+    .filter((c: CourseWithProgress) => 
+      filterDifficulty === "all" || c.difficulty === filterDifficulty
     );
+
+  // Get icon for course
+  const getCourseIcon = (icon: string) => {
+    switch(icon) {
+      case "code": return Code2;
+      case "terminal": return Terminal;
+      case "cpu": return Cpu;
+      default: return Code2;
+    }
   };
+
+  // Find active course (most recent in progress)
+  const activeCourse = filteredCourses.find(c => c.progress?.status === "inProgress") || filteredCourses[0];
 
   return (
-    <div className="min-h-screen bg-slate-900 p-8">
-      <div className="space-y-8">
+    <div className="min-h-screen">
+      <CircuitMeshBackground />
+      
+      <div className="relative z-10 p-4 sm:p-8 max-w-7xl mx-auto space-y-6">
         {/* Header */}
-        <div className="mb-8">
-          <div className="flex items-center gap-3 mb-4">
-            <div className={`p-3 rounded-xl bg-gradient-to-br ${
-              ageTrack === "junior" ? "from-orange-500 to-yellow-500" : "from-blue-500 to-purple-600"
-            }`}>
-              {ageTrack === "junior" ? (
-                <Rocket className="w-6 h-6 text-white" />
-              ) : (
-                <GraduationCap className="w-6 h-6 text-white" />
-              )}
-            </div>
-            <div>
-              <h1 className="text-2xl font-bold text-white">
-                {ageTrack === "junior" ? `${t.courses.juniorTrack} (10-13)` : `${t.courses.seniorTrack} (14-18)`}
-              </h1>
-              <p className="text-slate-400 text-sm">
-                {ageTrack === "junior"
-                  ? "Fun, gamified coding adventures designed for young learners"
-                  : "Professional-focused programming skills for career preparation"}
-              </p>
-            </div>
-          </div>
+        <FloatingHUDHeader 
+          icon={ageTrack === "junior" ? Rocket : GraduationCap}
+          title={ageTrack === "junior" ? "Junior Track (10-13)" : "Senior Track (14-18)"}
+          subtitle={ageTrack === "junior"
+            ? "Fun, gamified coding adventures"
+            : "Professional programming skills"}
+        />
 
-          {/* Subscription Banner */}
-          {!hasAccess && (
-            <div className="bg-gradient-to-r from-purple-500/20 to-pink-500/20 border border-purple-500/30 rounded-xl p-4 flex flex-col sm:flex-row items-center justify-between gap-4">
-              <div className="flex items-center gap-3">
-                <Crown className="w-8 h-8 text-purple-400" />
-                <div>
-                  <h3 className="text-white font-bold">{t.courses.unlockAll}</h3>
-                  <p className="text-slate-300 text-sm">
-                    {t.subscribe.unlimitedAccess}
-                  </p>
-                </div>
+        {/* Subscription Banner */}
+        {!hasAccess && (
+          <motion.div
+            initial={{ opacity: 0, y: -20 }}
+            animate={{ opacity: 1, y: 0 }}
+            className="bg-linear-to-r from-purple-500/10 to-pink-500/10 backdrop-blur-xl border border-purple-500/20 rounded-2xl p-6 flex flex-col sm:flex-row items-center justify-between gap-4 ring-1 ring-white/10"
+          >
+            <div className="flex items-center gap-4">
+              <div className="w-12 h-12 bg-linear-to-br from-purple-500 to-pink-500 rounded-xl flex items-center justify-center">
+                <Crown className="w-6 h-6 text-white" />
               </div>
-              <button
-                onClick={() => router.push("/subscribe")}
-                className="px-6 py-2 bg-gradient-to-r from-purple-500 to-pink-600 text-white rounded-lg font-medium flex items-center gap-2 hover:opacity-90 transition-opacity whitespace-nowrap"
-              >
-                <Sparkles className="w-4 h-4" /> {t.subscribe.pro}
-              </button>
+              <div>
+                <h3 className="text-white font-black tracking-tight">Unlock All Courses</h3>
+                <p className="text-slate-300 text-sm">Get unlimited access to every track</p>
+              </div>
             </div>
-          )}
-        </div>
+            <motion.button
+              onClick={() => router.push("/subscribe")}
+              whileHover={{ scale: 1.05 }}
+              whileTap={{ scale: 0.95 }}
+              className="px-6 py-3 bg-linear-to-r from-purple-500 to-pink-600 text-white rounded-xl font-bold flex items-center gap-2 shadow-lg shadow-purple-500/30"
+            >
+              <Sparkles className="w-4 h-4" /> Upgrade Now
+            </motion.button>
+          </motion.div>
+        )}
 
-        {/* Main Courses Grid */}
-        <div className="mb-12">
-          <h2 className="text-lg font-bold text-white mb-6 flex items-center gap-2">
-            <Zap className="w-5 h-5 text-yellow-400" />
-            Your Courses
-          </h2>
-          {filteredCourses.length > 0 ? (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-              {filteredCourses.map((course: CourseWithProgress) => (
-                <CourseCard
-                  key={course._id}
-                  course={course}
-                  locked={!hasAccess && !course.progress}
-                />
-              ))}
-            </div>
-          ) : (
-            <div className="bg-slate-800/50 border border-slate-700/50 rounded-xl p-8 text-center">
-              <Code className="w-12 h-12 text-slate-400 mx-auto mb-4" />
-              <h3 className="text-white font-bold mb-2">No courses yet</h3>
-              <p className="text-slate-400 text-sm">
-                Courses for {ageTrack === "junior" ? "junior" : "senior"} track are coming soon!
-              </p>
-            </div>
-          )}
-        </div>
-
-        {/* Other Track Preview */}
-        {otherTrackCourses.length > 0 && (
-          <div>
-            <h2 className="text-lg font-bold text-white mb-4 flex items-center gap-2">
-              <Star className="w-5 h-5 text-slate-400" />
-              {ageTrack === "junior" ? t.courses.seniorTrack : t.courses.juniorTrack}
-              <span className="text-slate-400 text-sm font-normal">
-                ({t.settings.preferences})
-              </span>
-            </h2>
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 opacity-50">
-              {otherTrackCourses.slice(0, 3).map((course: CourseWithProgress) => (
-                <CourseCard key={course._id} course={course} locked={true} />
-              ))}
-            </div>
+        {/* Search & Filter Bar */}
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.1 }}
+          className="bg-white/5 backdrop-blur-xl border border-white/10 rounded-2xl p-4 flex flex-col sm:flex-row gap-4 ring-1 ring-white/10"
+        >
+          {/* Search */}
+          <div className="flex-1 relative">
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-400" />
+            <input
+              type="text"
+              placeholder="Search courses..."
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              className="w-full pl-10 pr-4 py-2 bg-white/5 border border-white/10 rounded-xl text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/50"
+            />
           </div>
+          
+          {/* Filter */}
+          <div className="relative">
+            <Filter className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-400" />
+            <select
+              value={filterDifficulty}
+              onChange={(e) => setFilterDifficulty(e.target.value)}
+              className="pl-10 pr-4 py-2 bg-white/5 border border-white/10 rounded-xl text-white focus:outline-none focus:ring-2 focus:ring-indigo-500/50 cursor-pointer"
+            >
+              <option value="all">All Levels</option>
+              <option value="beginner">Beginner</option>
+              <option value="intermediate">Intermediate</option>
+              <option value="advanced">Advanced</option>
+            </select>
+          </div>
+        </motion.div>
+
+        {/* Bento Grid */}
+        <motion.div
+          initial="hidden"
+          animate="visible"
+          variants={{
+            hidden: { opacity: 0 },
+            visible: {
+              opacity: 1,
+              transition: {
+                staggerChildren: 0.1
+              }
+            }
+          }}
+          className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 gap-6"
+        >
+          {/* Hero Card - Active Course */}
+          {activeCourse && (
+            <motion.div
+              variants={{
+                hidden: { opacity: 0, y: 50 },
+                visible: { opacity: 1, y: 0 }
+              }}
+              className="md:col-span-2 md:row-span-2"
+            >
+              <MagneticCard
+                isLocked={!hasAccess && !activeCourse.progress}
+                onClick={() => !(!hasAccess && !activeCourse.progress) && router.push(`/courses/${activeCourse._id}`)}
+                className={`relative h-full bg-white/5 backdrop-blur-xl border border-white/10 rounded-3xl p-8 cursor-pointer overflow-hidden ring-1 ring-white/10 ${
+                  !hasAccess && !activeCourse.progress ? 'grayscale' : ''
+                }`}
+              >
+                {/* Glow effect */}
+                <div className="absolute inset-0 bg-linear-to-br from-indigo-500/20 via-transparent to-purple-500/20 opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
+                
+                {/* Lock overlay */}
+                {!hasAccess && !activeCourse.progress && (
+                  <div className="absolute inset-0 flex items-center justify-center bg-slate-900/50 backdrop-blur-sm z-10">
+                    <div className="text-center">
+                      <Lock className="w-12 h-12 text-slate-400 mx-auto mb-2" />
+                      <p className="text-slate-300 font-bold">Locked</p>
+                    </div>
+                  </div>
+                )}
+
+                {/* Content */}
+                <div className="relative z-[1] h-full flex flex-col">
+                  {/* Icon */}
+                  <div className="w-20 h-20 bg-linear-to-br from-indigo-500 to-purple-600 rounded-2xl flex items-center justify-center mb-6 shadow-2xl shadow-indigo-500/30">
+                    {(() => {
+                      const Icon = getCourseIcon(activeCourse.icon);
+                      return <Icon className="w-10 h-10 text-white" />;
+                    })()}
+                  </div>
+
+                  {/* Title & Description */}
+                  <h2 className="text-3xl font-black text-white mb-3 tracking-tight">{activeCourse.name}</h2>
+                  <p className="text-slate-300 text-sm mb-6 line-clamp-2">{activeCourse.description}</p>
+
+                  {/* Stats */}
+                  <div className="grid grid-cols-2 gap-4 mb-6">
+                    <div className="bg-white/5 rounded-xl p-3 border border-white/10">
+                      <Clock className="w-4 h-4 text-indigo-400 mb-1" />
+                      <p className="text-xs text-slate-400">Duration</p>
+                      <p className="text-white font-bold">{activeCourse.estimatedHours}h</p>
+                    </div>
+                    <div className="bg-white/5 rounded-xl p-3 border border-white/10">
+                      <Target className="w-4 h-4 text-purple-400 mb-1" />
+                      <p className="text-xs text-slate-400">Lessons</p>
+                      <p className="text-white font-bold">{activeCourse.totalLessons}</p>
+                    </div>
+                  </div>
+
+                  {/* Progress Bar */}
+                  {activeCourse.progress && (
+                    <div className="mb-6">
+                      <div className="flex justify-between text-sm mb-2">
+                        <span className="text-slate-400">Progress</span>
+                        <span className="text-white font-bold">
+                          {Math.round((activeCourse.progress.lessonsCompleted / activeCourse.totalLessons) * 100)}%
+                        </span>
+                      </div>
+                      <div className="h-3 bg-white/10 rounded-full overflow-hidden">
+                        <motion.div 
+                          initial={{ width: 0 }}
+                          animate={{ width: `${(activeCourse.progress.lessonsCompleted / activeCourse.totalLessons) * 100}%` }}
+                          transition={{ duration: 1, delay: 0.5 }}
+                          className="h-full bg-linear-to-r from-indigo-500 to-purple-600 rounded-full shadow-lg shadow-indigo-500/50"
+                        />
+                      </div>
+                    </div>
+                  )}
+
+                  {/* CTA Button */}
+                  <motion.button
+                    whileHover={{ scale: 1.05 }}
+                    whileTap={{ scale: 0.95 }}
+                    className="mt-auto w-full py-4 bg-linear-to-r from-indigo-500 to-purple-600 text-white rounded-xl font-bold flex items-center justify-center gap-2 shadow-lg shadow-indigo-500/30"
+                  >
+                    <Play className="w-5 h-5" />
+                    {activeCourse.progress ? "Continue Learning" : "Start Course"}
+                  </motion.button>
+
+                  {/* Mastered Badge */}
+                  {activeCourse.progress?.status === "completed" && (
+                    <div className="absolute top-4 right-4 bg-linear-to-r from-indigo-500 to-purple-600 px-3 py-1 rounded-full flex items-center gap-1 shadow-lg">
+                      <Award className="w-4 h-4 text-white" />
+                      <span className="text-white text-sm font-bold">Mastered</span>
+                    </div>
+                  )}
+                </div>
+              </MagneticCard>
+            </motion.div>
+          )}
+
+          {/* Secondary Course Cards */}
+          {filteredCourses
+            .filter(c => c._id !== activeCourse?._id)
+            .map((course, index) => (
+              <motion.div
+                key={course._id}
+                variants={{
+                  hidden: { opacity: 0, y: 50 },
+                  visible: { opacity: 1, y: 0 }
+                }}
+              >
+                <MagneticCard
+                  isLocked={!hasAccess && !course.progress}
+                  onClick={() => !(!hasAccess && !course.progress) && router.push(`/courses/${course._id}`)}
+                  className={`relative h-full min-h-[280px] bg-white/5 backdrop-blur-xl border border-white/10 rounded-3xl p-6 cursor-pointer overflow-hidden ring-1 ring-white/10 group ${
+                    !hasAccess && !course.progress ? 'grayscale' : ''
+                  }`}
+                >
+                  {/* Glow effect */}
+                  <div className="absolute inset-0 bg-linear-to-br from-indigo-500/10 via-transparent to-purple-500/10 opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
+                  
+                  {/* Lock overlay */}
+                  {!hasAccess && !course.progress && (
+                    <div className="absolute inset-0 flex items-center justify-center bg-slate-900/50 backdrop-blur-sm z-10">
+                      <Lock className="w-8 h-8 text-slate-400" />
+                    </div>
+                  )}
+
+                  {/* Content */}
+                  <div className="relative z-[1] h-full flex flex-col">
+                    {/* Icon */}
+                    <div className="w-14 h-14 bg-linear-to-br from-indigo-500 to-purple-600 rounded-xl flex items-center justify-center mb-4 shadow-xl shadow-indigo-500/20">
+                      {(() => {
+                        const Icon = getCourseIcon(course.icon);
+                        return <Icon className="w-7 h-7 text-white" />;
+                      })()}
+                    </div>
+
+                    {/* Title */}
+                    <h3 className="text-xl font-black text-white mb-2 tracking-tight line-clamp-1">{course.name}</h3>
+                    
+                    {/* Stats */}
+                    <div className="flex items-center gap-4 text-sm text-slate-400 mb-4">
+                      <span className="flex items-center gap-1">
+                        <TrendingUp className="w-4 h-4" />
+                        {course.difficulty}
+                      </span>
+                      <span>{course.totalLessons} lessons</span>
+                    </div>
+
+                    {/* Progress Bar (if in progress) */}
+                    {course.progress && course.progress.lessonsCompleted > 0 && (
+                      <div className="mt-auto">
+                        <div className="h-2 bg-white/10 rounded-full overflow-hidden mb-2">
+                          <div 
+                            className="h-full bg-linear-to-r from-indigo-500 to-purple-600 rounded-full"
+                            style={{ width: `${(course.progress.lessonsCompleted / course.totalLessons) * 100}%` }}
+                          />
+                        </div>
+                        <p className="text-xs text-slate-400">
+                          {course.progress.lessonsCompleted}/{course.totalLessons} completed
+                        </p>
+                      </div>
+                    )}
+
+                    {/* Mastered Badge */}
+                    {course.progress?.status === "completed" && (
+                      <div className="absolute top-4 right-4 w-8 h-8 bg-linear-to-r from-indigo-500 to-purple-600 rounded-full flex items-center justify-center shadow-lg">
+                        <Award className="w-5 h-5 text-white" />
+                      </div>
+                    )}
+                  </div>
+                </MagneticCard>
+              </motion.div>
+            ))}
+        </motion.div>
+
+        {/* Empty State */}
+        {filteredCourses.length === 0 && (
+          <motion.div
+            initial={{ opacity: 0, scale: 0.9 }}
+            animate={{ opacity: 1, scale: 1 }}
+            className="bg-white/5 backdrop-blur-xl border border-white/10 rounded-3xl p-12 text-center ring-1 ring-white/10"
+          >
+            <Code2 className="w-16 h-16 text-slate-400 mx-auto mb-4" />
+            <h3 className="text-white font-bold text-xl mb-2">No courses found</h3>
+            <p className="text-slate-400">Try adjusting your search or filters</p>
+          </motion.div>
         )}
       </div>
     </div>

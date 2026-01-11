@@ -79,7 +79,7 @@ export function UnifiedSidebar({
   return (
     <aside className={`
       ${isCollapsed ? 'w-20' : 'w-72'} 
-      bg-sidebar flex flex-col h-screen transition-all duration-300 ease-in-out relative border-r border-sidebar-border
+      bg-[#0f172a]/60 backdrop-blur-2xl flex flex-col h-screen transition-all duration-300 ease-in-out relative border-r border-white/5
     `}>
       {/* Logo/Brand */}
       <div className={`px-4 pt-8 pb-4 ${isCollapsed ? 'flex flex-col items-center' : ''}`}>
@@ -129,13 +129,13 @@ export function UnifiedSidebar({
                   relative flex items-center gap-4 px-6 py-5 rounded-xl text-lg font-semibold transition-all duration-200 group
                   ${isCollapsed ? 'justify-center' : ''}
                   ${active
-                    ? 'text-white bg-indigo-600 shadow-lg shadow-indigo-500/20'
-                    : 'text-muted-foreground hover:text-foreground hover:bg-accent'
+                    ? 'text-indigo-400 bg-indigo-600/20 shadow-[inset_0_0_10px_rgba(99,102,241,0.2)] border-r-2 border-indigo-500'
+                    : 'text-slate-400 hover:text-white hover:bg-white/5'
                   }
                 `}
                 title={isCollapsed ? item.label : undefined}
               >
-                <Icon className={`w-7 h-7 shrink-0 ${active ? 'text-white' : 'group-hover:text-indigo-500'}`} strokeWidth={2} />
+                <Icon className={`w-7 h-7 shrink-0 ${active ? 'text-indigo-400' : 'group-hover:text-indigo-400'}`} strokeWidth={2} />
                 {!isCollapsed && <span className="tracking-wide">{item.label}</span>}
                 
                 {/* Tooltip for collapsed state */}

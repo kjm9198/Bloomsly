@@ -186,7 +186,7 @@ const DEMO_LEVELS = [
     successConditions: { reachGoal: true, collectAll: true },
     xpReward: 125,
     theme: "dungeon" as const,
-    characterSprite: "explorer" as const,
+    characterSprite: "robot" as const,
   },
   {
     id: "level-2-2",
@@ -242,7 +242,7 @@ const DEMO_LEVELS = [
     successConditions: { reachGoal: true },
     xpReward: 175,
     theme: "dungeon" as const,
-    characterSprite: "explorer" as const,
+    characterSprite: "robot" as const,
   },
 
   // UNIT 3: Problem Solving & Optimization
@@ -346,7 +346,7 @@ const DEMO_LEVELS = [
     successConditions: { reachGoal: true, collectAll: true },
     xpReward: 200,
     theme: "space" as const,
-    characterSprite: "astronaut" as const,
+    characterSprite: "robot" as const,
   },
 
   // UNIT 4: Advanced Challenges
@@ -409,7 +409,7 @@ const DEMO_LEVELS = [
     successConditions: { reachGoal: true },
     xpReward: 300,
     theme: "dungeon" as const,
-    characterSprite: "explorer" as const,
+    characterSprite: "robot" as const,
   },
 ];
 

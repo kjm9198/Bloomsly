@@ -4,9 +4,12 @@ import { CodePlaygroundGame } from "@/components/learning/code-playground-game";
 import { PatternMatchingGame } from "@/components/learning/pattern-matching-game";
 import { UnifiedSidebar } from "@/components/layout/unified-sidebar";
 import { MobileNav } from "@/components/layout/mobile-nav";
+import { CircuitMeshBackground } from "@/components/layout/circuit-mesh-background";
+import { FloatingHUDHeader } from "@/components/layout/floating-hud-header";
+import { GlassCard } from "@/components/ui/glass-card";
 import { Button } from "@/components/ui/button";
 import { useState, useEffect, useCallback, useMemo } from "react";
-import { ArrowLeft, Play, Lightbulb, Code, Target, BookOpen, ChevronRight, Sparkles, Trophy, Zap, Lock, Shield, Users, Settings2, UserPlus, X, Check, Award, Crown, Medal, Star, Sprout, Search, Puzzle, Monitor, Cog, Building2, GraduationCap, Wand2, Rocket } from "lucide-react";
+import { ArrowLeft, Play, Lightbulb, Code, Target, BookOpen, ChevronRight, Sparkles, Trophy, Zap, Lock, Shield, Users, Settings2, UserPlus, X, Check, Award, Crown, Medal, Star, Sprout, Search, Puzzle, Monitor, Cog, Building2, GraduationCap, Wand2, Rocket, Terminal, Eye, Flag, ChevronLeft } from "lucide-react";
 import { useCurrentUser } from "@/hooks/use-current-user";
 import { useQuery, useMutation } from "convex/react";
 import { api } from "../../../convex/_generated/api";
@@ -15,6 +18,7 @@ import { useI18n } from "@/providers/i18n-provider";
 import { Locale } from "@/lib/i18n";
 import Link from "next/link";
 import { type LucideIcon } from "lucide-react";
+import { motion, AnimatePresence } from "framer-motion";
 
 // ============================================
 // TITLE/RANK SYSTEM
@@ -417,10 +421,11 @@ const DEMO_LEVELS = [
   // UNIT 1: Basic Movement & Introduction to Loops
   {
     id: "level-1-1",
+    icon: "fi-rr-rocket",
     title: {
-      en: "🚀 First Steps",
-      vi: "🚀 Bước Đầu Tiên",
-      pl: "🚀 Pierwsze Kroki"
+      en: "First Steps",
+      vi: "Bước Đầu Tiên",
+      pl: "Pierwsze Kroki"
     },
     description: {
       en: "Learn how to make the robot move forward!",
@@ -482,9 +487,9 @@ const DEMO_LEVELS = [
         expectedPattern: "for.*range|move_forward",
         hints: [
           {
-            en: "💡 Type: for i in range(5):\n    Then on the next line (with 4 spaces): move_forward()",
-            vi: "💡 Gõ: for i in range(5):\n    Sau đó ở dòng tiếp (với 4 dấu cách): move_forward()",
-            pl: "💡 Wpisz: for i in range(5):\n    Potem w następnej linii (z 4 spacjami): move_forward()",
+            en: "Tip: Type: for i in range(5):\n    Then on the next line (with 4 spaces): move_forward()",
+            vi: "Tip: Gõ: for i in range(5):\n    Sau đó ở dòng tiếp (với 4 dấu cách): move_forward()",
+            pl: "Tip: Wpisz: for i in range(5):\n    Potem w następnej linii (z 4 spacjami): move_forward()",
           },
         ],
         starterCode: "# Make the robot move 5 times\n# Write your loop here:\n\n",
@@ -500,10 +505,11 @@ const DEMO_LEVELS = [
   },
   {
     id: "level-1-2",
+    icon: "fi-rr-refresh",
     title: {
-      en: "🔄 Turn & Move",
-      vi: "🔄 Quay & Di Chuyển",
-      pl: "🔄 Obrót i Ruch"
+      en: "Turn & Move",
+      vi: "Quay & Di Chuyển",
+      pl: "Obrót i Ruch"
     },
     description: {
       en: "Learn to change direction!",
@@ -572,9 +578,9 @@ const DEMO_LEVELS = [
         expectedPattern: "for.*range|turn",
         hints: [
           {
-            en: "💡 Use two loops:\nfor i in range(4):\n    move_forward()\nturn_right()\nfor i in range(4):\n    move_forward()",
-            vi: "💡 Sử dụng hai vòng lặp:\nfor i in range(4):\n    move_forward()\nturn_right()\nfor i in range(4):\n    move_forward()",
-            pl: "💡 Użyj dwóch pętli:\nfor i in range(4):\n    move_forward()\nturn_right()\nfor i in range(4):\n    move_forward()"
+            en: "Tip: Use two loops:\nfor i in range(4):\n    move_forward()\nturn_right()\nfor i in range(4):\n    move_forward()",
+            vi: "Tip: Sử dụng hai vòng lặp:\nfor i in range(4):\n    move_forward()\nturn_right()\nfor i in range(4):\n    move_forward()",
+            pl: "Tip: Użyj dwóch pętli:\nfor i in range(4):\n    move_forward()\nturn_right()\nfor i in range(4):\n    move_forward()"
           },
         ],
         starterCode: {
@@ -594,7 +600,8 @@ const DEMO_LEVELS = [
   },
   {
     id: "level-1-3",
-    title: { en: "🧱 First Obstacle", vi: "🧱 Vật Cản Đầu Tiên", pl: "🧱 Pierwsza Przeszkoda" },
+    icon: "fi-rr-cube",
+    title: { en: "First Obstacle", vi: "Vật Cản Đầu Tiên", pl: "Pierwsza Przeszkoda" },
     description: { en: "Navigate around walls!", vi: "Đi vòng qua tường!", pl: "Omijaj ściany!" },
     intro: {
       concept: { en: "Problem Solving", vi: "Giải Quyết Vấn Đề", pl: "Rozwiązywanie Problemów" },
@@ -633,9 +640,9 @@ const DEMO_LEVELS = [
         expectedPattern: "for.*range|turn",
         hints: [
           {
-            en: "💡 Path: right 3 → turn_left() → up 2 → turn_right() → right 2 → turn_right() → down 2",
-            vi: "💡 Đường đi: phải 3 → turn_left() → lên 2 → turn_right() → phải 2 → turn_right() → xuống 2",
-            pl: "💡 Ścieżka: prawo 3 → turn_left() → góra 2 → turn_right() → prawo 2 → turn_right() → dół 2",
+            en: "Tip: Path: right 3 → turn_left() → up 2 → turn_right() → right 2 → turn_right() → down 2",
+            vi: "Tip: Đường đi: phải 3 → turn_left() → lên 2 → turn_right() → phải 2 → turn_right() → xuống 2",
+            pl: "Tip: Ścieżka: prawo 3 → turn_left() → góra 2 → turn_right() → prawo 2 → turn_right() → dół 2",
           },
         ],
         starterCode: { en: "# Go right until the wall\n\n# Turn up and go around\n\n# Continue to the flag\n\n", vi: "# Đi phải đến tường\n\n# Quay lên và đi vòng qua\n\n# Tiếp tục đến cờ\n\n", pl: "# Idź w prawo do ściany\n\n# Skręć w górę i omiń\n\n# Kontynuuj do flagi\n\n" },
@@ -653,7 +660,8 @@ const DEMO_LEVELS = [
   // UNIT 2: Pattern Recognition & Planning
   {
     id: "level-2-1",
-    title: { en: "📐 The L-Shape", vi: "📐 Hình Chữ L", pl: "📐 Kształt L" },
+    icon: "fi-rr-angle-90",
+    title: { en: "The L-Shape", vi: "Hình Chữ L", pl: "Kształt L" },
     description: { en: "Make an L-shaped path!", vi: "Tạo đường đi hình chữ L!", pl: "Utwórz ścieżkę w kształcie L!" },
     intro: {
       concept: { en: "L-Shape Pattern", vi: "Mẫu Hình Chữ L", pl: "Wzór w Kształcie L" },
@@ -700,9 +708,9 @@ const DEMO_LEVELS = [
         expectedPattern: "for.*range",
         hints: [
           {
-            en: "💡 Two loops with a turn between them!",
-            vi: "💡 Hai vòng lặp với một lần quay giữa chúng!",
-            pl: "💡 Dwie pętle z obrotem między nimi!",
+            en: "Tip: Two loops with a turn between them!",
+            vi: "Tip: Hai vòng lặp với một lần quay giữa chúng!",
+            pl: "Tip: Dwie pętle z obrotem między nimi!",
           },
         ],
         starterCode: { en: "# Go down 5 times\n\n# Turn to face right\n\n# Go right 5 times\n\n", vi: "# Đi xuống 5 lần\n\n# Quay để hướng phải\n\n# Đi phải 5 lần\n\n", pl: "# Idź w dół 5 razy\n\n# Skręć w prawo\n\n# Idź w prawo 5 razy\n\n" },
@@ -714,11 +722,12 @@ const DEMO_LEVELS = [
     xpReward: 125,
     optimalMoves: 11, // 5 forward + 1 turn + 5 forward
     theme: "dungeon" as const,
-    characterSprite: "explorer" as const,
+    characterSprite: "robot" as const,
   },
   {
     id: "level-2-2",
-    title: { en: "🌀 The Spiral", vi: "🌀 Đường Xoắn Ốc", pl: "🌀 Spirala" },
+    icon: "fi-rr-spinner",
+    title: { en: "The Spiral", vi: "Đường Xoắn Ốc", pl: "Spirala" },
     description: { en: "Navigate a spiral maze!", vi: "Đi qua mê cung xoắn ốc!", pl: "Nawiguj przez labirynt spiralny!" },
     intro: {
       concept: { en: "Spiral Patterns", vi: "Mẫu Xoắn Ốc", pl: "Wzory Spiralne" },
@@ -766,9 +775,9 @@ const DEMO_LEVELS = [
         expectedPattern: "for.*range",
         hints: [
           {
-            en: "💡 After each loop, add turn_right(). The pattern is: 6, 5, 5, 3, 3, 1, 1",
-            vi: "💡 Sau mỗi vòng lặp, thêm turn_right(). Mẫu là: 6, 5, 5, 3, 3, 1, 1",
-            pl: "💡 Po każdej pętli dodaj turn_right(). Wzór: 6, 5, 5, 3, 3, 1, 1",
+            en: "Tip: After each loop, add turn_right(). The pattern is: 6, 5, 5, 3, 3, 1, 1",
+            vi: "Tip: Sau mỗi vòng lặp, thêm turn_right(). Mẫu là: 6, 5, 5, 3, 3, 1, 1",
+            pl: "Tip: Po każdej pętli dodaj turn_right(). Wzór: 6, 5, 5, 3, 3, 1, 1",
           },
         ],
         starterCode: { en: "# Follow the spiral: 6, 5, 5, 3, 3, 1, 1\n# Turn right after each segment\n\n", vi: "# Đi theo xoắn ốc: 6, 5, 5, 3, 3, 1, 1\n# Quay phải sau mỗi đoạn\n\n", pl: "# Podążaj spiralą: 6, 5, 5, 3, 3, 1, 1\n# Skręć w prawo po każdym odcinku\n\n" },
@@ -780,13 +789,14 @@ const DEMO_LEVELS = [
     xpReward: 175,
     optimalMoves: 30, // 6+5+5+3+3+1+1 moves + 6 turns = 24 + 6 = 30
     theme: "dungeon" as const,
-    characterSprite: "explorer" as const,
+    characterSprite: "robot" as const,
   },
 
   // UNIT 3: Problem Solving & Optimization
   {
     id: "level-3-1",
-    title: { en: "🏃 The Shortcut", vi: "🏃 Đường Tắt", pl: "🏃 Skrót" },
+    icon: "fi-rr-running",
+    title: { en: "The Shortcut", vi: "Đường Tắt", pl: "Skrót" },
     description: { en: "Find the best path!", vi: "Tìm đường đi tốt nhất!", pl: "Znajdź najlepszą drogę!" },
     intro: {
       concept: { en: "Path Optimization", vi: "Tối Ưu Hóa Đường Đi", pl: "Optymalizacja Ścieżki" },
@@ -831,9 +841,9 @@ const DEMO_LEVELS = [
         expectedPattern: "for.*range",
         hints: [
           {
-            en: "💡 Take the top path: right 2, up 2, right 3, down 2, right 1",
-            vi: "💡 Đi đường trên: phải 2, lên 2, phải 3, xuống 2, phải 1",
-            pl: "💡 Idź górą: prawo 2, góra 2, prawo 3, dół 2, prawo 1",
+            en: "Tip: Take the top path: right 2, up 2, right 3, down 2, right 1",
+            vi: "Tip: Đi đường trên: phải 2, lên 2, phải 3, xuống 2, phải 1",
+            pl: "Tip: Idź górą: prawo 2, góra 2, prawo 3, dół 2, prawo 1",
           },
         ],
         starterCode: { en: "# Take the top path to get gems!\n# right 2 → up 2 → right 3 → down 2 → right 1\n\n", vi: "# Đi đường trên để lấy ngọc!\n# phải 2 → lên 2 → phải 3 → xuống 2 → phải 1\n\n", pl: "# Idź górną ścieżką po klejnoty!\n# prawo 2 → góra 2 → prawo 3 → dół 2 → prawo 1\n\n" },
@@ -849,7 +859,8 @@ const DEMO_LEVELS = [
   },
   {
     id: "level-3-2",
-    title: { en: "🧩 The Zigzag", vi: "🧩 Đường Zigzag", pl: "🧩 Zygzak" },
+    icon: "fi-rr-puzzle-piece",
+    title: { en: "The Zigzag", vi: "Đường Zigzag", pl: "Zygzak" },
     description: { en: "Master the zigzag pattern!", vi: "Thành thạo mẫu zigzag!", pl: "Opanuj wzór zygzaka!" },
     intro: {
       concept: { en: "Zigzag Patterns", vi: "Mẫu Zigzag", pl: "Wzory Zygzakowe" },
@@ -890,9 +901,9 @@ const DEMO_LEVELS = [
         expectedPattern: "for.*range",
         hints: [
           {
-            en: "💡 Start by turning right (to face down), then follow the zigzag pattern",
-            vi: "💡 Bắt đầu bằng cách quay phải (để quay xuống), sau đó theo mẫu zigzag",
-            pl: "💡 Zacznij od skrętu w prawo (aby stanąć twarzą w dół), potem podążaj za wzorem zygzaka",
+            en: "Tip: Start by turning right (to face down), then follow the zigzag pattern",
+            vi: "Tip: Bắt đầu bằng cách quay phải (để quay xuống), sau đó theo mẫu zigzag",
+            pl: "Tip: Zacznij od skrętu w prawo (aby stanąć twarzą w dół), potem podążaj za wzorem zygzaka",
           },
         ],
         starterCode: { en: "# Zigzag through the maze!\n# down 2, right 2, up 4, right 2, down 4, right 2, up 2, right 1\n\n", vi: "# Zigzag qua mê cung!\n# xuống 2, phải 2, lên 4, phải 2, xuống 4, phải 2, lên 2, phải 1\n\n", pl: "# Zygzakiem przez labirynt!\n# dół 2, prawo 2, góra 4, prawo 2, dół 4, prawo 2, góra 2, prawo 1\n\n" },
@@ -904,13 +915,14 @@ const DEMO_LEVELS = [
     xpReward: 200,
     optimalMoves: 25, // turn+2+turn+2+turn+4+turn+2+turn+4+turn+2+turn+2+turn+1 = 17 moves + 8 turns = 25
     theme: "space" as const,
-    characterSprite: "astronaut" as const,
+    characterSprite: "robot" as const,
   },
 
   // UNIT 4: Advanced Challenges
   {
     id: "level-4-1",
-    title: { en: "🏆 The Gauntlet", vi: "🏆 Thử Thách Cuối", pl: "🏆 Rękawica" },
+    icon: "fi-rr-trophy",
+    title: { en: "The Gauntlet", vi: "Thử Thách Cuối", pl: "Rękawica" },
     description: { en: "The final challenge!", vi: "Thử thách cuối cùng!", pl: "Ostatnie wyzwanie!" },
     intro: {
       concept: { en: "Putting It All Together", vi: "Kết Hợp Tất Cả", pl: "Wszystko Razem" },
@@ -962,9 +974,9 @@ const DEMO_LEVELS = [
         expectedPattern: "for.*range",
         hints: [
           {
-            en: "💡 Simple path: turn_left(), up 2, turn_right(), right 8, turn_right(), down 2",
-            vi: "💡 Đường đơn giản: turn_left(), lên 2, turn_right(), phải 8, turn_right(), xuống 2",
-            pl: "💡 Prosta ścieżka: turn_left(), góra 2, turn_right(), prawo 8, turn_right(), dół 2",
+            en: "Tip: Simple path: turn_left(), up 2, turn_right(), right 8, turn_right(), down 2",
+            vi: "Tip: Đường đơn giản: turn_left(), lên 2, turn_right(), phải 8, turn_right(), xuống 2",
+            pl: "Tip: Prosta ścieżka: turn_left(), góra 2, turn_right(), prawo 8, turn_right(), dół 2",
           },
         ],
         starterCode: { en: "# The Final Challenge!\n# Path: up 2, right 8, down 2\n\n", vi: "# Thử Thách Cuối Cùng!\n# Đường đi: lên 2, phải 8, xuống 2\n\n", pl: "# Ostatnie Wyzwanie!\n# Ścieżka: góra 2, prawo 8, dół 2\n\n" },
@@ -976,7 +988,7 @@ const DEMO_LEVELS = [
     xpReward: 300,
     optimalMoves: 15, // turn+2+turn+8+turn+2 = 12 moves + 3 turns = 15
     theme: "dungeon" as const,
-    characterSprite: "explorer" as const,
+    characterSprite: "robot" as const,
   },
 
   // ========================================
@@ -986,7 +998,8 @@ const DEMO_LEVELS = [
   // UNIT 2 EXPANSION: Pattern Recognition - Level 5
   {
     id: "level-2-3",
-    title: { en: "📐 Spiral Inward", vi: "📐 Xoắn Ốc Vào Trong", pl: "📐 Spirala do Środka" },
+    icon: "fi-rr-angle-double-small-right",
+    title: { en: "Spiral Inward", vi: "Xoắn Ốc Vào Trong", pl: "Spirala do Środka" },
     description: { en: "Learn to move in a spiral pattern!", vi: "Học cách di chuyển theo mẫu xoắn ốc!", pl: "Naucz się poruszać po spirali!" },
     intro: {
       concept: { en: "Spiral Patterns", vi: "Mẫu Xoắn Ốc", pl: "Wzory Spiralne" },
@@ -1024,9 +1037,9 @@ const DEMO_LEVELS = [
         expectedPattern: "for.*range",
         hints: [
           {
-            en: "💡 After each segment, turn_right() to change direction",
-            vi: "💡 Sau mỗi đoạn, turn_right() để đổi hướng",
-            pl: "💡 Po każdym segmencie użyj turn_right() aby zmienić kierunek",
+            en: "Tip: After each segment, turn_right() to change direction",
+            vi: "Tip: Sau mỗi đoạn, turn_right() để đổi hướng",
+            pl: "Tip: Po każdym segmencie użyj turn_right() aby zmienić kierunek",
           },
         ],
         starterCode: { en: "# Spiral inward: right 4, down 3, left 3, up 2, right 2, down 1\n\n", vi: "# Xoắn ốc vào trong: phải 4, xuống 3, trái 3, lên 2, phải 2, xuống 1\n\n", pl: "# Spirala do środka: prawo 4, dół 3, lewo 3, góra 2, prawo 2, dół 1\n\n" },
@@ -1044,7 +1057,8 @@ const DEMO_LEVELS = [
   // UNIT 3 EXPANSION: Problem Solving - Level 7
   {
     id: "level-3-3",
-    title: { en: "🧩 The Shortcut", vi: "🧩 Đường Tắt", pl: "🧩 Skrót" },
+    icon: "fi-rr-route",
+    title: { en: "The Shortcut", vi: "Đường Tắt", pl: "Skrót" },
     description: { en: "Find the optimal path through obstacles!", vi: "Tìm đường đi tối ưu qua các vật cản!", pl: "Znajdź optymalną ścieżkę przez przeszkody!" },
     intro: {
       concept: { en: "Path Optimization", vi: "Tối Ưu Hóa Đường Đi", pl: "Optymalizacja Ścieżki" },
@@ -1086,9 +1100,9 @@ const DEMO_LEVELS = [
         expectedPattern: "for.*range",
         hints: [
           {
-            en: "💡 The top path (row 0) is clear! Go up 2, right 7, down 2",
-            vi: "💡 Đường phía trên (hàng 0) trống! Lên 2, phải 7, xuống 2",
-            pl: "💡 Górna ścieżka (rząd 0) jest pusta! Góra 2, prawo 7, dół 2",
+            en: "Tip: The top path (row 0) is clear! Go up 2, right 7, down 2",
+            vi: "Tip: Đường phía trên (hàng 0) trống! Lên 2, phải 7, xuống 2",
+            pl: "Tip: Górna ścieżka (rząd 0) jest pusta! Góra 2, prawo 7, dół 2",
           },
         ],
         starterCode: { en: "# Find the best path around the obstacles!\n# Hint: up 2, right 7, down 2\n\n", vi: "# Tìm đường đi tốt nhất qua vật cản!\n# Gợi ý: lên 2, phải 7, xuống 2\n\n", pl: "# Znajdź najlepszą drogę wokół przeszkód!\n# Wskazówka: góra 2, prawo 7, dół 2\n\n" },
@@ -1106,7 +1120,8 @@ const DEMO_LEVELS = [
   // UNIT 4 EXPANSION: Advanced - Level 9
   {
     id: "level-4-2",
-    title: { en: "🏆 Diamond Collector", vi: "🏆 Người Thu Thập Kim Cương", pl: "🏆 Zbieracz Diamentów" },
+    icon: "fi-rr-gem",
+    title: { en: "Diamond Collector", vi: "Người Thu Thập Kim Cương", pl: "Zbieracz Diamentów" },
     description: { en: "Collect all diamonds and reach the goal!", vi: "Thu thập tất cả kim cương và đến đích!", pl: "Zbierz wszystkie diamenty i dotarj do celu!" },
     intro: {
       concept: { en: "Multi-Objective Challenges", vi: "Thử Thách Đa Mục Tiêu", pl: "Wyzwania Wielocelowe" },
@@ -1145,9 +1160,9 @@ const DEMO_LEVELS = [
         expectedPattern: "for.*range",
         hints: [
           {
-            en: "💡 Right 4, down 4, left 4, up 2, right 2 - this visits all corners!",
-            vi: "💡 Phải 4, xuống 4, trái 4, lên 2, phải 2 - đi qua tất cả góc!",
-            pl: "💡 Prawo 4, dół 4, lewo 4, góra 2, prawo 2 - odwiedza wszystkie rogi!",
+            en: "Tip: Right 4, down 4, left 4, up 2, right 2 - this visits all corners!",
+            vi: "Tip: Phải 4, xuống 4, trái 4, lên 2, phải 2 - đi qua tất cả góc!",
+            pl: "Tip: Prawo 4, dół 4, lewo 4, góra 2, prawo 2 - odwiedza wszystkie rogi!",
           },
         ],
         starterCode: { en: "# Collect all gems, then reach the center flag!\n# Right 4, Down 4, Left 4, Up 2, Right 2\n\n", vi: "# Thu thập tất cả đá quý, rồi đến cờ trung tâm!\n# Phải 4, Xuống 4, Trái 4, Lên 2, Phải 2\n\n", pl: "# Zbierz wszystkie klejnoty, potem dotarj do flagi!\n# Prawo 4, Dół 4, Lewo 4, Góra 2, Prawo 2\n\n" },
@@ -1159,13 +1174,14 @@ const DEMO_LEVELS = [
     xpReward: 250,
     optimalMoves: 20, // 4+turn+4+turn+4+turn+2+turn+2 = 16 moves + 4 turns = 20
     theme: "crystal" as const,
-    characterSprite: "explorer" as const,
+    characterSprite: "robot" as const,
   },
 
   // UNIT 4 EXPANSION: Advanced - Level 10
   {
     id: "level-4-3",
-    title: { en: "🏆 Master Challenge", vi: "🏆 Thử Thách Bậc Thầy", pl: "🏆 Wyzwanie Mistrzowskie" },
+    icon: "fi-rr-crown",
+    title: { en: "Master Challenge", vi: "Thử Thách Bậc Thầy", pl: "Wyzwanie Mistrzowskie" },
     description: { en: "The ultimate test of your coding skills!", vi: "Bài kiểm tra tối thượng về kỹ năng lập trình!", pl: "Ostateczny test twoich umiejętności programowania!" },
     intro: {
       concept: { en: "Everything Combined", vi: "Tất Cả Kết Hợp", pl: "Wszystko Połączone" },
@@ -1211,9 +1227,9 @@ const DEMO_LEVELS = [
         expectedPattern: "for.*range",
         hints: [
           {
-            en: "💡 Top path is safest: turn_left(), up 3, turn_right(), right 6, turn_right(), down 3",
-            vi: "💡 Đường trên an toàn nhất: turn_left(), lên 3, turn_right(), phải 6, turn_right(), xuống 3",
-            pl: "💡 Górna ścieżka jest najbezpieczniejsza: turn_left(), góra 3, turn_right(), prawo 6, turn_right(), dół 3",
+            en: "Tip: Top path is safest: turn_left(), up 3, turn_right(), right 6, turn_right(), down 3",
+            vi: "Tip: Đường trên an toàn nhất: turn_left(), lên 3, turn_right(), phải 6, turn_right(), xuống 3",
+            pl: "Tip: Górna ścieżka jest najbezpieczniejsza: turn_left(), góra 3, turn_right(), prawo 6, turn_right(), dół 3",
           },
         ],
         starterCode: { en: "# The Master Challenge!\n# Navigate around obstacles to reach the goal\n# Try: up 3, right 6, down 3\n\n", vi: "# Thử Thách Bậc Thầy!\n# Điều hướng qua vật cản để đến đích\n# Thử: lên 3, phải 6, xuống 3\n\n", pl: "# Wyzwanie Mistrzowskie!\n# Nawiguj wokół przeszkód do celu\n# Spróbuj: góra 3, prawo 6, dół 3\n\n" },
@@ -1225,7 +1241,7 @@ const DEMO_LEVELS = [
     xpReward: 400,
     optimalMoves: 15, // turn+3+turn+6+turn+3 = 12 moves + 3 turns = 15
     theme: "dungeon" as const,
-    characterSprite: "explorer" as const,
+    characterSprite: "robot" as const,
   },
 
   // ========================================
@@ -1235,7 +1251,8 @@ const DEMO_LEVELS = [
   // ===== BASIC MOVEMENT EXPANSION (Unit 1 - indices 12-16) =====
   {
     id: "level-1-4",
-    title: { en: "🐣 Baby Steps", vi: "🐣 Bước Đi Đầu Tiên", pl: "🐣 Pierwsze Kroki" },
+    icon: "fi-rr-baby-carriage",
+    title: { en: "Baby Steps", vi: "Bước Đi Đầu Tiên", pl: "Pierwsze Kroki" },
     description: { en: "Your very first command - just move forward once!", vi: "Lệnh đầu tiên của bạn - chỉ cần di chuyển về phía trước một lần!", pl: "Twoje pierwsze polecenie - po prostu rusz się raz do przodu!" },
     intro: {
       concept: { en: "Single Commands", vi: "Lệnh Đơn", pl: "Pojedyncze Polecenia" },
@@ -1268,9 +1285,9 @@ const DEMO_LEVELS = [
         expectedPattern: "move_forward",
         hints: [
           {
-            en: "💡 Just type: move_forward()",
-            vi: "💡 Chỉ cần gõ: move_forward()",
-            pl: "💡 Po prostu wpisz: move_forward()",
+            en: "Tip: Just type: move_forward()",
+            vi: "Tip: Chỉ cần gõ: move_forward()",
+            pl: "Tip: Po prostu wpisz: move_forward()",
           },
         ],
         starterCode: { en: "# Your first code! Type the command below:\n", vi: "# Code đầu tiên của bạn! Gõ lệnh bên dưới:\n", pl: "# Twój pierwszy kod! Wpisz polecenie poniżej:\n" },
@@ -1286,7 +1303,8 @@ const DEMO_LEVELS = [
   },
   {
     id: "level-1-5",
-    title: { en: "🚶 Walking Straight", vi: "🚶 Đi Thẳng", pl: "🚶 Chodzenie Prosto" },
+    icon: "fi-rr-walking",
+    title: { en: "Walking Straight", vi: "Đi Thẳng", pl: "Chodzenie Prosto" },
     description: { en: "Practice moving multiple times in a row!", vi: "Thực hành di chuyển nhiều lần liên tiếp!", pl: "Ćwicz poruszanie się wielokrotnie z rzędu!" },
     intro: {
       concept: { en: "Sequential Commands", vi: "Lệnh Tuần Tự", pl: "Polecenia Sekwencyjne" },
@@ -1319,9 +1337,9 @@ const DEMO_LEVELS = [
         expectedPattern: "move_forward",
         hints: [
           {
-            en: "💡 Write move_forward() on line 1, then again on line 2, then again on line 3",
-            vi: "💡 Viết move_forward() ở dòng 1, sau đó lại ở dòng 2, rồi ở dòng 3",
-            pl: "💡 Napisz move_forward() w linii 1, potem znowu w linii 2, potem w linii 3",
+            en: "Tip: Write move_forward() on line 1, then again on line 2, then again on line 3",
+            vi: "Tip: Viết move_forward() ở dòng 1, sau đó lại ở dòng 2, rồi ở dòng 3",
+            pl: "Tip: Napisz move_forward() w linii 1, potem znowu w linii 2, potem w linii 3",
           },
         ],
         starterCode: { en: "# Move 3 times - write the command 3 times:\n", vi: "# Di chuyển 3 lần - viết lệnh 3 lần:\n", pl: "# Rusz się 3 razy - napisz polecenie 3 razy:\n" },
@@ -1337,7 +1355,8 @@ const DEMO_LEVELS = [
   },
   {
     id: "level-1-6",
-    title: { en: "↪️ Your First Turn", vi: "↪️ Lượt Quay Đầu Tiên", pl: "↪️ Twój Pierwszy Skręt" },
+    icon: "fi-rr-undo-alt",
+    title: { en: "Your First Turn", vi: "Lượt Quay Đầu Tiên", pl: "Twój Pierwszy Skręt" },
     description: { en: "Learn to change direction!", vi: "Học cách đổi hướng!", pl: "Naucz się zmieniać kierunek!" },
     intro: {
       concept: { en: "Turning", vi: "Quay Hướng", pl: "Skręcanie" },
@@ -1370,9 +1389,9 @@ const DEMO_LEVELS = [
         expectedPattern: "turn.*move",
         hints: [
           {
-            en: "💡 First: turn_right() Then: move_forward()",
-            vi: "💡 Đầu tiên: turn_right() Sau đó: move_forward()",
-            pl: "💡 Najpierw: turn_right() Potem: move_forward()",
+            en: "Tip: First: turn_right() Then: move_forward()",
+            vi: "Tip: Đầu tiên: turn_right() Sau đó: move_forward()",
+            pl: "Tip: Najpierw: turn_right() Potem: move_forward()",
           },
         ],
         starterCode: { en: "# Turn to face down, then move:\n", vi: "# Quay xuống, rồi di chuyển:\n", pl: "# Skręć w dół, potem idź:\n" },
@@ -1388,7 +1407,8 @@ const DEMO_LEVELS = [
   },
   {
     id: "level-1-7",
-    title: { en: "🔲 The Square Corner", vi: "🔲 Góc Vuông", pl: "🔲 Kwadratowy Róg" },
+    icon: "fi-rr-square",
+    title: { en: "The Square Corner", vi: "Góc Vuông", pl: "Kwadratowy Róg" },
     description: { en: "Navigate an L-shaped path!", vi: "Đi theo đường hình chữ L!", pl: "Poruszaj się po ścieżce w kształcie L!" },
     intro: {
       concept: { en: "Combining Movement & Turns", vi: "Kết Hợp Di Chuyển & Quay", pl: "Łączenie Ruchu i Skrętów" },
@@ -1421,9 +1441,9 @@ const DEMO_LEVELS = [
         expectedPattern: "move_forward|turn_right",
         hints: [
           {
-            en: "💡 Write: move_forward() twice, then turn_right(), then move_forward() twice more",
-            vi: "💡 Viết: move_forward() hai lần, sau đó turn_right(), rồi move_forward() hai lần nữa",
-            pl: "💡 Napisz: move_forward() dwa razy, potem turn_right(), potem move_forward() jeszcze dwa razy",
+            en: "Tip: Write: move_forward() twice, then turn_right(), then move_forward() twice more",
+            vi: "Tip: Viết: move_forward() hai lần, sau đó turn_right(), rồi move_forward() hai lần nữa",
+            pl: "Tip: Napisz: move_forward() dwa razy, potem turn_right(), potem move_forward() jeszcze dwa razy",
           },
         ],
         starterCode: { en: "# Right 2, Turn, Down 2:\n", vi: "# Phải 2, Quay, Xuống 2:\n", pl: "# Prawo 2, Skręć, Dół 2:\n" },
@@ -1439,7 +1459,8 @@ const DEMO_LEVELS = [
   },
   {
     id: "level-1-8",
-    title: { en: "🔁 Loop Introduction", vi: "🔁 Giới Thiệu Vòng Lặp", pl: "🔁 Wprowadzenie do Pętli" },
+    icon: "fi-rr-arrows-repeat",
+    title: { en: "Loop Introduction", vi: "Giới Thiệu Vòng Lặp", pl: "Wprowadzenie do Pętli" },
     description: { en: "Learn the magic of loops - repeat without retyping!", vi: "Học phép thuật của vòng lặp - lặp lại mà không cần gõ lại!", pl: "Poznaj magię pętli - powtarzaj bez przepisywania!" },
     intro: {
       concept: { en: "For Loops", vi: "Vòng Lặp For", pl: "Pętle For" },
@@ -1472,9 +1493,9 @@ const DEMO_LEVELS = [
         expectedPattern: "for.*range.*4",
         hints: [
           {
-            en: "💡 for i in range(4):\n    move_forward()\n\nDon't forget the 4 spaces!",
-            vi: "💡 for i in range(4):\n    move_forward()\n\nĐừng quên 4 dấu cách!",
-            pl: "💡 for i in range(4):\n    move_forward()\n\nNie zapomnij o 4 spacjach!",
+            en: "Tip: for i in range(4):\n    move_forward()\n\nDon't forget the 4 spaces!",
+            vi: "Tip: for i in range(4):\n    move_forward()\n\nĐừng quên 4 dấu cách!",
+            pl: "Tip: for i in range(4):\n    move_forward()\n\nNie zapomnij o 4 spacjach!",
           },
         ],
         starterCode: { en: "# Use a loop to move 4 times:\n", vi: "# Dùng vòng lặp để di chuyển 4 lần:\n", pl: "# Użyj pętli, aby ruszyć się 4 razy:\n" },
@@ -1492,7 +1513,8 @@ const DEMO_LEVELS = [
   // ===== PATTERN RECOGNITION EXPANSION (Unit 2 - indices 17-19) =====
   {
     id: "level-2-4",
-    title: { en: "🔢 Count & Move", vi: "🔢 Đếm & Di Chuyển", pl: "🔢 Licz i Ruszaj" },
+    icon: "fi-rr-calculator",
+    title: { en: "Count & Move", vi: "Đếm & Di Chuyển", pl: "Licz i Ruszaj" },
     description: { en: "Practice counting steps in different directions!", vi: "Thực hành đếm bước theo các hướng khác nhau!", pl: "Ćwicz liczenie kroków w różnych kierunkach!" },
     intro: {
       concept: { en: "Planning Ahead", vi: "Lập Kế Hoạch Trước", pl: "Planowanie z Wyprzedzeniem" },
@@ -1529,9 +1551,9 @@ const DEMO_LEVELS = [
         expectedPattern: "for.*range",
         hints: [
           {
-            en: "💡 First loop: for i in range(4): move_forward()\nThen: turn_right()\nSecond loop: for i in range(3): move_forward()",
-            vi: "💡 Vòng lặp 1: for i in range(4): move_forward()\nSau đó: turn_right()\nVòng lặp 2: for i in range(3): move_forward()",
-            pl: "💡 Pierwsza pętla: for i in range(4): move_forward()\nPotem: turn_right()\nDruga pętla: for i in range(3): move_forward()",
+            en: "Tip: First loop: for i in range(4): move_forward()\nThen: turn_right()\nSecond loop: for i in range(3): move_forward()",
+            vi: "Tip: Vòng lặp 1: for i in range(4): move_forward()\nSau đó: turn_right()\nVòng lặp 2: for i in range(3): move_forward()",
+            pl: "Tip: Pierwsza pętla: for i in range(4): move_forward()\nPotem: turn_right()\nDruga pętla: for i in range(3): move_forward()",
           },
         ],
         starterCode: { en: "# Count the steps: right 4, down 3\n", vi: "# Đếm các bước: phải 4, xuống 3\n", pl: "# Policz kroki: prawo 4, dół 3\n" },
@@ -1543,11 +1565,12 @@ const DEMO_LEVELS = [
     xpReward: 80,
     optimalMoves: 8, // 4 forward + 1 turn + 3 forward
     theme: "space" as const,
-    characterSprite: "astronaut" as const,
+    characterSprite: "robot" as const,
   },
   {
     id: "level-2-5",
-    title: { en: "📦 Box Pattern", vi: "📦 Mẫu Hình Hộp", pl: "📦 Wzór Pudełka" },
+    icon: "fi-rr-box",
+    title: { en: "Box Pattern", vi: "Mẫu Hình Hộp", pl: "Wzór Pudełka" },
     description: { en: "Walk around a square!", vi: "Đi vòng quanh hình vuông!", pl: "Obejdź kwadrat!" },
     intro: {
       concept: { en: "Square Pattern", vi: "Mẫu Hình Vuông", pl: "Wzór Kwadratu" },
@@ -1584,9 +1607,9 @@ const DEMO_LEVELS = [
         expectedPattern: "for.*range",
         hints: [
           {
-            en: "💡 Repeat 4 times: go 3 steps, then turn right",
-            vi: "💡 Lặp lại 4 lần: đi 3 bước, rồi quay phải",
-            pl: "💡 Powtórz 4 razy: idź 3 kroki, potem skręć w prawo",
+            en: "Tip: Repeat 4 times: go 3 steps, then turn right",
+            vi: "Tip: Lặp lại 4 lần: đi 3 bước, rồi quay phải",
+            pl: "Tip: Powtórz 4 razy: idź 3 kroki, potem skręć w prawo",
           },
         ],
         starterCode: { en: "# Walk a square: 4 sides, each 3 steps\n# After each side, turn right\n", vi: "# Đi hình vuông: 4 cạnh, mỗi cạnh 3 bước\n# Sau mỗi cạnh, quay phải\n", pl: "# Obejdź kwadrat: 4 boki, każdy 3 kroki\n# Po każdym boku skręć w prawo\n" },
@@ -1598,11 +1621,12 @@ const DEMO_LEVELS = [
     xpReward: 100,
     optimalMoves: 15, // 3+turn+3+turn+3+turn+3 = 12 moves + 3 turns = 15
     theme: "space" as const,
-    characterSprite: "astronaut" as const,
+    characterSprite: "robot" as const,
   },
   {
     id: "level-2-6",
-    title: { en: "🪜 Staircase", vi: "🪜 Cầu Thang", pl: "🪜 Schody" },
+    icon: "fi-rr-diagram-sankey",
+    title: { en: "Staircase", vi: "Cầu Thang", pl: "Schody" },
     description: { en: "Climb the stairs step by step!", vi: "Leo cầu thang từng bước một!", pl: "Wchodź po schodach krok po kroku!" },
     intro: {
       concept: { en: "Staircase Pattern", vi: "Mẫu Cầu Thang", pl: "Wzór Schodów" },
@@ -1639,9 +1663,9 @@ const DEMO_LEVELS = [
         expectedPattern: "move_forward|turn",
         hints: [
           {
-            en: "💡 Pattern: move_forward(), turn_right(), move_forward(), turn_left() - repeat this 4 times!",
-            vi: "💡 Mẫu: move_forward(), turn_right(), move_forward(), turn_left() - lặp lại 4 lần!",
-            pl: "💡 Wzór: move_forward(), turn_right(), move_forward(), turn_left() - powtórz 4 razy!",
+            en: "Tip: Pattern: move_forward(), turn_right(), move_forward(), turn_left() - repeat this 4 times!",
+            vi: "Tip: Mẫu: move_forward(), turn_right(), move_forward(), turn_left() - lặp lại 4 lần!",
+            pl: "Tip: Wzór: move_forward(), turn_right(), move_forward(), turn_left() - powtórz 4 razy!",
           },
         ],
         starterCode: { en: "# Staircase pattern: right, down, right, down...\n", vi: "# Mẫu cầu thang: phải, xuống, phải, xuống...\n", pl: "# Wzór schodów: prawo, dół, prawo, dół...\n" },
@@ -1653,13 +1677,14 @@ const DEMO_LEVELS = [
     xpReward: 110,
     optimalMoves: 15, // 8 moves + 7 turns = 15 (staircase pattern)
     theme: "dungeon" as const,
-    characterSprite: "explorer" as const,
+    characterSprite: "robot" as const,
   },
 
   // ===== PROBLEM SOLVING EXPANSION (Unit 3 - indices 20-22) =====
   {
     id: "level-3-4",
-    title: { en: "🚧 Obstacle Course", vi: "🚧 Đường Đua Vượt Chướng Ngại", pl: "🚧 Tor Przeszkód" },
+    icon: "fi-rr-barricade",
+    title: { en: "Obstacle Course", vi: "Đường Đua Vượt Chướng Ngại", pl: "Tor Przeszkód" },
     description: { en: "Navigate around multiple obstacles!", vi: "Đi vòng qua nhiều vật cản!", pl: "Nawiguj wokół wielu przeszkód!" },
     intro: {
       concept: { en: "Obstacle Avoidance", vi: "Tránh Vật Cản", pl: "Omijanie Przeszkód" },
@@ -1702,9 +1727,9 @@ const DEMO_LEVELS = [
         expectedPattern: "for.*range|move_forward",
         hints: [
           {
-            en: "💡 Path: right 2, turn down, down 2, turn right, right 2, turn up, up 1, turn right, right 2",
-            vi: "💡 Đường: phải 2, quay xuống, xuống 2, quay phải, phải 2, quay lên, lên 1, quay phải, phải 2",
-            pl: "💡 Ścieżka: prawo 2, skręć dół, dół 2, skręć prawo, prawo 2, skręć góra, góra 1, skręć prawo, prawo 2",
+            en: "Tip: Path: right 2, turn down, down 2, turn right, right 2, turn up, up 1, turn right, right 2",
+            vi: "Tip: Đường: phải 2, quay xuống, xuống 2, quay phải, phải 2, quay lên, lên 1, quay phải, phải 2",
+            pl: "Tip: Ścieżka: prawo 2, skręć dół, dół 2, skręć prawo, prawo 2, skręć góra, góra 1, skręć prawo, prawo 2",
           },
         ],
         starterCode: { en: "# Navigate around the obstacles!\n", vi: "# Đi vòng qua các vật cản!\n", pl: "# Nawiguj wokół przeszkód!\n" },
@@ -1716,11 +1741,12 @@ const DEMO_LEVELS = [
     xpReward: 130,
     optimalMoves: 12, // 2+turn+2+turn+2+turn+1+turn+2 = 9 moves + 4 turns = 13 (adjusted)
     theme: "dungeon" as const,
-    characterSprite: "explorer" as const,
+    characterSprite: "robot" as const,
   },
   {
     id: "level-3-5",
-    title: { en: "💎 Gem Hunter", vi: "💎 Thợ Săn Ngọc", pl: "💎 Łowca Klejnotów" },
+    icon: "fi-rr-diamond",
+    title: { en: "Gem Hunter", vi: "Thợ Săn Ngọc", pl: "Łowca Klejnotów" },
     description: { en: "Plan a route to collect all gems!", vi: "Lập kế hoạch đường đi để thu thập tất cả ngọc!", pl: "Zaplanuj trasę, aby zebrać wszystkie klejnoty!" },
     intro: {
       concept: { en: "Multi-Goal Planning", vi: "Lập Kế Hoạch Đa Mục Tiêu", pl: "Planowanie Wielocelowe" },
@@ -1757,9 +1783,9 @@ const DEMO_LEVELS = [
         expectedPattern: "for.*range",
         hints: [
           {
-            en: "💡 Efficient route: right 4 (both top gems), down 3, left 4, collect gem, right 5 to flag",
-            vi: "💡 Lộ trình hiệu quả: phải 4 (cả hai ngọc trên), xuống 3, trái 4, lấy ngọc, phải 5 đến cờ",
-            pl: "💡 Efektywna trasa: prawo 4 (oba górne klejnoty), dół 3, lewo 4, zbierz klejnot, prawo 5 do flagi",
+            en: "Tip: Efficient route: right 4 (both top gems), down 3, left 4, collect gem, right 5 to flag",
+            vi: "Tip: Lộ trình hiệu quả: phải 4 (cả hai ngọc trên), xuống 3, trái 4, lấy ngọc, phải 5 đến cờ",
+            pl: "Tip: Efektywna trasa: prawo 4 (oba górne klejnoty), dół 3, lewo 4, zbierz klejnot, prawo 5 do flagi",
           },
         ],
         starterCode: { en: "# Collect all gems then reach the flag!\n", vi: "# Thu thập tất cả ngọc rồi đến cờ!\n", pl: "# Zbierz wszystkie klejnoty i dotrzyj do flagi!\n" },
@@ -1771,11 +1797,12 @@ const DEMO_LEVELS = [
     xpReward: 150,
     optimalMoves: 17, // 4+turn+3+turn+4+turn+turn+5 = 16 moves + 4 turns = 20 (adjusted for actual solution)
     theme: "crystal" as const,
-    characterSprite: "explorer" as const,
+    characterSprite: "robot" as const,
   },
   {
     id: "level-3-6",
-    title: { en: "🌊 Water & Fire", vi: "🌊 Nước & Lửa", pl: "🌊 Woda i Ogień" },
+    icon: "fi-rr-flame",
+    title: { en: "Water & Fire", vi: "Nước & Lửa", pl: "Woda i Ogień" },
     description: { en: "Navigate between dangers!", vi: "Đi giữa các nguy hiểm!", pl: "Nawiguj między niebezpieczeństwami!" },
     intro: {
       concept: { en: "Dangerous Terrain", vi: "Địa Hình Nguy Hiểm", pl: "Niebezpieczny Teren" },
@@ -1818,9 +1845,9 @@ const DEMO_LEVELS = [
         expectedPattern: "for.*range.*6|move_forward",
         hints: [
           {
-            en: "💡 Simple solution: for i in range(6): move_forward()",
-            vi: "💡 Giải pháp đơn giản: for i in range(6): move_forward()",
-            pl: "💡 Proste rozwiązanie: for i in range(6): move_forward()",
+            en: "Tip: Simple solution: for i in range(6): move_forward()",
+            vi: "Tip: Giải pháp đơn giản: for i in range(6): move_forward()",
+            pl: "Tip: Proste rozwiązanie: for i in range(6): move_forward()",
           },
         ],
         starterCode: { en: "# Navigate the narrow safe path!\n", vi: "# Đi qua đường an toàn hẹp!\n", pl: "# Nawiguj przez wąską bezpieczną ścieżkę!\n" },
@@ -1832,13 +1859,14 @@ const DEMO_LEVELS = [
     xpReward: 140,
     optimalMoves: 6, // just 6 forward moves
     theme: "dungeon" as const,
-    characterSprite: "explorer" as const,
+    characterSprite: "robot" as const,
   },
 
   // ===== ADVANCED EXPANSION (Unit 4 - indices 23-25) =====
   {
     id: "level-4-4",
-    title: { en: "🏰 Castle Maze", vi: "🏰 Mê Cung Lâu Đài", pl: "🏰 Labirynt Zamku" },
+    icon: "fi-rr-castle",
+    title: { en: "Castle Maze", vi: "Mê Cung Lâu Đài", pl: "Labirynt Zamku" },
     description: { en: "Navigate the castle corridors!", vi: "Đi qua các hành lang lâu đài!", pl: "Nawiguj przez korytarze zamku!" },
     intro: {
       concept: { en: "Complex Navigation", vi: "Điều Hướng Phức Tạp", pl: "Złożona Nawigacja" },
@@ -1880,9 +1908,9 @@ const DEMO_LEVELS = [
         expectedPattern: "for.*range",
         hints: [
           {
-            en: "💡 Start facing down (turn_right), then follow the path around walls",
-            vi: "💡 Bắt đầu hướng xuống (turn_right), rồi đi theo đường quanh tường",
-            pl: "💡 Zacznij twarzą w dół (turn_right), potem podążaj wokół ścian",
+            en: "Tip: Start facing down (turn_right), then follow the path around walls",
+            vi: "Tip: Bắt đầu hướng xuống (turn_right), rồi đi theo đường quanh tường",
+            pl: "Tip: Zacznij twarzą w dół (turn_right), potem podążaj wokół ścian",
           },
         ],
         starterCode: { en: "# Navigate the castle maze step by step!\n", vi: "# Đi qua mê cung lâu đài từng bước!\n", pl: "# Nawiguj przez labirynt zamku krok po kroku!\n" },
@@ -1894,11 +1922,12 @@ const DEMO_LEVELS = [
     xpReward: 300,
     optimalMoves: 22, // complex maze navigation
     theme: "dungeon" as const,
-    characterSprite: "explorer" as const,
+    characterSprite: "robot" as const,
   },
   {
     id: "level-4-5",
-    title: { en: "⚡ Speed Run", vi: "⚡ Chạy Tốc Độ", pl: "⚡ Wyścig Prędkości" },
+    icon: "fi-rr-bolt",
+    title: { en: "Speed Run", vi: "Chạy Tốc Độ", pl: "Wyścig Prędkości" },
     description: { en: "Find the shortest path to the goal!", vi: "Tìm đường ngắn nhất đến đích!", pl: "Znajdź najkrótszą ścieżkę do celu!" },
     intro: {
       concept: { en: "Code Optimization", vi: "Tối Ưu Hóa Code", pl: "Optymalizacja Kodu" },
@@ -1935,9 +1964,9 @@ const DEMO_LEVELS = [
         expectedPattern: "for.*range",
         hints: [
           {
-            en: "💡 Optimal: for i in range(6): move_forward() then turn_right() then for i in range(6): move_forward()",
-            vi: "💡 Tối ưu: for i in range(6): move_forward() rồi turn_right() rồi for i in range(6): move_forward()",
-            pl: "💡 Optymalne: for i in range(6): move_forward() potem turn_right() potem for i in range(6): move_forward()",
+            en: "Tip: Optimal: for i in range(6): move_forward() then turn_right() then for i in range(6): move_forward()",
+            vi: "Tip: Tối ưu: for i in range(6): move_forward() rồi turn_right() rồi for i in range(6): move_forward()",
+            pl: "Tip: Optymalne: for i in range(6): move_forward() potem turn_right() potem for i in range(6): move_forward()",
           },
         ],
         starterCode: { en: "# Find the shortest path!\n# Challenge: 12 moves or less!\n", vi: "# Tìm đường ngắn nhất!\n# Thử thách: 12 bước hoặc ít hơn!\n", pl: "# Znajdź najkrótszą ścieżkę!\n# Wyzwanie: 12 ruchów lub mniej!\n" },
@@ -1949,11 +1978,12 @@ const DEMO_LEVELS = [
     xpReward: 250,
     optimalMoves: 13, // 6+turn+6 = 12 moves + 1 turn
     theme: "space" as const,
-    characterSprite: "astronaut" as const,
+    characterSprite: "robot" as const,
   },
   {
     id: "level-4-6",
-    title: { en: "👑 Grand Finale", vi: "👑 Trận Chung Kết", pl: "👑 Wielki Finał" },
+    icon: "fi-rr-chess-king",
+    title: { en: "Grand Finale", vi: "Trận Chung Kết", pl: "Wielki Finał" },
     description: { en: "The ultimate challenge - prove you're a master coder!", vi: "Thử thách tối thượng - chứng minh bạn là bậc thầy lập trình!", pl: "Ostateczne wyzwanie - udowodnij, że jesteś mistrzem kodowania!" },
     intro: {
       concept: { en: "Master Challenge", vi: "Thử Thách Bậc Thầy", pl: "Wyzwanie Mistrzowskie" },
@@ -1997,9 +2027,9 @@ const DEMO_LEVELS = [
         expectedPattern: "for.*range",
         hints: [
           {
-            en: "💡 Safest path (top): turn_left(), up 3, turn_right(), right 8, turn_right(), down 3",
-            vi: "💡 Đường an toàn nhất (trên): turn_left(), lên 3, turn_right(), phải 8, turn_right(), xuống 3",
-            pl: "💡 Najbezpieczniejsza ścieżka (góra): turn_left(), góra 3, turn_right(), prawo 8, turn_right(), dół 3",
+            en: "Tip: Safest path (top): turn_left(), up 3, turn_right(), right 8, turn_right(), down 3",
+            vi: "Tip: Đường an toàn nhất (trên): turn_left(), lên 3, turn_right(), phải 8, turn_right(), xuống 3",
+            pl: "Tip: Najbezpieczniejsza ścieżka (góra): turn_left(), góra 3, turn_right(), prawo 8, turn_right(), dół 3",
           },
         ],
         starterCode: { en: "# The Grand Finale!\n# Show off everything you've learned!\n", vi: "# Trận Chung Kết!\n# Thể hiện mọi thứ bạn đã học!\n", pl: "# Wielki Finał!\n# Pokaż wszystko, czego się nauczyłeś!\n" },
@@ -2011,7 +2041,705 @@ const DEMO_LEVELS = [
     xpReward: 500,
     optimalMoves: 17, // turn+3+turn+8+turn+3 = 14 moves + 3 turns
     theme: "galaxy" as const,
-    characterSprite: "astronaut" as const,
+    characterSprite: "robot" as const,
+  },
+
+  // ========================================
+  // UNIT 1 EXPANSION: Advanced Basic Movement
+  // ========================================
+  {
+    id: "level-1-9",
+    icon: "fi-rr-calculator",
+    title: { en: "Loop Master", vi: "Bậc Thầy Vòng Lặp", pl: "Mistrz Pętli" },
+    description: { en: "Master complex loop patterns!", vi: "Thành thạo mẫu vòng lặp phức tạp!", pl: "Opanuj złożone wzory pętli!" },
+    intro: {
+      concept: { en: "Multiple Loops & Planning", vi: "Nhiều Vòng Lặp & Lập Kế Hoạch", pl: "Wiele Pętli i Planowanie" },
+      why: { en: "Real programs use MANY loops! You need to plan which direction needs how many steps, then turn and repeat.", vi: "Chương trình thực tế dùng NHIỀU vòng lặp! Bạn cần lập kế hoạch hướng nào cần bao nhiêu bước, rồi quay và lặp lại.", pl: "Prawdziwe programy używają WIELU pętli! Musisz zaplanować, który kierunek wymaga ilu kroków, potem skręcić i powtórzyć." },
+      howItWorks: [
+        { en: "You need to make a STAIRCASE pattern: right 3, down 2, right 3, down 2, right 3", vi: "Bạn cần tạo mẫu CẦU THANG: phải 3, xuống 2, phải 3, xuống 2, phải 3", pl: "Musisz stworzyć wzór SCHODÓW: prawo 3, dół 2, prawo 3, dół 2, prawo 3" },
+        { en: "Use separate loops for each segment", vi: "Dùng vòng lặp riêng cho mỗi đoạn", pl: "Użyj oddzielnych pętli dla każdego segmentu" },
+        { en: "Don't forget to turn between segments!", vi: "Đừng quên quay giữa các đoạn!", pl: "Nie zapomnij skręcić między segmentami!" },
+        { en: "Pattern: for i in range(3) → turn_right → for i in range(2) → turn_left → repeat", vi: "Mẫu: for i in range(3) → turn_right → for i in range(2) → turn_left → lặp lại", pl: "Wzór: for i in range(3) → turn_right → for i in range(2) → turn_left → powtórz" },
+      ],
+      example: { en: "# Staircase pattern:\nfor i in range(3):\n    move_forward()  # Right 3\nturn_right()\nfor i in range(2):\n    move_forward()  # Down 2\nturn_left()\n# Continue...", vi: "# Mẫu cầu thang:\nfor i in range(3):\n    move_forward()  # Phải 3\nturn_right()\nfor i in range(2):\n    move_forward()  # Xuống 2\nturn_left()\n# Tiếp tục...", pl: "# Wzór schodów:\nfor i in range(3):\n    move_forward()  # Prawo 3\nturn_right()\nfor i in range(2):\n    move_forward()  # Dół 2\nturn_left()\n# Kontynuuj..." },
+    },
+    grid: {
+      width: 10,
+      height: 5,
+      characterStart: { x: 0, y: 0 },
+      characterDirection: "right" as const,
+      goals: [{ x: 9, y: 4, type: "gem" }],
+      obstacles: [
+        { x: 0, y: 1, type: "wall" }, { x: 1, y: 1, type: "wall" }, { x: 2, y: 1, type: "wall" },
+        { x: 3, y: 3, type: "wall" }, { x: 4, y: 3, type: "wall" }, { x: 5, y: 3, type: "wall" },
+      ],
+      collectibles: [
+        { x: 2, y: 0, type: "star" },
+        { x: 5, y: 2, type: "star" },
+        { x: 8, y: 4, type: "star" },
+      ],
+    },
+    steps: [
+      {
+        order: 1,
+        instruction: {
+          en: "Create a staircase! Pattern: right 3, down 2, right 3, down 2, right 3",
+          vi: "Tạo cầu thang! Mẫu: phải 3, xuống 2, phải 3, xuống 2, phải 3",
+          pl: "Stwórz schody! Wzór: prawo 3, dół 2, prawo 3, dół 2, prawo 3",
+        },
+        expectedPattern: "for.*range",
+        hints: [
+          {
+            en: "Tip: 5 loops total: right 3, turn, down 2, turn, right 3, turn, down 2, turn, right 3",
+            vi: "Tip: 5 vòng lặp: phải 3, quay, xuống 2, quay, phải 3, quay, xuống 2, quay, phải 3",
+            pl: "Tip: 5 pętli: prawo 3, skręć, dół 2, skręć, prawo 3, skręć, dół 2, skręć, prawo 3",
+          },
+        ],
+        starterCode: { en: "# Staircase: right 3, down 2, right 3, down 2, right 3\n\n", vi: "# Cầu thang: phải 3, xuống 2, phải 3, xuống 2, phải 3\n\n", pl: "# Schody: prawo 3, dół 2, prawo 3, dół 2, prawo 3\n\n" },
+      },
+    ],
+    solution: "for i in range(3):\n    move_forward()\nturn_right()\nfor i in range(2):\n    move_forward()\nturn_left()\nfor i in range(3):\n    move_forward()\nturn_right()\nfor i in range(2):\n    move_forward()\nturn_left()\nfor i in range(3):\n    move_forward()",
+    availableCommands: ["move_forward()", "turn_left()", "turn_right()", "for i in range(n):"],
+    successConditions: { reachGoal: true },
+    xpReward: 180,
+    optimalMoves: 17, // 3+turn+2+turn+3+turn+2+turn+3 = 13 moves + 4 turns = 17
+    theme: "dungeon" as const,
+    characterSprite: "robot" as const,
+  },
+  {
+    id: "level-1-10",
+    icon: "fi-rr-box",
+    title: { en: "The Box Challenge", vi: "Thử Thách Hộp", pl: "Wyzwanie Pudełka" },
+    description: { en: "Navigate around a box obstacle!", vi: "Điều hướng quanh vật cản hình hộp!", pl: "Nawiguj wokół przeszkody w kształcie pudełka!" },
+    intro: {
+      concept: { en: "Complex Obstacle Navigation", vi: "Điều Hướng Vật Cản Phức Tạp", pl: "Złożona Nawigacja Przeszkód" },
+      why: { en: "When obstacles block your path, you need to think creatively! Sometimes the best path goes AROUND, not through.", vi: "Khi vật cản chặn đường, bạn cần suy nghĩ sáng tạo! Đôi khi đường tốt nhất là đi VÒNG, không phải xuyên qua.", pl: "Gdy przeszkody blokują drogę, musisz myśleć kreatywnie! Czasem najlepsza droga prowadzi DOOKOŁA, nie przez przeszkodę." },
+      howItWorks: [
+        { en: "A 3x3 box of walls blocks the middle of the map", vi: "Hộp tường 3x3 chặn giữa bản đồ", pl: "Pudełko ścian 3x3 blokuje środek mapy" },
+        { en: "You start at top-left, goal is bottom-right", vi: "Bạn bắt đầu ở trên-trái, đích ở dưới-phải", pl: "Zaczynasz w lewym górnym rogu, cel w prawym dolnym" },
+        { en: "You can go: TOP path (around top) or BOTTOM path (around bottom)", vi: "Bạn có thể đi: Đường TRÊN (vòng qua trên) hoặc Đường DƯỚI (vòng qua dưới)", pl: "Możesz iść: Górną ścieżką (dookoła góry) lub Dolną (dookoła dołu)" },
+        { en: "TOP path: right 6, down 5 (shorter and has gems!)", vi: "Đường TRÊN: phải 6, xuống 5 (ngắn hơn và có ngọc!)", pl: "Górna ścieżka: prawo 6, dół 5 (krótsza i ma klejnoty!)" },
+      ],
+      example: { en: "# Go around the top:\nfor i in range(6):\n    move_forward()  # Right 6\nturn_right()\nfor i in range(5):\n    move_forward()  # Down 5", vi: "# Đi vòng qua trên:\nfor i in range(6):\n    move_forward()  # Phải 6\nturn_right()\nfor i in range(5):\n    move_forward()  # Xuống 5", pl: "# Idź dookoła góry:\nfor i in range(6):\n    move_forward()  # Prawo 6\nturn_right()\nfor i in range(5):\n    move_forward()  # Dół 5" },
+    },
+    grid: {
+      width: 7,
+      height: 6,
+      characterStart: { x: 0, y: 0 },
+      characterDirection: "right" as const,
+      goals: [{ x: 6, y: 5, type: "flag" }],
+      obstacles: [
+        { x: 2, y: 1, type: "wall" }, { x: 3, y: 1, type: "wall" }, { x: 4, y: 1, type: "wall" },
+        { x: 2, y: 2, type: "wall" }, { x: 3, y: 2, type: "wall" }, { x: 4, y: 2, type: "wall" },
+        { x: 2, y: 3, type: "wall" }, { x: 3, y: 3, type: "wall" }, { x: 4, y: 3, type: "wall" },
+      ],
+      collectibles: [
+        { x: 5, y: 0, type: "gem" },
+        { x: 6, y: 2, type: "gem" },
+      ],
+    },
+    steps: [
+      {
+        order: 1,
+        instruction: {
+          en: "The box blocks the center! Go around the TOP: right 6, then down 5",
+          vi: "Hộp chặn giữa! Đi vòng TRÊN: phải 6, rồi xuống 5",
+          pl: "Pudełko blokuje środek! Idź wokół GÓRY: prawo 6, potem dół 5",
+        },
+        expectedPattern: "for.*range",
+        hints: [
+          {
+            en: "Tip: Two loops: for i in range(6) move right, turn, for i in range(5) move down",
+            vi: "Tip: Hai vòng lặp: for i in range(6) đi phải, quay, for i in range(5) đi xuống",
+            pl: "Tip: Dwie pętle: for i in range(6) idź prawo, skręć, for i in range(5) idź dół",
+          },
+        ],
+        starterCode: { en: "# Go around the box via the top path\n# Right 6, Down 5\n\n", vi: "# Đi vòng qua hộp bằng đường trên\n# Phải 6, Xuống 5\n\n", pl: "# Obejdź pudełko górną ścieżką\n# Prawo 6, Dół 5\n\n" },
+      },
+    ],
+    solution: "for i in range(6):\n    move_forward()\nturn_right()\nfor i in range(5):\n    move_forward()",
+    availableCommands: ["move_forward()", "turn_left()", "turn_right()", "for i in range(n):"],
+    successConditions: { reachGoal: true },
+    xpReward: 160,
+    optimalMoves: 12, // 6+turn+5 = 11 moves + 1 turn = 12
+    theme: "dungeon" as const,
+    characterSprite: "robot" as const,
+  },
+
+  // ========================================
+  // UNIT 2 EXPANSION: Advanced Pattern Recognition
+  // ========================================
+  {
+    id: "level-2-4",
+    icon: "fi-rr-diagram-sankey",
+    title: { en: "The Double Spiral", vi: "Xoắn Ốc Kép", pl: "Podwójna Spirala" },
+    description: { en: "Master nested spiral patterns!", vi: "Thành thạo mẫu xoắn ốc lồng nhau!", pl: "Opanuj zagnieżdżone wzory spiralne!" },
+    intro: {
+      concept: { en: "Complex Spiral Patterns", vi: "Mẫu Xoắn Ốc Phức Tạp", pl: "Złożone Wzory Spiralne" },
+      why: { en: "This spiral has TWO repeating patterns! First you go 5-5-3-3, then notice the pattern changes. Advanced pattern recognition!", vi: "Xoắn ốc này có HAI mẫu lặp lại! Đầu tiên bạn đi 5-5-3-3, rồi nhận ra mẫu thay đổi. Nhận dạng mẫu nâng cao!", pl: "Ta spirala ma DWA powtarzające się wzory! Najpierw idziesz 5-5-3-3, potem zauważasz zmianę wzoru. Zaawansowane rozpoznawanie wzorów!" },
+      howItWorks: [
+        { en: "Pattern: 5 → 5 → 3 → 3 → 1 → 1 (notice the pairs?)", vi: "Mẫu: 5 → 5 → 3 → 3 → 1 → 1 (thấy các cặp không?)", pl: "Wzór: 5 → 5 → 3 → 3 → 1 → 1 (widzisz pary?)" },
+        { en: "Each number appears TWICE before decreasing", vi: "Mỗi số xuất hiện HAI LẦN trước khi giảm", pl: "Każda liczba pojawia się DWUKROTNIE przed zmniejszeniem" },
+        { en: "Always turn RIGHT after each segment", vi: "Luôn quay PHẢI sau mỗi đoạn", pl: "Zawsze skręcaj W PRAWO po każdym segmencie" },
+        { en: "This creates a tighter, more complex spiral", vi: "Điều này tạo ra xoắn ốc chặt chẽ và phức tạp hơn", pl: "To tworzy ciaśniejszą, bardziej złożoną spiralę" },
+      ],
+      example: { en: "# Double spiral pattern:\nfor i in range(5): move_forward()\nturn_right()\nfor i in range(5): move_forward()\nturn_right()\nfor i in range(3): move_forward()\n# Continue 3, 1, 1...", vi: "# Mẫu xoắn ốc kép:\nfor i in range(5): move_forward()\nturn_right()\nfor i in range(5): move_forward()\nturn_right()\nfor i in range(3): move_forward()\n# Tiếp tục 3, 1, 1...", pl: "# Wzór podwójnej spirali:\nfor i in range(5): move_forward()\nturn_right()\nfor i in range(5): move_forward()\nturn_right()\nfor i in range(3): move_forward()\n# Kontynuuj 3, 1, 1..." },
+    },
+    grid: {
+      width: 6,
+      height: 6,
+      characterStart: { x: 0, y: 0 },
+      characterDirection: "right" as const,
+      goals: [{ x: 2, y: 2, type: "gem" }],
+      obstacles: [
+        { x: 0, y: 1, type: "wall" }, { x: 0, y: 2, type: "wall" }, { x: 0, y: 3, type: "wall" }, 
+        { x: 0, y: 4, type: "wall" }, { x: 0, y: 5, type: "wall" },
+        { x: 1, y: 5, type: "wall" }, { x: 2, y: 5, type: "wall" }, { x: 3, y: 5, type: "wall" }, 
+        { x: 4, y: 5, type: "wall" }, { x: 5, y: 5, type: "wall" },
+        { x: 5, y: 4, type: "wall" }, { x: 5, y: 3, type: "wall" }, { x: 5, y: 2, type: "wall" }, 
+        { x: 5, y: 1, type: "wall" },
+        { x: 1, y: 1, type: "wall" }, { x: 1, y: 2, type: "wall" }, { x: 1, y: 3, type: "wall" },
+        { x: 2, y: 3, type: "wall" }, { x: 3, y: 3, type: "wall" },
+        { x: 3, y: 2, type: "wall" }, { x: 3, y: 1, type: "wall" },
+      ],
+      collectibles: [
+        { x: 2, y: 0, type: "star" },
+        { x: 4, y: 0, type: "star" },
+        { x: 4, y: 3, type: "star" },
+        { x: 1, y: 4, type: "star" },
+      ],
+    },
+    steps: [
+      {
+        order: 1,
+        instruction: {
+          en: "Follow the double spiral! Pattern: 5, 5, 3, 3, 1, 1 (turn right after each)",
+          vi: "Đi theo xoắn ốc kép! Mẫu: 5, 5, 3, 3, 1, 1 (quay phải sau mỗi đoạn)",
+          pl: "Podążaj podwójną spiralą! Wzór: 5, 5, 3, 3, 1, 1 (skręć w prawo po każdym)",
+        },
+        expectedPattern: "for.*range",
+        hints: [
+          {
+            en: "Tip: 6 loops with turns: 5, turn, 5, turn, 3, turn, 3, turn, 1, turn, 1",
+            vi: "Tip: 6 vòng lặp với các lượt quay: 5, quay, 5, quay, 3, quay, 3, quay, 1, quay, 1",
+            pl: "Tip: 6 pętli ze skrętami: 5, skręć, 5, skręć, 3, skręć, 3, skręć, 1, skręć, 1",
+          },
+        ],
+        starterCode: { en: "# Double spiral: 5, 5, 3, 3, 1, 1\n# Turn right after each segment\n\n", vi: "# Xoắn ốc kép: 5, 5, 3, 3, 1, 1\n# Quay phải sau mỗi đoạn\n\n", pl: "# Podwójna spirala: 5, 5, 3, 3, 1, 1\n# Skręć w prawo po każdym segmencie\n\n" },
+      },
+    ],
+    solution: "for i in range(5):\n    move_forward()\nturn_right()\nfor i in range(5):\n    move_forward()\nturn_right()\nfor i in range(3):\n    move_forward()\nturn_right()\nfor i in range(3):\n    move_forward()\nturn_right()\nmove_forward()\nturn_right()\nmove_forward()",
+    availableCommands: ["move_forward()", "turn_left()", "turn_right()", "for i in range(n):"],
+    successConditions: { reachGoal: true },
+    xpReward: 220,
+    optimalMoves: 24, // 5+5+3+3+1+1 = 18 moves + 6 turns = 24
+    theme: "crystal" as const,
+    characterSprite: "robot" as const,
+  },
+  {
+    id: "level-2-5",
+    icon: "fi-rr-barricade",
+    title: { en: "The Maze Runner", vi: "Người Chạy Mê Cung", pl: "Biegacz Labiryntu" },
+    description: { en: "Navigate through a complex maze!", vi: "Điều hướng qua mê cung phức tạp!", pl: "Nawiguj przez złożony labirynt!" },
+    intro: {
+      concept: { en: "Maze Navigation", vi: "Điều Hướng Mê Cung", pl: "Nawigacja Labiryntu" },
+      why: { en: "Mazes teach you to think ahead! You can't just react - you need a PLAN. Count your steps in each direction.", vi: "Mê cung dạy bạn suy nghĩ trước! Bạn không thể chỉ phản ứng - bạn cần KẾ HOẠCH. Đếm số bước theo mỗi hướng.", pl: "Labirynty uczą myśleć z wyprzedzeniem! Nie możesz tylko reagować - potrzebujesz PLANU. Policz kroki w każdym kierunku." },
+      howItWorks: [
+        { en: "Multiple walls create a winding path", vi: "Nhiều tường tạo ra đường đi quanh co", pl: "Wiele ścian tworzy krętą ścieżkę" },
+        { en: "Path: right 2, down 3, right 2, up 1, right 2, down 2", vi: "Đường đi: phải 2, xuống 3, phải 2, lên 1, phải 2, xuống 2", pl: "Ścieżka: prawo 2, dół 3, prawo 2, góra 1, prawo 2, dół 2" },
+        { en: "Collect all stars along the way!", vi: "Thu thập tất cả sao dọc đường!", pl: "Zbierz wszystkie gwiazdy po drodze!" },
+        { en: "Think step-by-step and test your solution", vi: "Suy nghĩ từng bước và kiểm tra giải pháp", pl: "Myśl krok po kroku i testuj rozwiązanie" },
+      ],
+      example: { en: "# Maze solution requires planning:\n# Count the steps in each direction\n# Turn at the right moments\nfor i in range(2): move_forward()\nturn_right()\nfor i in range(3): move_forward()\n# Continue...", vi: "# Giải mê cung cần lập kế hoạch:\n# Đếm số bước theo mỗi hướng\n# Quay đúng lúc\nfor i in range(2): move_forward()\nturn_right()\nfor i in range(3): move_forward()\n# Tiếp tục...", pl: "# Rozwiązanie labiryntu wymaga planowania:\n# Policz kroki w każdym kierunku\n# Skręcaj we właściwych momentach\nfor i in range(2): move_forward()\nturn_right()\nfor i in range(3): move_forward()\n# Kontynuuj..." },
+    },
+    grid: {
+      width: 7,
+      height: 5,
+      characterStart: { x: 0, y: 0 },
+      characterDirection: "right" as const,
+      goals: [{ x: 6, y: 4, type: "flag" }],
+      obstacles: [
+        { x: 2, y: 0, type: "wall" }, { x: 2, y: 1, type: "wall" }, { x: 2, y: 2, type: "wall" },
+        { x: 4, y: 2, type: "wall" }, { x: 4, y: 3, type: "wall" }, { x: 4, y: 4, type: "wall" },
+        { x: 0, y: 4, type: "fire" }, { x: 1, y: 4, type: "fire" },
+      ],
+      collectibles: [
+        { x: 1, y: 3, type: "star" },
+        { x: 3, y: 1, type: "star" },
+        { x: 5, y: 3, type: "star" },
+      ],
+    },
+    steps: [
+      {
+        order: 1,
+        instruction: {
+          en: "Navigate the maze! Path: right 2, down 3, right 2, up 1, right 2, down 2",
+          vi: "Điều hướng mê cung! Đường đi: phải 2, xuống 3, phải 2, lên 1, phải 2, xuống 2",
+          pl: "Nawiguj labirynt! Ścieżka: prawo 2, dół 3, prawo 2, góra 1, prawo 2, dół 2",
+        },
+        expectedPattern: "for.*range",
+        hints: [
+          {
+            en: "Tip: 6 loops: right 2, turn_right, down 3, turn_left, right 2, turn_left, up 1, turn_right, right 2, turn_right, down 2",
+            vi: "Tip: 6 vòng lặp: phải 2, turn_right, xuống 3, turn_left, phải 2, turn_left, lên 1, turn_right, phải 2, turn_right, xuống 2",
+            pl: "Tip: 6 pętli: prawo 2, turn_right, dół 3, turn_left, prawo 2, turn_left, góra 1, turn_right, prawo 2, turn_right, dół 2",
+          },
+        ],
+        starterCode: { en: "# Maze path: right 2, down 3, right 2, up 1, right 2, down 2\n\n", vi: "# Đường mê cung: phải 2, xuống 3, phải 2, lên 1, phải 2, xuống 2\n\n", pl: "# Ścieżka labiryntu: prawo 2, dół 3, prawo 2, góra 1, prawo 2, dół 2\n\n" },
+      },
+    ],
+    solution: "for i in range(2):\n    move_forward()\nturn_right()\nfor i in range(3):\n    move_forward()\nturn_left()\nfor i in range(2):\n    move_forward()\nturn_left()\nmove_forward()\nturn_right()\nfor i in range(2):\n    move_forward()\nturn_right()\nfor i in range(2):\n    move_forward()",
+    availableCommands: ["move_forward()", "turn_left()", "turn_right()", "for i in range(n):"],
+    successConditions: { reachGoal: true, collectAll: true },
+    xpReward: 240,
+    optimalMoves: 17, // 2+turn+3+turn+2+turn+1+turn+2+turn+2 = 12 moves + 5 turns = 17
+    theme: "dungeon" as const,
+    characterSprite: "robot" as const,
+  },
+  {
+    id: "level-2-6",
+    icon: "fi-rr-diamond",
+    title: { en: "Diamond Pattern", vi: "Mẫu Kim Cương", pl: "Wzór Diamentowy" },
+    description: { en: "Create a diamond-shaped path!", vi: "Tạo đường đi hình kim cương!", pl: "Stwórz ścieżkę w kształcie diamentu!" },
+    intro: {
+      concept: { en: "Symmetrical Patterns", vi: "Mẫu Đối Xứng", pl: "Wzory Symetryczne" },
+      why: { en: "Diamond patterns are symmetrical - the same on both sides! Learning symmetry helps you write better code.", vi: "Mẫu kim cương đối xứng - giống nhau cả hai bên! Học đối xứng giúp bạn viết code tốt hơn.", pl: "Wzory diamentowe są symetryczne - takie same po obu stronach! Nauka symetrii pomaga pisać lepszy kod." },
+      howItWorks: [
+        { en: "Diamond has 4 sides: go diagonal up-right, then down-right, down-left, up-left", vi: "Kim cương có 4 cạnh: đi chéo lên-phải, rồi xuống-phải, xuống-trái, lên-trái", pl: "Diament ma 4 boki: idź po przekątnej góra-prawo, potem dół-prawo, dół-lewo, góra-lewo" },
+        { en: "Pattern: right 1 + up 1, repeated, then mirrored for each side", vi: "Mẫu: phải 1 + lên 1, lặp lại, rồi phản chiếu cho mỗi cạnh", pl: "Wzór: prawo 1 + góra 1, powtórzone, potem odbite dla każdej strony" },
+        { en: "Path: diagonal to top corner, then to right corner, bottom corner, back to start", vi: "Đường đi: chéo đến góc trên, rồi góc phải, góc dưới, trở về đầu", pl: "Ścieżka: po przekątnej do górnego rogu, potem do prawego rogu, dolnego rogu, z powrotem do startu" },
+        { en: "Total path: up-right 2, down-right 2, down-left 2, up-left 2", vi: "Đường đi tổng: lên-phải 2, xuống-phải 2, xuống-trái 2, lên-trái 2", pl: "Całkowita ścieżka: góra-prawo 2, dół-prawo 2, dół-lewo 2, góra-lewo 2" },
+      ],
+      example: { en: "# Diamond pattern (diagonal movements):\nmove_forward()  # Right 1\nturn_left()     # Face up\nmove_forward()  # Up 1\nturn_right()    # Face right again\n# Repeat this pattern...", vi: "# Mẫu kim cương (di chuyển chéo):\nmove_forward()  # Phải 1\nturn_left()     # Hướng lên\nmove_forward()  # Lên 1\nturn_right()    # Hướng phải lại\n# Lặp lại mẫu này...", pl: "# Wzór diamentowy (ruchy po przekątnej):\nmove_forward()  # Prawo 1\nturn_left()     # Twarzą w górę\nmove_forward()  # Góra 1\nturn_right()    # Znów twarzą w prawo\n# Powtórz ten wzór..." },
+    },
+    grid: {
+      width: 5,
+      height: 5,
+      characterStart: { x: 0, y: 2 },
+      characterDirection: "right" as const,
+      goals: [{ x: 0, y: 2, type: "gem" }],
+      obstacles: [],
+      collectibles: [
+        { x: 2, y: 0, type: "star" },
+        { x: 4, y: 2, type: "star" },
+        { x: 2, y: 4, type: "star" },
+      ],
+    },
+    steps: [
+      {
+        order: 1,
+        instruction: {
+          en: "Make a diamond! Go up-right to top, then down-right, down-left, up-left back to start!",
+          vi: "Tạo kim cương! Đi lên-phải đến đỉnh, rồi xuống-phải, xuống-trái, lên-trái về điểm bắt đầu!",
+          pl: "Zrób diament! Idź góra-prawo do szczytu, potem dół-prawo, dół-lewo, góra-lewo z powrotem!",
+        },
+        expectedPattern: "move_forward|turn",
+        hints: [
+          {
+            en: "Tip: Diagonal = forward, turn, forward, turn back. Repeat for each direction!",
+            vi: "Tip: Chéo = tiến, quay, tiến, quay lại. Lặp lại cho mỗi hướng!",
+            pl: "Tip: Przekątna = do przodu, skręć, do przodu, skręć z powrotem. Powtórz dla każdego kierunku!",
+          },
+        ],
+        starterCode: { en: "# Diamond: up-right, down-right, down-left, up-left\n\n", vi: "# Kim cương: lên-phải, xuống-phải, xuống-trái, lên-trái\n\n", pl: "# Diament: góra-prawo, dół-prawo, dół-lewo, góra-lewo\n\n" },
+      },
+    ],
+    solution: "move_forward()\nturn_left()\nmove_forward()\nturn_right()\nmove_forward()\nturn_left()\nmove_forward()\nturn_right()\nturn_right()\nmove_forward()\nturn_left()\nmove_forward()\nturn_right()\nmove_forward()\nturn_left()\nmove_forward()\nturn_right()\nturn_right()\nmove_forward()\nturn_left()\nmove_forward()\nturn_right()\nmove_forward()\nturn_left()\nmove_forward()",
+    availableCommands: ["move_forward()", "turn_left()", "turn_right()", "for i in range(n):"],
+    successConditions: { reachGoal: true, collectAll: true },
+    xpReward: 260,
+    optimalMoves: 24, // Complex diagonal path with many turns
+    theme: "crystal" as const,
+    characterSprite: "robot" as const,
+  },
+
+  // ========================================
+  // UNIT 3 EXPANSION: Advanced Problem Solving
+  // ========================================
+  {
+    id: "level-3-7",
+    icon: "fi-rr-flame",
+    title: { en: "Fire Corridor", vi: "Hành Lang Lửa", pl: "Korytarz Ognia" },
+    description: { en: "Navigate through dangerous fire corridors!", vi: "Điều hướng qua hành lang lửa nguy hiểm!", pl: "Nawiguj przez niebezpieczne korytarze ognia!" },
+    intro: {
+      concept: { en: "Risk Assessment", vi: "Đánh Giá Rủi Ro", pl: "Ocena Ryzyka" },
+      why: { en: "Sometimes you need to choose between a SAFE but long path, or a RISKY but short path. Good programmers minimize risk!", vi: "Đôi khi bạn cần chọn giữa đường AN TOÀN nhưng dài, hoặc đường RỦI RO nhưng ngắn. Lập trình viên giỏi giảm thiểu rủi ro!", pl: "Czasem musisz wybierać między BEZPIECZNĄ ale długą drogą, a RYZYKOWNĄ ale krótką. Dobrzy programiści minimalizują ryzyko!" },
+      howItWorks: [
+        { en: "Fire blocks are everywhere! Choose your path wisely", vi: "Khối lửa ở khắp nơi! Chọn đường đi khôn ngoan", pl: "Bloki ognia są wszędzie! Wybierz mądrze swoją ścieżkę" },
+        { en: "SAFE path: Go around the perimeter (longer but no fire)", vi: "Đường AN TOÀN: Đi vòng theo chu vi (dài hơn nhưng không có lửa)", pl: "BEZPIECZNA droga: Obejdź obwód (dłuższa ale bez ognia)" },
+        { en: "RISKY path: Thread between fire blocks (shorter but requires precision)", vi: "Đường RỦI RO: Luồn giữa các khối lửa (ngắn hơn nhưng cần chính xác)", pl: "RYZYKOWNA droga: Przejdź między blokami ognia (krótsza ale wymaga precyzji)" },
+        { en: "Recommended: SAFE path = up 3, right 7, down 3", vi: "Khuyến nghị: Đường AN TOÀN = lên 3, phải 7, xuống 3", pl: "Zalecane: BEZPIECZNA droga = góra 3, prawo 7, dół 3" },
+      ],
+      example: { en: "# Safe path (go around):\nturn_left()     # Face up\nfor i in range(3):\n    move_forward()\nturn_right()    # Face right\nfor i in range(7):\n    move_forward()\nturn_right()    # Face down\nfor i in range(3):\n    move_forward()", vi: "# Đường an toàn (đi vòng):\nturn_left()     # Hướng lên\nfor i in range(3):\n    move_forward()\nturn_right()    # Hướng phải\nfor i in range(7):\n    move_forward()\nturn_right()    # Hướng xuống\nfor i in range(3):\n    move_forward()", pl: "# Bezpieczna droga (obejdź):\nturn_left()     # Twarzą w górę\nfor i in range(3):\n    move_forward()\nturn_right()    # Twarzą w prawo\nfor i in range(7):\n    move_forward()\nturn_right()    # Twarzą w dół\nfor i in range(3):\n    move_forward()" },
+    },
+    grid: {
+      width: 8,
+      height: 7,
+      characterStart: { x: 0, y: 3 },
+      characterDirection: "right" as const,
+      goals: [{ x: 7, y: 3, type: "flag" }],
+      obstacles: [
+        { x: 2, y: 1, type: "fire" }, { x: 2, y: 2, type: "fire" }, { x: 2, y: 3, type: "fire" }, 
+        { x: 2, y: 4, type: "fire" }, { x: 2, y: 5, type: "fire" },
+        { x: 4, y: 1, type: "fire" }, { x: 4, y: 2, type: "fire" }, { x: 4, y: 3, type: "fire" }, 
+        { x: 4, y: 4, type: "fire" }, { x: 4, y: 5, type: "fire" },
+        { x: 6, y: 1, type: "fire" }, { x: 6, y: 2, type: "fire" }, { x: 6, y: 4, type: "fire" }, 
+        { x: 6, y: 5, type: "fire" },
+      ],
+      collectibles: [
+        { x: 3, y: 0, type: "gem" },
+        { x: 5, y: 0, type: "gem" },
+      ],
+    },
+    steps: [
+      {
+        order: 1,
+        instruction: {
+          en: "Fire everywhere! Take the SAFE path: up 3, right 7, down 3",
+          vi: "Lửa khắp nơi! Đi đường AN TOÀN: lên 3, phải 7, xuống 3",
+          pl: "Ogień wszędzie! Weź BEZPIECZNĄ drogę: góra 3, prawo 7, dół 3",
+        },
+        expectedPattern: "for.*range",
+        hints: [
+          {
+            en: "Tip: Safe route: turn_left(), up 3, turn_right(), right 7, turn_right(), down 3",
+            vi: "Tip: Lộ trình an toàn: turn_left(), lên 3, turn_right(), phải 7, turn_right(), xuống 3",
+            pl: "Tip: Bezpieczna trasa: turn_left(), góra 3, turn_right(), prawo 7, turn_right(), dół 3",
+          },
+        ],
+        starterCode: { en: "# Fire corridor - take the safe path!\n# Up 3, Right 7, Down 3\n\n", vi: "# Hành lang lửa - đi đường an toàn!\n# Lên 3, Phải 7, Xuống 3\n\n", pl: "# Korytarz ognia - weź bezpieczną drogę!\n# Góra 3, Prawo 7, Dół 3\n\n" },
+      },
+    ],
+    solution: "turn_left()\nfor i in range(3):\n    move_forward()\nturn_right()\nfor i in range(7):\n    move_forward()\nturn_right()\nfor i in range(3):\n    move_forward()",
+    availableCommands: ["move_forward()", "turn_left()", "turn_right()", "for i in range(n):"],
+    successConditions: { reachGoal: true },
+    xpReward: 280,
+    optimalMoves: 16, // turn+3+turn+7+turn+3 = 13 moves + 3 turns = 16
+    theme: "dungeon" as const,
+    characterSprite: "robot" as const,
+  },
+  {
+    id: "level-3-8",
+    icon: "fi-rr-castle",
+    title: { en: "Castle Walls", vi: "Tường Thành", pl: "Mury Zamku" },
+    description: { en: "Navigate through castle fortifications!", vi: "Điều hướng qua công sự thành!", pl: "Nawiguj przez forty zamku!" },
+    intro: {
+      concept: { en: "Multi-Path Optimization", vi: "Tối Ưu Đa Đường", pl: "Optymalizacja Wielu Ścieżek" },
+      why: { en: "This level has 3 possible paths! You need to analyze all options and pick the BEST one (shortest with most collectibles).", vi: "Cấp độ này có 3 đường đi! Bạn cần phân tích tất cả lựa chọn và chọn TỐT NHẤT (ngắn nhất với nhiều vật phẩm nhất).", pl: "Ten poziom ma 3 możliwe ścieżki! Musisz przeanalizować wszystkie opcje i wybrać NAJLEPSZĄ (najkrótszą z największą liczbą przedmiotów)." },
+      howItWorks: [
+        { en: "Path 1 (TOP): Long but has 3 gems", vi: "Đường 1 (TRÊN): Dài nhưng có 3 viên ngọc", pl: "Ścieżka 1 (GÓRA): Długa ale ma 3 klejnoty" },
+        { en: "Path 2 (MIDDLE): Blocked by walls - impossible!", vi: "Đường 2 (GIỮA): Bị chặn bởi tường - không thể!", pl: "Ścieżka 2 (ŚRODEK): Zablokowana przez ściany - niemożliwa!" },
+        { en: "Path 3 (BOTTOM): Shortest and has 2 gems - BEST choice!", vi: "Đường 3 (DƯỚI): Ngắn nhất và có 2 viên ngọc - Lựa chọn TỐT NHẤT!", pl: "Ścieżka 3 (DÓŁ): Najkrótsza i ma 2 klejnoty - NAJLEPSZY wybór!" },
+        { en: "OPTIMAL: down 2, right 8, up 2", vi: "TỐI ƯU: xuống 2, phải 8, lên 2", pl: "OPTYMALNA: dół 2, prawo 8, góra 2" },
+      ],
+      example: { en: "# Bottom path (optimal):\nturn_right()    # Face down\nfor i in range(2):\n    move_forward()\nturn_left()     # Face right\nfor i in range(8):\n    move_forward()\nturn_left()     # Face up\nfor i in range(2):\n    move_forward()", vi: "# Đường dưới (tối ưu):\nturn_right()    # Hướng xuống\nfor i in range(2):\n    move_forward()\nturn_left()     # Hướng phải\nfor i in range(8):\n    move_forward()\nturn_left()     # Hướng lên\nfor i in range(2):\n    move_forward()", pl: "# Dolna ścieżka (optymalna):\nturn_right()    # Twarzą w dół\nfor i in range(2):\n    move_forward()\nturn_left()     # Twarzą w prawo\nfor i in range(8):\n    move_forward()\nturn_left()     # Twarzą w górę\nfor i in range(2):\n    move_forward()" },
+    },
+    grid: {
+      width: 9,
+      height: 5,
+      characterStart: { x: 0, y: 2 },
+      characterDirection: "right" as const,
+      goals: [{ x: 8, y: 2, type: "flag" }],
+      obstacles: [
+        { x: 2, y: 0, type: "wall" }, { x: 3, y: 0, type: "wall" }, { x: 4, y: 0, type: "wall" },
+        { x: 5, y: 0, type: "wall" }, { x: 6, y: 0, type: "wall" }, { x: 7, y: 0, type: "wall" },
+        { x: 2, y: 1, type: "wall" }, { x: 2, y: 2, type: "wall" }, { x: 2, y: 3, type: "wall" },
+        { x: 4, y: 1, type: "wall" }, { x: 4, y: 2, type: "wall" }, { x: 4, y: 3, type: "wall" },
+        { x: 6, y: 1, type: "wall" }, { x: 6, y: 2, type: "wall" }, { x: 6, y: 3, type: "wall" },
+        { x: 2, y: 4, type: "wall" }, { x: 3, y: 4, type: "wall" }, { x: 4, y: 4, type: "wall" },
+        { x: 5, y: 4, type: "wall" }, { x: 6, y: 4, type: "wall" }, { x: 7, y: 4, type: "wall" },
+      ],
+      collectibles: [
+        { x: 3, y: 4, type: "gem" },
+        { x: 5, y: 4, type: "gem" },
+      ],
+    },
+    steps: [
+      {
+        order: 1,
+        instruction: {
+          en: "Analyze the paths! BOTTOM is optimal: down 2, right 8, up 2",
+          vi: "Phân tích các đường! DƯỚI là tối ưu: xuống 2, phải 8, lên 2",
+          pl: "Przeanalizuj ścieżki! DOLNA jest optymalna: dół 2, prawo 8, góra 2",
+        },
+        expectedPattern: "for.*range",
+        hints: [
+          {
+            en: "Tip: Shortest path with gems: turn_right(), down 2, turn_left(), right 8, turn_left(), up 2",
+            vi: "Tip: Đường ngắn nhất với ngọc: turn_right(), xuống 2, turn_left(), phải 8, turn_left(), lên 2",
+            pl: "Tip: Najkrótsza droga z klejnotami: turn_right(), dół 2, turn_left(), prawo 8, turn_left(), góra 2",
+          },
+        ],
+        starterCode: { en: "# Choose the BEST path through the castle!\n# Bottom path: down 2, right 8, up 2\n\n", vi: "# Chọn đường TỐT NHẤT qua thành!\n# Đường dưới: xuống 2, phải 8, lên 2\n\n", pl: "# Wybierz NAJLEPSZĄ drogę przez zamek!\n# Dolna ścieżka: dół 2, prawo 8, góra 2\n\n" },
+      },
+    ],
+    solution: "turn_right()\nfor i in range(2):\n    move_forward()\nturn_left()\nfor i in range(8):\n    move_forward()\nturn_left()\nfor i in range(2):\n    move_forward()",
+    availableCommands: ["move_forward()", "turn_left()", "turn_right()", "for i in range(n):"],
+    successConditions: { reachGoal: true },
+    xpReward: 300,
+    optimalMoves: 15, // turn+2+turn+8+turn+2 = 12 moves + 3 turns = 15
+    theme: "dungeon" as const,
+    characterSprite: "robot" as const,
+  },
+  {
+    id: "level-3-9",
+    icon: "fi-rr-bolt",
+    title: { en: "Lightning Reflexes", vi: "Phản Xạ Chớp Nhoáng", pl: "Błyskawiczne Refleksy" },
+    description: { en: "Quick thinking required - find the optimal route!", vi: "Cần suy nghĩ nhanh - tìm lộ trình tối ưu!", pl: "Wymagane szybkie myślenie - znajdź optymalną trasę!" },
+    intro: {
+      concept: { en: "Speed vs Accuracy", vi: "Tốc Độ vs Độ Chính Xác", pl: "Szybkość vs Dokładność" },
+      why: { en: "In real programming, you need BOTH speed and accuracy. This level tests your ability to quickly find the optimal solution!", vi: "Trong lập trình thực tế, bạn cần CẢ tốc độ và độ chính xác. Cấp độ này kiểm tra khả năng tìm giải pháp tối ưu nhanh chóng!", pl: "W prawdziwym programowaniu potrzebujesz ZARÓWNO szybkości jak i dokładności. Ten poziom testuje twoją zdolność szybkiego znajdowania optymalnego rozwiązania!" },
+      howItWorks: [
+        { en: "Complex maze with multiple dead ends", vi: "Mê cung phức tạp với nhiều ngõ cụt", pl: "Złożony labirynt z wieloma ślepymi zaułkami" },
+        { en: "Only ONE path leads to the goal efficiently", vi: "Chỉ MỘT đường dẫn đến đích hiệu quả", pl: "Tylko JEDNA ścieżka prowadzi efektywnie do celu" },
+        { en: "Collect all 4 gems along the way", vi: "Thu thập tất cả 4 viên ngọc dọc đường", pl: "Zbierz wszystkie 4 klejnoty po drodze" },
+        { en: "Path: right 3, up 2, right 2, down 3, right 2, up 1", vi: "Đường đi: phải 3, lên 2, phải 2, xuống 3, phải 2, lên 1", pl: "Ścieżka: prawo 3, góra 2, prawo 2, dół 3, prawo 2, góra 1" },
+      ],
+      example: { en: "# Lightning fast solution:\nfor i in range(3): move_forward()\nturn_left()\nfor i in range(2): move_forward()\nturn_right()\nfor i in range(2): move_forward()\n# Continue the pattern...", vi: "# Giải pháp nhanh như chớp:\nfor i in range(3): move_forward()\nturn_left()\nfor i in range(2): move_forward()\nturn_right()\nfor i in range(2): move_forward()\n# Tiếp tục mẫu...", pl: "# Błyskawiczne rozwiązanie:\nfor i in range(3): move_forward()\nturn_left()\nfor i in range(2): move_forward()\nturn_right()\nfor i in range(2): move_forward()\n# Kontynuuj wzór..." },
+    },
+    grid: {
+      width: 8,
+      height: 5,
+      characterStart: { x: 0, y: 4 },
+      characterDirection: "right" as const,
+      goals: [{ x: 7, y: 1, type: "gem" }],
+      obstacles: [
+        { x: 0, y: 0, type: "fire" }, { x: 1, y: 0, type: "fire" }, { x: 2, y: 0, type: "fire" },
+        { x: 3, y: 3, type: "wall" }, { x: 3, y: 4, type: "wall" },
+        { x: 5, y: 0, type: "wall" }, { x: 5, y: 1, type: "wall" }, { x: 5, y: 2, type: "wall" },
+        { x: 7, y: 3, type: "fire" }, { x: 7, y: 4, type: "fire" },
+      ],
+      collectibles: [
+        { x: 2, y: 4, type: "star" },
+        { x: 2, y: 2, type: "star" },
+        { x: 4, y: 1, type: "star" },
+        { x: 6, y: 1, type: "star" },
+      ],
+    },
+    steps: [
+      {
+        order: 1,
+        instruction: {
+          en: "Lightning maze! Path: right 3, up 2, right 2, down 3, right 2, up 1",
+          vi: "Mê cung chớp! Đường: phải 3, lên 2, phải 2, xuống 3, phải 2, lên 1",
+          pl: "Błyskawiczny labirynt! Ścieżka: prawo 3, góra 2, prawo 2, dół 3, prawo 2, góra 1",
+        },
+        expectedPattern: "for.*range",
+        hints: [
+          {
+            en: "Tip: Count carefully: 3, turn, 2, turn, 2, turn, 3, turn, 2, turn, 1",
+            vi: "Tip: Đếm cẩn thận: 3, quay, 2, quay, 2, quay, 3, quay, 2, quay, 1",
+            pl: "Tip: Licz uważnie: 3, skręć, 2, skręć, 2, skręć, 3, skręć, 2, skręć, 1",
+          },
+        ],
+        starterCode: { en: "# Fast thinking! Right 3, Up 2, Right 2, Down 3, Right 2, Up 1\n\n", vi: "# Suy nghĩ nhanh! Phải 3, Lên 2, Phải 2, Xuống 3, Phải 2, Lên 1\n\n", pl: "# Szybkie myślenie! Prawo 3, Góra 2, Prawo 2, Dół 3, Prawo 2, Góra 1\n\n" },
+      },
+    ],
+    solution: "for i in range(3):\n    move_forward()\nturn_left()\nfor i in range(2):\n    move_forward()\nturn_right()\nfor i in range(2):\n    move_forward()\nturn_right()\nfor i in range(3):\n    move_forward()\nturn_left()\nfor i in range(2):\n    move_forward()\nturn_left()\nmove_forward()",
+    availableCommands: ["move_forward()", "turn_left()", "turn_right()", "for i in range(n):"],
+    successConditions: { reachGoal: true, collectAll: true },
+    xpReward: 320,
+    optimalMoves: 18, // 3+turn+2+turn+2+turn+3+turn+2+turn+1 = 13 moves + 5 turns = 18
+    theme: "space" as const,
+    characterSprite: "robot" as const,
+  },
+
+  // ========================================
+  // UNIT 4 EXPANSION: Master-Level Advanced Challenges
+  // ========================================
+  {
+    id: "level-4-7",
+    icon: "fi-rr-chess-king",
+    title: { en: "Chess Knight", vi: "Mã Cờ", pl: "Skoczek Szachowy" },
+    description: { en: "Move like a chess knight - L-shaped jumps!", vi: "Di chuyển như mã cờ - nhảy hình chữ L!", pl: "Poruszaj się jak skoczek szachowy - skoki w kształcie L!" },
+    intro: {
+      concept: { en: "Complex Movement Patterns", vi: "Mẫu Di Chuyển Phức Tạp", pl: "Złożone Wzory Ruchu" },
+      why: { en: "Chess knight moves in an L-shape (2 forward + 1 sideways OR 1 forward + 2 sideways). This teaches advanced spatial thinking!", vi: "Mã cờ di chuyển theo hình chữ L (2 về phía trước + 1 sang ngang HOẶC 1 về phía trước + 2 sang ngang). Điều này dạy tư duy không gian nâng cao!", pl: "Skoczek szachowy porusza się w kształcie L (2 do przodu + 1 na bok LUB 1 do przodu + 2 na bok). To uczy zaawansowanego myślenia przestrzennego!" },
+      howItWorks: [
+        { en: "Each 'knight move' = move 2 in one direction, turn, move 1 perpendicular", vi: "Mỗi 'nước đi mã' = di chuyển 2 theo một hướng, quay, di chuyển 1 vuông góc", pl: "Każdy 'ruch skoczka' = 2 kroki w jednym kierunku, skręć, 1 krok prostopadle" },
+        { en: "Make 4 knight moves to reach the goal", vi: "Thực hiện 4 nước đi mã để đến đích", pl: "Wykonaj 4 ruchy skoczka, aby dotrzeć do celu" },
+        { en: "Pattern: right 2 + up 1, right 2 + down 1, right 1 + down 2, right 1 + down 2", vi: "Mẫu: phải 2 + lên 1, phải 2 + xuống 1, phải 1 + xuống 2, phải 1 + xuống 2", pl: "Wzór: prawo 2 + góra 1, prawo 2 + dół 1, prawo 1 + dół 2, prawo 1 + dół 2" },
+        { en: "Each L-shape collects a gem!", vi: "Mỗi hình chữ L thu thập một viên ngọc!", pl: "Każdy kształt L zbiera klejnot!" },
+      ],
+      example: { en: "# Knight move pattern:\nfor i in range(2): move_forward()  # Right 2\nturn_left()\nmove_forward()                      # Up 1\nturn_right()\n# This completes ONE knight move!", vi: "# Mẫu nước đi mã:\nfor i in range(2): move_forward()  # Phải 2\nturn_left()\nmove_forward()                      # Lên 1\nturn_right()\n# Điều này hoàn thành MỘT nước đi mã!", pl: "# Wzór ruchu skoczka:\nfor i in range(2): move_forward()  # Prawo 2\nturn_left()\nmove_forward()                      # Góra 1\nturn_right()\n# To kończy JEDEN ruch skoczka!" },
+    },
+    grid: {
+      width: 8,
+      height: 7,
+      characterStart: { x: 0, y: 3 },
+      characterDirection: "right" as const,
+      goals: [{ x: 6, y: 6, type: "flag" }],
+      obstacles: [
+        { x: 1, y: 3, type: "wall" }, { x: 2, y: 3, type: "wall" },
+        { x: 3, y: 2, type: "wall" }, { x: 4, y: 2, type: "wall" },
+        { x: 5, y: 4, type: "wall" },
+      ],
+      collectibles: [
+        { x: 2, y: 2, type: "gem" },
+        { x: 4, y: 4, type: "gem" },
+        { x: 5, y: 6, type: "gem" },
+      ],
+    },
+    steps: [
+      {
+        order: 1,
+        instruction: {
+          en: "Move like a knight! Make 4 L-shaped moves: (2 right, 1 up), (2 right, 1 down), (1 right, 2 down), (1 right, 2 down)",
+          vi: "Di chuyển như mã! Thực hiện 4 nước đi hình L: (2 phải, 1 lên), (2 phải, 1 xuống), (1 phải, 2 xuống), (1 phải, 2 xuống)",
+          pl: "Poruszaj się jak skoczek! Wykonaj 4 ruchy w kształcie L: (2 prawo, 1 góra), (2 prawo, 1 dół), (1 prawo, 2 dół), (1 prawo, 2 dół)",
+        },
+        expectedPattern: "for.*range|move_forward|turn",
+        hints: [
+          {
+            en: "Tip: Each knight move: move 2, turn, move 1, turn back. Repeat with different directions!",
+            vi: "Tip: Mỗi nước đi mã: di chuyển 2, quay, di chuyển 1, quay lại. Lặp lại với các hướng khác nhau!",
+            pl: "Tip: Każdy ruch skoczka: 2 kroki, skręć, 1 krok, skręć z powrotem. Powtórz z różnymi kierunkami!",
+          },
+        ],
+        starterCode: { en: "# Chess knight moves - 4 L-shaped patterns!\n# Move 1: right 2, up 1\n# Move 2: right 2, down 1\n# Move 3: right 1, down 2\n# Move 4: right 1, down 2\n\n", vi: "# Nước đi mã - 4 mẫu hình L!\n# Nước 1: phải 2, lên 1\n# Nước 2: phải 2, xuống 1\n# Nước 3: phải 1, xuống 2\n# Nước 4: phải 1, xuống 2\n\n", pl: "# Ruchy skoczka - 4 wzory w kształcie L!\n# Ruch 1: prawo 2, góra 1\n# Ruch 2: prawo 2, dół 1\n# Ruch 3: prawo 1, dół 2\n# Ruch 4: prawo 1, dół 2\n\n" },
+      },
+    ],
+    solution: "for i in range(2):\n    move_forward()\nturn_left()\nmove_forward()\nturn_right()\nfor i in range(2):\n    move_forward()\nturn_right()\nmove_forward()\nturn_left()\nmove_forward()\nturn_right()\nfor i in range(2):\n    move_forward()\nturn_left()\nmove_forward()\nturn_right()\nfor i in range(2):\n    move_forward()",
+    availableCommands: ["move_forward()", "turn_left()", "turn_right()", "for i in range(n):"],
+    successConditions: { reachGoal: true },
+    xpReward: 400,
+    optimalMoves: 19, // Complex pattern with multiple turns
+    theme: "crystal" as const,
+    characterSprite: "robot" as const,
+  },
+  {
+    id: "level-4-8",
+    icon: "fi-rr-lock",
+    title: { en: "The Labyrinth", vi: "Mê Cung Khổng Lồ", pl: "Labirynt" },
+    description: { en: "The ultimate maze challenge - find your way out!", vi: "Thử thách mê cung tối thượng - tìm đường ra!", pl: "Najwyższewyzyanie labiryntowe - znajdź wyjście!" },
+    intro: {
+      concept: { en: "Extreme Problem Solving", vi: "Giải Quyết Vấn Đề Cực Đoan", pl: "Ekstremalne Rozwiązywanie Problemów" },
+      why: { en: "The final test! This massive labyrinth requires EVERYTHING: planning, loops, turns, pattern recognition, and persistence!", vi: "Bài kiểm tra cuối cùng! Mê cung khổng lồ này yêu cầu MỌI THỨ: lập kế hoạch, vòng lặp, quay, nhận dạng mẫu, và sự kiên trì!", pl: "Ostatni test! Ten ogromny labirynt wymaga WSZYSTKIEGO: planowania, pętli, skrętów, rozpoznawania wzorów i wytrwałości!" },
+      howItWorks: [
+        { en: "Massive 9x9 maze with countless dead ends", vi: "Mê cung 9x9 khổng lồ với vô số ngõ cụt", pl: "Ogromny labirynt 9x9 z niezliczonymi ślepymi zaułkami" },
+        { en: "Fire, walls, and water obstacles everywhere", vi: "Lửa, tường, và nước chướng ngại khắp nơi", pl: "Ogień, ściany i woda wszędzie" },
+        { en: "Collect all 5 gems to prove mastery", vi: "Thu thập cả 5 viên ngọc để chứng minh sự thành thạo", pl: "Zbierz wszystkie 5 klejnotów, aby udowodnić mistrzostwo" },
+        { en: "Solution requires 40+ commands - use loops wisely!", vi: "Giải pháp yêu cầu hơn 40 lệnh - dùng vòng lặp khôn ngoan!", pl: "Rozwiązanie wymaga ponad 40 poleceń - mądrze używaj pętli!" },
+      ],
+      example: { en: "# The Labyrinth - break it into sections:\n# Section 1: Navigate first corridor\n# Section 2: Turn and go through second passage\n# Section 3: Final sprint to goal\n# Use loops to save code!", vi: "# Mê Cung - chia thành các phần:\n# Phần 1: Điều hướng hành lang đầu tiên\n# Phần 2: Quay và đi qua lối đi thứ hai\n# Phần 3: Sprint cuối đến đích\n# Dùng vòng lặp để tiết kiệm code!", pl: "# Labirynt - podziel na sekcje:\n# Sekcja 1: Nawiguj pierwszy korytarz\n# Sekcja 2: Skręć i przejdź przez drugie przejście\n# Sekcja 3: Finalny sprint do celu\n# Używaj pętli aby oszczędzić kod!" },
+    },
+    grid: {
+      width: 10,
+      height: 10,
+      characterStart: { x: 0, y: 0 },
+      characterDirection: "right" as const,
+      goals: [{ x: 9, y: 9, type: "gem" }],
+      obstacles: [
+        // Create a complex maze pattern
+        { x: 1, y: 0, type: "wall" }, { x: 2, y: 0, type: "wall" }, { x: 3, y: 0, type: "wall" },
+        { x: 5, y: 0, type: "wall" }, { x: 6, y: 0, type: "wall" }, { x: 7, y: 0, type: "wall" },
+        { x: 0, y: 2, type: "wall" }, { x: 1, y: 2, type: "wall" }, { x: 2, y: 2, type: "wall" },
+        { x: 4, y: 1, type: "fire" }, { x: 4, y: 2, type: "fire" }, { x: 4, y: 3, type: "fire" },
+        { x: 6, y: 2, type: "wall" }, { x: 7, y: 2, type: "wall" }, { x: 8, y: 2, type: "wall" },
+        { x: 2, y: 4, type: "fire" }, { x: 3, y: 4, type: "fire" },
+        { x: 5, y: 4, type: "wall" }, { x: 6, y: 4, type: "wall" },
+        { x: 8, y: 4, type: "fire" }, { x: 8, y: 5, type: "fire" },
+        { x: 0, y: 6, type: "wall" }, { x: 1, y: 6, type: "wall" }, { x: 2, y: 6, type: "wall" },
+        { x: 4, y: 6, type: "fire" }, { x: 4, y: 7, type: "fire" },
+        { x: 6, y: 6, type: "wall" }, { x: 6, y: 7, type: "wall" },
+        { x: 2, y: 8, type: "wall" }, { x: 3, y: 8, type: "wall" }, { x: 4, y: 8, type: "wall" },
+        { x: 7, y: 8, type: "fire" }, { x: 8, y: 8, type: "fire" },
+      ],
+      collectibles: [
+        { x: 0, y: 1, type: "gem" },
+        { x: 4, y: 0, type: "gem" },
+        { x: 9, y: 3, type: "gem" },
+        { x: 3, y: 6, type: "gem" },
+        { x: 7, y: 9, type: "gem" },
+      ],
+    },
+    steps: [
+      {
+        order: 1,
+        instruction: {
+          en: "THE LABYRINTH! Plan your route through this massive maze. There's only one path - find it!",
+          vi: "MÊ CUNG! Lập kế hoạch đường đi qua mê cung khổng lồ này. Chỉ có một đường - tìm nó!",
+          pl: "LABIRYNT! Zaplanuj swoją trasę przez ten ogromny labirynt. Jest tylko jedna droga - znajdź ją!",
+        },
+        expectedPattern: "for.*range",
+        hints: [
+          {
+            en: "Tip: Break it into sections: explore right wall, then navigate down, finally reach bottom-right",
+            vi: "Tip: Chia thành các phần: khám phá tường phải, sau đó điều hướng xuống, cuối cùng đến dưới-phải",
+            pl: "Tip: Podziel na sekcje: eksploruj prawą ścianę, potem nawiguj w dół, w końcu dotarj do dolnego-prawego rogu",
+          },
+        ],
+        starterCode: { en: "# The ultimate challenge - The Labyrinth!\n# Take your time and plan each section\n# Use loops to simplify your code\n\n", vi: "# Thử thách tối thượng - Mê Cung!\n# Dành thời gian và lập kế hoạch từng phần\n# Dùng vòng lặp để đơn giản hóa code\n\n", pl: "# Najwyższe wyzwanie - Labirynt!\n# Poświęć czas i zaplanuj każdą sekcję\n# Używaj pętli, aby uprościć kod\n\n" },
+      },
+    ],
+    solution: "turn_right()\nmove_forward()\nturn_left()\nfor i in range(4):\n    move_forward()\nturn_right()\nfor i in range(3):\n    move_forward()\nturn_right()\nfor i in range(2):\n    move_forward()\nturn_left()\nfor i in range(5):\n    move_forward()\nturn_left()\nfor i in range(3):\n    move_forward()\nturn_right()\nfor i in range(3):\n    move_forward()\nturn_right()\nmove_forward()\nturn_left()\nfor i in range(2):\n    move_forward()",
+    availableCommands: ["move_forward()", "turn_left()", "turn_right()", "for i in range(n):"],
+    successConditions: { reachGoal: true, collectAll: true },
+    xpReward: 600,
+    optimalMoves: 32, // Extremely complex path
+    theme: "dungeon" as const,
+    characterSprite: "robot" as const,
+  },
+  {
+    id: "level-4-9",
+    icon: "fi-rr-check",
+    title: { en: "Victory Lap", vi: "Vòng Quang Vinh", pl: "Okrążenie Zwycięstwa" },
+    description: { en: "Celebrate your mastery with a victory lap!", vi: "Ăn mừng sự thành thạo với vòng quang vinh!", pl: "Świętuj swoje mistrzostwo okrążeniem zwycięstwa!" },
+    intro: {
+      concept: { en: "Mastery Celebration", vi: "Ăn Mừng Thành Thạo", pl: "Celebracja Mistrzostwa" },
+      why: { en: "You've mastered everything! This final level is a victory lap - a challenging but FUN celebration of all you've learned!", vi: "Bạn đã thành thạo mọi thứ! Cấp độ cuối này là vòng quang vinh - một thử thách nhưng VUI để ăn mừng tất cả những gì bạn đã học!", pl: "Opanowałeś wszystko! Ten ostatni poziom to okrążenie zwycięstwa - wymagające ale FAJNE świętowanie wszystkiego czego się nauczyłeś!" },
+      howItWorks: [
+        { en: "Race around the perimeter of the map", vi: "Chạy vòng quanh chu vi bản đồ", pl: "Jedź dookoła obwodu mapy" },
+        { en: "Collect ALL 8 stars (one on each side)", vi: "Thu thập TẤT CẢ 8 sao (một ở mỗi bên)", pl: "Zbierz WSZYSTKIE 8 gwiazd (jedna na każdej stronie)" },
+        { en: "Make a complete lap: right 8, down 8, left 8, up 8", vi: "Hoàn thành vòng: phải 8, xuống 8, trái 8, lên 8", pl: "Wykonaj pełne okrążenie: prawo 8, dół 8, lewo 8, góra 8" },
+        { en: "You're the champion! Enjoy this victory!", vi: "Bạn là nhà vô địch! Tận hưởng chiến thắng này!", pl: "Jesteś mistrzem! Ciesz się tym zwycięstwem!" },
+      ],
+      example: { en: "# Victory lap - run the perimeter:\nfor i in range(8): move_forward()  # Right 8\nturn_right()\nfor i in range(8): move_forward()  # Down 8\nturn_right()\nfor i in range(8): move_forward()  # Left 8\nturn_right()\nfor i in range(8): move_forward()  # Up 8", vi: "# Vòng quang vinh - chạy chu vi:\nfor i in range(8): move_forward()  # Phải 8\nturn_right()\nfor i in range(8): move_forward()  # Xuống 8\nturn_right()\nfor i in range(8): move_forward()  # Trái 8\nturn_right()\nfor i in range(8): move_forward()  # Lên 8", pl: "# Okrążenie zwycięstwa - biegnij po obwodzie:\nfor i in range(8): move_forward()  # Prawo 8\nturn_right()\nfor i in range(8): move_forward()  # Dół 8\nturn_right()\nfor i in range(8): move_forward()  # Lewo 8\nturn_right()\nfor i in range(8): move_forward()  # Góra 8" },
+    },
+    grid: {
+      width: 9,
+      height: 9,
+      characterStart: { x: 0, y: 0 },
+      characterDirection: "right" as const,
+      goals: [{ x: 0, y: 0, type: "flag" }],
+      obstacles: [],
+      collectibles: [
+        { x: 4, y: 0, type: "star" },
+        { x: 8, y: 4, type: "star" },
+        { x: 4, y: 8, type: "star" },
+        { x: 0, y: 4, type: "star" },
+        { x: 2, y: 0, type: "gem" },
+        { x: 8, y: 2, type: "gem" },
+        { x: 6, y: 8, type: "gem" },
+        { x: 0, y: 6, type: "gem" },
+      ],
+    },
+    steps: [
+      {
+        order: 1,
+        instruction: {
+          en: "VICTORY LAP! Run the perimeter: right 8, down 8, left 8, up 8 to return home!",
+          vi: "VÒNG QUANG VINH! Chạy chu vi: phải 8, xuống 8, trái 8, lên 8 để trở về nhà!",
+          pl: "OKRĄŻENIE ZWYCIĘSTWA! Biegnij po obwodzie: prawo 8, dół 8, lewo 8, góra 8, aby wrócić!",
+        },
+        expectedPattern: "for.*range.*8",
+        hints: [
+          {
+            en: "Tip: Simple pattern: 8 steps, turn right, 8 steps, turn right, 8 steps, turn right, 8 steps!",
+            vi: "Tip: Mẫu đơn giản: 8 bước, quay phải, 8 bước, quay phải, 8 bước, quay phải, 8 bước!",
+            pl: "Tip: Prosty wzór: 8 kroków, skręć w prawo, 8 kroków, skręć w prawo, 8 kroków, skręć w prawo, 8 kroków!",
+          },
+        ],
+        starterCode: { en: "# YOU DID IT! Now take a victory lap!\n# Right 8, Down 8, Left 8, Up 8\n\n", vi: "# BẠN ĐÃ LÀM ĐƯỢC! Bây giờ chạy vòng quang vinh!\n# Phải 8, Xuống 8, Trái 8, Lên 8\n\n", pl: "# UDAŁO CI SIĘ! Teraz wykonaj okrążenie zwycięstwa!\n# Prawo 8, Dół 8, Lewo 8, Góra 8\n\n" },
+      },
+    ],
+    solution: "for i in range(8):\n    move_forward()\nturn_right()\nfor i in range(8):\n    move_forward()\nturn_right()\nfor i in range(8):\n    move_forward()\nturn_right()\nfor i in range(8):\n    move_forward()",
+    availableCommands: ["move_forward()", "turn_left()", "turn_right()", "for i in range(n):"],
+    successConditions: { reachGoal: true, collectAll: true },
+    xpReward: 1000,
+    optimalMoves: 35, // 8+turn+8+turn+8+turn+8 = 32 moves + 3 turns = 35
+    theme: "galaxy" as const,
+    characterSprite: "robot" as const,
   },
 ];
 
@@ -2092,16 +2820,16 @@ function AnimatedGridPreview({ grid, level }: { grid: typeof DEMO_LEVELS[0]['gri
                 `}
               >
                 {isRobot && (
-                  <span 
-                    className="transition-transform duration-300 text-3xl"
+                  <div 
+                    className="transition-transform duration-300 text-3xl flex items-center justify-center"
                     style={{ transform: `rotate(${directionRotation[robotDir]}deg)` }}
                   >
-                    🤖
-                  </span>
+                    <i className="fi-rr-user-robot text-indigo-400" />
+                  </div>
                 )}
-                {!isRobot && isGoal && <span className="animate-pulse text-3xl">🚩</span>}
-                {!isRobot && !isGoal && isCollectible && <span className="animate-bounce text-2xl">⭐</span>}
-                {!isRobot && !isGoal && !isCollectible && isObstacle && <span className="text-2xl">🔥</span>}
+                {!isRobot && isGoal && <i className="fi-rr-flag text-3xl text-green-400 animate-pulse" />}
+                {!isRobot && !isGoal && isCollectible && <i className="fi-sr-star text-2xl text-amber-400 animate-bounce" />}
+                {!isRobot && !isGoal && !isCollectible && isObstacle && <i className="fi-rr-flame text-2xl text-red-500" />}
               </div>
             );
           })}
@@ -2125,10 +2853,10 @@ function AnimatedGridPreview({ grid, level }: { grid: typeof DEMO_LEVELS[0]['gri
 
 // Unit configuration for the game
 const UNITS_CONFIG = [
-  { name: "Basic Movement", icon: "🚀" },
-  { name: "Pattern Recognition", icon: "📐" },
-  { name: "Problem Solving", icon: "🧩" },
-  { name: "Advanced", icon: "🏆" },
+  { name: "Basic Movement", icon: "fi-rr-user-robot" },
+  { name: "Pattern Recognition", icon: "fi-rr-user-robot" },
+  { name: "Problem Solving", icon: "fi-rr-user-robot" },
+  { name: "Advanced", icon: "fi-rr-user-robot" },
 ];
 
 // Admin panel code removed; helper functions retained in other parts of file
@@ -2158,6 +2886,8 @@ export default function GamePage() {
   const [activeCategory, setActiveCategory] = useState(0);
   // Admin management UI moved to /admin panel
   const [lastAchievement, setLastAchievement] = useState<{ type: string; xp: number } | null>(null);
+  // Mission briefing stepper state (must stay outside conditional renders)
+  const [selectedStep, setSelectedStep] = useState(0);
   
   // Get global locale from i18n provider
   const { locale } = useI18n();
@@ -2238,6 +2968,12 @@ export default function GamePage() {
   const unlockedUnits = getUnlockedUnits();
 
   const currentLevel = DEMO_LEVELS[selectedLevel];
+  const intro = currentLevel.intro;
+
+  // Reset mission step when switching levels
+  useEffect(() => {
+    setSelectedStep(0);
+  }, [selectedLevel]);
 
   const handleLevelClick = (levelIndex: number) => {
     setSelectedLevel(levelIndex);
@@ -2317,11 +3053,22 @@ export default function GamePage() {
   };
 
   const units = [
-    { name: "Basic Movement", subtitle: "Learn to control the robot", levels: [12, 13, 14, 15, 16, 0, 1, 2], color: "from-blue-500 to-cyan-500", bgColor: "bg-blue-500", lightBg: "bg-blue-50", textColor: "text-blue-600", icon: "🚀", borderColor: "border-blue-400" },
-    { name: "Pattern Recognition", subtitle: "Spot repeating patterns", levels: [17, 18, 19, 3, 4, 8], color: "from-purple-500 to-pink-500", bgColor: "bg-purple-500", lightBg: "bg-purple-50", textColor: "text-purple-600", icon: "📐", borderColor: "border-purple-400" },
-    { name: "Problem Solving", subtitle: "Find the best path", levels: [20, 21, 22, 5, 6, 9], color: "from-orange-500 to-red-500", bgColor: "bg-orange-500", lightBg: "bg-orange-50", textColor: "text-orange-600", icon: "🧩", borderColor: "border-orange-400" },
-    { name: "Advanced", subtitle: "Master all skills", levels: [23, 24, 25, 7, 10, 11], color: "from-amber-500 to-yellow-500", bgColor: "bg-amber-500", lightBg: "bg-amber-50", textColor: "text-amber-600", icon: "🏆", borderColor: "border-amber-400" },
+    { name: "Basic Movement", subtitle: "Learn to control the robot", levels: [12, 13, 14, 15, 16, 0, 1, 2, 26, 27], color: "from-blue-500 to-cyan-500", bgColor: "bg-blue-500", glowColor: "rgba(59, 130, 246, 0.5)", lightBg: "bg-blue-50", textColor: "text-blue-600", iconClass: "fi-rr-user-robot", borderColor: "border-blue-400" },
+    { name: "Pattern Recognition", subtitle: "Spot repeating patterns", levels: [17, 18, 19, 3, 4, 8, 28, 29, 30], color: "from-purple-500 to-pink-500", bgColor: "bg-purple-500", glowColor: "rgba(168, 85, 247, 0.5)", lightBg: "bg-purple-50", textColor: "text-purple-600", iconClass: "fi-rr-user-robot", borderColor: "border-purple-400" },
+    { name: "Problem Solving", subtitle: "Find the best path", levels: [20, 21, 22, 5, 6, 9, 31, 32, 33], color: "from-orange-500 to-red-500", bgColor: "bg-orange-500", glowColor: "rgba(249, 115, 22, 0.5)", lightBg: "bg-orange-50", textColor: "text-orange-600", iconClass: "fi-rr-user-robot", borderColor: "border-orange-400" },
+    { name: "Advanced", subtitle: "Master all skills", levels: [23, 24, 25, 7, 10, 11, 34, 35, 36], color: "from-amber-500 to-yellow-500", bgColor: "bg-amber-500", glowColor: "rgba(245, 158, 11, 0.5)", lightBg: "bg-amber-50", textColor: "text-amber-600", iconClass: "fi-rr-user-robot", borderColor: "border-amber-400" },
   ];
+
+  const unitIndexForSelected = units.findIndex(u => u.levels.includes(selectedLevel));
+  const unitForSelected = units[unitIndexForSelected] || units[0];
+  const levelNumberInUnit = unitForSelected.levels.indexOf(selectedLevel) + 1;
+
+  const stepData = useMemo(() => [
+    { id: 0, title: 'Mission Overview', icon: Target, content: intro.why },
+    { id: 1, title: 'Tactical Intel', icon: Shield, content: intro.howItWorks },
+    { id: 2, title: 'Command Reference', icon: Terminal, content: intro.example },
+    { id: 3, title: 'Field Preview', icon: Eye, content: 'grid' }
+  ], [intro]);
 
   // Calculate total XP including bonuses
   const totalXP = useMemo(() => {
@@ -2387,7 +3134,15 @@ export default function GamePage() {
   // ==================== LEVEL SELECTION SCREEN ====================
   if (viewState === 'levels') {
     return (
-      <div className="flex min-h-screen bg-[#0A1628]">
+      <div className="h-screen w-full flex overflow-hidden bg-[radial-gradient(circle_at_center,#1e1b4b_0%,#020617_100%)] relative">
+        {/* Atmospheric Grid SVG */}
+        <svg width="100%" height="100%" className="absolute inset-0 opacity-[0.08] pointer-events-none">
+          <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+            <path d="M 40 0 L 0 0 0 40" fill="none" stroke="white" strokeWidth="1"/>
+            <circle cx="0" cy="0" r="1" fill="white" />
+          </pattern>
+          <rect width="100%" height="100%" fill="url(#grid)" />
+        </svg>
         {/* Desktop Sidebar - Hidden on mobile */}
         <div className="hidden lg:block">
           <UnifiedSidebar />
@@ -2396,111 +3151,46 @@ export default function GamePage() {
         {/* Mobile Navigation */}
         <MobileNav />
         
-        <main className="flex-1 overflow-y-auto pt-16 pb-20 lg:pt-0 lg:pb-0">
-          {/* Animated background */}
-          <AnimatedBackground />
+        <main className="flex-1 overflow-y-auto overflow-x-hidden pt-16 pb-20 lg:pt-0 lg:pb-8">
+          {/* Circuit Mesh Background */}
+          <CircuitMeshBackground />
           <div className="relative z-10">
-            {/* ===== CODE PLAYGROUND HERO SECTION ===== */}
-            <div className="px-3 sm:px-8 pt-4 sm:pt-10 pb-4 sm:pb-8">
-              <div className="w-full">
-                <div className="flex flex-col lg:flex-row items-center justify-between gap-3 sm:gap-8">
-                  {/* Left: Title & Description */}
-                  <div className="flex-1 text-center lg:text-left w-full">
-                    <div className="flex items-center gap-2 sm:gap-4 justify-center lg:justify-start mb-2 sm:mb-4">
-                      <div className="w-10 h-10 sm:w-20 sm:h-20 bg-gradient-to-br from-emerald-400 to-teal-500 rounded-xl sm:rounded-3xl flex items-center justify-center text-2xl sm:text-5xl shadow-2xl shadow-emerald-500/30 shrink-0">
-                        🤖
-                      </div>
-                      <div className="text-left">
-                        <h1 className="text-lg sm:text-4xl lg:text-5xl font-black text-white drop-shadow-lg">
-                          {t('codeAdventure')}
-                        </h1>
-                        <p className="text-xs sm:text-lg text-slate-400 mt-0.5">
-                          {t('learnProgramming')}
-                        </p>
-                      </div>
-                    </div>
+            {/* ===== MISSION CONTROL SLIM HEADER ===== */}
+            <div className="px-3 sm:px-6 py-3">
+              <div className="flex items-center justify-between bg-white/5 backdrop-blur-md px-4 sm:px-6 py-2 sm:py-3 rounded-xl border border-white/10">
+                {/* Left: Title */}
+                <div className="flex items-center gap-3">
+                  <div className="w-8 h-8 bg-linear-to-br from-indigo-500 to-purple-600 rounded-lg flex items-center justify-center">
+                    <Rocket className="w-4 h-4 text-white" />
                   </div>
-                  
-                  {/* Right: Stats + Title */}
-                  <div className="flex gap-2 sm:gap-4 flex-wrap justify-center items-center w-full lg:w-auto">
-                    {/* Current Title Card */}
-                    <div className="bg-slate-800/80 backdrop-blur-md rounded-xl sm:rounded-2xl px-3 py-2 sm:px-6 sm:py-4 border border-slate-700/50 min-w-[140px] sm:min-w-[180px] hover:bg-slate-700/80 transition-colors flex-1 sm:flex-initial">
-                      <div className="flex items-center gap-1.5 text-slate-400 text-xs mb-1.5">
-                        <Crown className="w-3 h-3 sm:w-4 sm:h-4" />
-                        <span className="text-xs sm:text-sm">{t('currentTitle')}</span>
-                      </div>
-                      <div className="flex items-center gap-1.5">
-                        <currentTitle.IconComponent className={`w-5 h-5 sm:w-6 sm:h-6 ${currentTitle.color}`} />
-                        <span className={`font-bold text-sm sm:text-base ${currentTitle.color} truncate`}>{getText(currentTitle.name, language)}</span>
-                      </div>
-                      {nextTitle && (
-                        <div className="mt-1.5">
-                          <div className="flex justify-between text-[10px] sm:text-xs text-slate-500 mb-0.5">
-                            <span className="truncate">{t('nextTitle')}: {getText(nextTitle.name, language)}</span>
-                            <span className="ml-1">{xpToNextTitle}</span>
-                          </div>
-                          <div className="h-1 sm:h-1.5 bg-slate-700 rounded-full overflow-hidden">
-                            <div 
-                              className="h-full bg-gradient-to-r from-emerald-500 to-teal-500 rounded-full transition-all"
-                              style={{ width: `${Math.min(titleProgress, 100)}%` }}
-                            />
-                          </div>
-                        </div>
-                      )}
-                    </div>
-                    
-                    <div className="bg-slate-800/80 backdrop-blur-md rounded-xl sm:rounded-2xl px-3 py-2 sm:px-6 sm:py-4 border border-slate-700/50 min-w-[80px] sm:min-w-[120px] text-center hover:bg-slate-700/80 transition-colors">
-                      <div className="flex items-center justify-center gap-1 text-slate-400 text-xs mb-0.5">
-                        <Trophy className="w-3 h-3 sm:w-4 sm:h-4" />
-                        <span className="text-[10px] sm:text-sm">{t('levels')}</span>
-                      </div>
-                      <p className="text-lg sm:text-3xl font-black text-white">{Object.keys(completedLevels).length}<span className="text-slate-500">/{DEMO_LEVELS.length}</span></p>
-                    </div>
-                    <div className="bg-slate-800/80 backdrop-blur-md rounded-xl sm:rounded-2xl px-3 py-2 sm:px-6 sm:py-4 border border-slate-700/50 min-w-[80px] sm:min-w-[120px] text-center hover:bg-slate-700/80 transition-colors">
-                      <div className="flex items-center justify-center gap-1 text-slate-400 text-xs mb-0.5">
-                        <Zap className="w-3 h-3 sm:w-4 sm:h-4" />
-                        <span className="text-[10px] sm:text-sm">{t('totalXP')}</span>
-                      </div>
-                      <p className="text-lg sm:text-3xl font-black text-emerald-400">{totalXP}</p>
-                    </div>
-                    <div className="bg-slate-800/80 backdrop-blur-md rounded-xl sm:rounded-2xl px-3 py-2 sm:px-6 sm:py-4 border border-slate-700/50 min-w-[80px] sm:min-w-[120px] text-center hover:bg-slate-700/80 transition-colors">
-                      <div className="flex items-center justify-center gap-1 text-slate-400 text-xs mb-0.5">
-                        <Sparkles className="w-3 h-3 sm:w-4 sm:h-4" />
-                        <span className="text-[10px] sm:text-sm">{t('stars')}</span>
-                      </div>
-                      <p className="text-lg sm:text-3xl font-black text-amber-400">⭐ {totalStars}</p>
-                    </div>
+                  <h1 className="text-lg sm:text-xl font-black text-white tracking-tight uppercase">
+                    {t('codeAdventure')}
+                  </h1>
+                </div>
+                
+                {/* Right: Stats - Horizontal layout */}
+                <div className="flex items-center gap-3 sm:gap-6">
+                  <div className="flex items-center gap-1.5 text-xs sm:text-sm">
+                    <Trophy className="w-3 h-3 sm:w-4 sm:h-4 text-indigo-400" />
+                    <span className="text-slate-400 font-mono">LVL:</span>
+                    <span className="text-white font-bold">{Object.keys(completedLevels).length}/{DEMO_LEVELS.length}</span>
+                  </div>
+                  <div className="flex items-center gap-1.5 text-xs sm:text-sm">
+                    <Zap className="w-3 h-3 sm:w-4 sm:h-4 text-purple-400" />
+                    <span className="text-slate-400 font-mono">XP:</span>
+                    <span className="text-white font-bold">{totalXP}</span>
+                  </div>
+                  <div className="flex items-center gap-1.5 text-xs sm:text-sm">
+                    <span className="text-yellow-400 text-base">★</span>
+                    <span className="text-white font-bold">{totalStars}</span>
                   </div>
                 </div>
               </div>
             </div>
             
-            {/* Achievement Notification */}
-            {lastAchievement && (
-              <div className="fixed top-4 right-4 z-50 animate-in slide-in-from-right">
-                <div className="bg-gradient-to-r from-amber-500 to-yellow-500 rounded-2xl p-4 shadow-2xl border border-amber-400/50">
-                  <div className="flex items-center gap-3">
-                    <div className="w-12 h-12 bg-white/20 rounded-xl flex items-center justify-center">
-                      {lastAchievement.type === 'perfect' ? '🏆' : '⚡'}
-                    </div>
-                    <div>
-                      <p className="text-white font-bold">
-                        {lastAchievement.type === 'perfect' ? t('perfectRun') : t('optimalSolution')}
-                      </p>
-                      <p className="text-amber-100 text-sm">
-                        +{lastAchievement.xp} {t('bonusXP')}
-                      </p>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            )}
-            
-            <div className="px-3 sm:px-12 pb-4 sm:pb-8">
-              <div className="w-full">
-                {/* Admin controls moved to /admin */}
-                
-                <div className="flex gap-2 sm:gap-3 overflow-x-auto pb-2 scrollbar-hide">
+            {/* ===== CATEGORY FILTER TABS ===== */}
+            <div className="px-3 sm:px-6 pb-3">
+              <div className="flex gap-2 overflow-x-auto scrollbar-hide">
                   <Button
                     variant={activeCategory === -1 ? 'default' : 'outline'}
                     size="lg"
@@ -2533,7 +3223,7 @@ export default function GamePage() {
                             : 'bg-slate-800/80 text-slate-300 hover:bg-slate-700/80 border border-slate-700/50'
                         }`}
                       >
-                        <span className="text-xl">{unitLocked ? '🔒' : unit.icon}</span>
+                        <span className="text-xl">{unitLocked ? <i className="fi-rr-lock" /> : <i className={unit.iconClass} />}</span>
                         <span>{t(unitNames[i])}</span>
                         {unitLocked ? (
                           <span className="text-xs px-2 py-0.5 rounded-full bg-slate-700/50">{t('locked')}</span>
@@ -2545,7 +3235,6 @@ export default function GamePage() {
                       </Button>
                     );
                   })}
-                </div>
               </div>
             </div>
             
@@ -2564,14 +3253,14 @@ export default function GamePage() {
                     </p>
                     <div className="bg-slate-800/60 rounded-2xl p-6 border border-slate-700/50 max-w-sm">
                       <p className="text-sm text-slate-300 text-center">
-                        <span className="text-emerald-400 font-semibold">💡 Tip:</span> Ask your teacher to grant you access to specific units or all levels.
+                        <span className="text-emerald-400 font-semibold">Tip: Tip:</span> Ask your teacher to grant you access to specific units or all levels.
                       </p>
                     </div>
                   </div>
                 )}
                 
                 {(unlockedUnits.length > 0 || isAdmin) && (
-                <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6 gap-3 sm:gap-8">
+                <div className="grid grid-cols-4 sm:grid-cols-6 md:grid-cols-8 lg:grid-cols-10 xl:grid-cols-12 gap-2 sm:gap-3">
                   {displayLevels.map((levelIndex) => {
                     const level = DEMO_LEVELS[levelIndex];
                     if (!level) return null;
@@ -2582,107 +3271,54 @@ export default function GamePage() {
                     const unitForLevel = units.find(u => u.levels.includes(levelIndex)) || units[0];
                     const unitIdx = units.findIndex(u => u.levels.includes(levelIndex));
                     const unitIsLocked = isUnitLocked(unitIdx);
-                    
-                    // Calculate the level number within the unit (1-based)
                     const levelNumberInUnit = unitForLevel.levels.indexOf(levelIndex) + 1;
+                    const uniqueKey = `${level.id}-${levelIndex}`;
+                    
+                    // Stage number (e.g., "1-1", "2-3")
+                    const stageNumber = `${unitIdx + 1}-${levelNumberInUnit}`;
                     
                     return (
                       <button
-                        key={level.id}
+                        key={uniqueKey}
                         onClick={() => !isLocked && handleLevelClick(levelIndex)}
                         disabled={isLocked}
+                        title={`${stageNumber}: ${getText(level.title, language)}`}
                         className={`
-                          relative bg-slate-800/90 rounded-2xl sm:rounded-3xl p-3 sm:p-5 text-left transition-all duration-300 group overflow-hidden border border-slate-700/50
-                          ${isLocked 
-                            ? "opacity-60 cursor-not-allowed" 
-                            : "hover:scale-105 hover:-translate-y-2 hover:shadow-2xl hover:shadow-emerald-500/10 hover:border-slate-600/50 cursor-pointer"
+                          group relative aspect-square bg-white/5 border border-white/10 rounded-lg flex flex-col items-center justify-center
+                          transition-all duration-200
+                          ${
+                            isLocked
+                              ? 'opacity-40 cursor-not-allowed'
+                              : 'hover:bg-indigo-600/20 hover:border-indigo-500/50 hover:scale-105 cursor-pointer'
                           }
                         `}
                       >
-                        {/* Colored accent bar at top */}
-                        <div className={`absolute top-0 left-0 right-0 h-1 sm:h-1.5 bg-gradient-to-r ${isLocked ? 'from-slate-600 to-slate-700' : unitForLevel.color}`} />
+                        {/* Stage number - top left */}
+                        <span className="absolute top-1 left-1.5 text-[10px] font-mono font-bold text-slate-500 group-hover:text-indigo-300">
+                          {stageNumber}
+                        </span>
                         
-                        {/* Unit locked overlay */}
-                        {unitIsLocked && (
-                          <div className="absolute inset-0 bg-slate-900/80 backdrop-blur-sm rounded-3xl flex flex-col items-center justify-center z-10">
-                            <Lock className="w-10 h-10 text-slate-400 mb-2" />
-                            <p className="text-slate-400 text-sm font-medium text-center px-4">
-                              Coming Soon
-                            </p>
+                        {/* Center icon */}
+                        <div className="text-2xl mb-1">
+                          <i className="fi-rr-user-robot text-indigo-300" />
+                        </div>
+                        
+                        {/* Status indicators */}
+                        {isCompleted && (
+                          <div className="absolute top-1 right-1 flex gap-0.5">
+                            {[...Array(stars)].map((_, i) => (
+                              <span key={i} className="text-yellow-400 text-xs">★</span>
+                            ))}
                           </div>
                         )}
                         
-                        {/* Level number badge */}
-                        <div className={`
-                          w-8 h-8 sm:w-12 sm:h-12 rounded-xl sm:rounded-2xl flex items-center justify-center font-black text-sm sm:text-lg mb-2 sm:mb-4
-                          ${isLocked 
-                            ? "bg-slate-700 text-slate-500" 
-                            : isCompleted 
-                            ? `bg-gradient-to-br ${unitForLevel.color} text-white shadow-lg`
-                            : "bg-slate-700/80 text-slate-300"
-                          }
-                        `}>
-                          {isLocked ? "🔒" : isCompleted ? "✓" : levelNumberInUnit}
-                        </div>
+                        {isLocked && (
+                          <Lock className="absolute bottom-1 right-1 w-3 h-3 text-slate-600" />
+                        )}
                         
-                        {/* Icon */}
-                        <div className={`text-2xl sm:text-4xl mb-2 sm:mb-3 ${isLocked ? 'grayscale opacity-50' : ''}`}>
-                          {getText(level.title, language).split(' ')[0]}
-                        </div>
-                        
-                        {/* Title */}
-                        <h3 className={`font-bold text-xs sm:text-lg mb-1 line-clamp-2 ${isLocked ? "text-slate-500" : "text-white"}`}>
-                          {getText(level.title, language).replace(/^[^\s]+\s/, '')}
-                        </h3>
-                        
-                        {/* Description */}
-                        <p className={`text-[10px] sm:text-sm mb-2 sm:mb-4 line-clamp-2 ${isLocked ? "text-slate-600" : "text-slate-400"}`}>
-                          {getText(level.description, language)}
-                        </p>
-                        
-                        {/* Footer */}
-                        <div className="flex items-center justify-between mt-auto">
-                          {isCompleted ? (
-                            <div className="flex items-center gap-1 sm:gap-2">
-                              <div className="flex gap-0.5">
-                                {[1, 2, 3].map((i) => (
-                                  <span key={i} className={`text-sm sm:text-xl ${i <= stars ? "text-amber-400 drop-shadow" : "text-slate-600"}`}>
-                                    ★
-                                  </span>
-                                ))}
-                              </div>
-                              {/* Achievement badges */}
-                              {completedLevels[level.id]?.isOptimal && (
-                                <div className="w-5 h-5 sm:w-6 sm:h-6 bg-amber-500/20 rounded-full flex items-center justify-center" title={t('optimalSolution')}>
-                                  <span className="text-[10px] sm:text-xs">⚡</span>
-                                </div>
-                              )}
-                            </div>
-                          ) : (
-                            <span className={`inline-flex items-center gap-1 px-2 py-0.5 sm:px-3 sm:py-1 rounded-full text-[10px] sm:text-sm font-bold ${isLocked ? 'bg-slate-700 text-slate-500' : 'bg-emerald-500/20 text-emerald-400'}`}>
-                              ⚡ {level.xpReward}
-                            </span>
-                          )}
-                          
-                          {!isLocked && !isCompleted && (
-                            <div className={`w-8 h-8 sm:w-10 sm:h-10 rounded-lg sm:rounded-xl bg-gradient-to-br ${unitForLevel.color} flex items-center justify-center shadow-lg group-hover:scale-110 group-hover:rotate-12 transition-all`}>
-                              <Play className="w-4 h-4 sm:w-5 sm:h-5 text-white ml-0.5" fill="white" />
-                            </div>
-                          )}
-                        </div>
-                        
-                        {/* Completed overlay effect */}
+                        {/* Completion badge */}
                         {isCompleted && (
-                          <div className="absolute top-4 right-4 flex items-center gap-1">
-                            {completedLevels[level.id]?.isOptimal && stars === 3 && (
-                              <div className="w-8 h-8 bg-amber-500 rounded-full flex items-center justify-center shadow-lg animate-pulse">
-                                <span className="text-white text-sm">🏆</span>
-                              </div>
-                            )}
-                            <div className="w-8 h-8 bg-emerald-500 rounded-full flex items-center justify-center shadow-lg">
-                              <span className="text-white text-sm">✓</span>
-                            </div>
-                          </div>
+                          <div className="absolute bottom-1 right-1 w-2 h-2 bg-emerald-500 rounded-full shadow-[0_0_6px_#10b981]" />
                         )}
                       </button>
                     );
@@ -2699,201 +3335,356 @@ export default function GamePage() {
     );
   }
 
-  // ==================== INTRO SCREEN (Two-Column) ====================
+  // ==================== MISSION BRIEFING SCREEN ====================
   if (viewState === 'intro') {
-    const intro = currentLevel.intro;
-    const unitIndex = units.findIndex(u => u.levels.includes(selectedLevel));
-    const unit = units[unitIndex] || units[0];
-    // Calculate the level number within the unit (1-based)
-    const levelNumberInUnit = unit.levels.indexOf(selectedLevel) + 1;
-    
     return (
-      <div className="flex h-screen bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900">
+      <div className="flex h-screen bg-[#0A1628] overflow-hidden">
         <UnifiedSidebar />
+        <CircuitMeshBackground />
         
-        <main className="flex-1 overflow-y-auto">
-          {/* Subtle background effects */}
-          <div className="fixed inset-0 overflow-hidden pointer-events-none">
-            <div className={`absolute top-20 right-20 w-96 h-96 bg-gradient-to-br ${unit.color} opacity-10 rounded-full blur-3xl`} />
-            <div className="absolute bottom-20 left-20 w-72 h-72 bg-blue-500/10 rounded-full blur-3xl" />
+        <main className="flex-1 relative overflow-hidden">
+          {/* Scanline overlay animation */}
+          <div className="absolute inset-0 pointer-events-none z-50 opacity-20">
+            <div className="absolute inset-0 bg-gradient-to-b from-transparent via-indigo-500/10 to-transparent h-24 animate-scan" 
+                 style={{ 
+                   animation: 'scan 4s linear infinite',
+                   background: 'linear-gradient(180deg, transparent 0%, rgba(99, 102, 241, 0.1) 50%, transparent 100%)'
+                 }} />
           </div>
           
-          <div className="relative z-10 min-h-screen p-6 lg:p-8">
-            {/* Back button */}
+          <div className="relative z-10 h-full flex items-center justify-center p-4 lg:p-8">
+            {/* Back button - floating */}
             <Button
               variant="ghost"
               onClick={handleBackToLevels}
-              className="text-white/60 hover:text-white mb-6 font-medium group"
+              className="absolute top-4 left-4 text-slate-400 hover:text-white font-medium group bg-slate-800/40 backdrop-blur-sm border border-slate-700/50 hover:border-slate-600"
             >
-              <ArrowLeft className="w-5 h-5 group-hover:-translate-x-1 transition-transform mr-2" />
-              Back to levels
+              <ArrowLeft className="w-4 h-4 group-hover:-translate-x-1 transition-transform mr-2" />
+              Back
             </Button>
             
-            {/* Main content - Two column layout */}
-            <div className="w-full">
-              {/* Header - Glassmorphism Style */}
-              <div className={`relative bg-gradient-to-br ${unit.color} rounded-3xl p-8 lg:p-10 mb-8 shadow-2xl border border-white/10 backdrop-blur-xl overflow-hidden`}>
-                {/* Subtle pattern overlay */}
-                <div className="absolute inset-0 bg-[url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNjAiIGhlaWdodD0iNjAiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+PGRlZnM+PHBhdHRlcm4gaWQ9ImdyaWQiIHdpZHRoPSI2MCIgaGVpZ2h0PSI2MCIgcGF0dGVyblVuaXRzPSJ1c2VyU3BhY2VPblVzZSI+PHBhdGggZD0iTSAxMCAwIEwgMCAwIDAgMTAiIGZpbGw9Im5vbmUiIHN0cm9rZT0id2hpdGUiIHN0cm9rZS1vcGFjaXR5PSIwLjA1IiBzdHJva2Utd2lkdGg9IjEiLz48L3BhdHRlcm4+PC9kZWZzPjxyZWN0IHdpZHRoPSIxMDAlIiBoZWlnaHQ9IjEwMCUiIGZpbGw9InVybCgjZ3JpZCkiLz48L3N2Zz4=')] opacity-30"></div>
-                <div className="relative z-10 flex items-center gap-5">
-                  <div className="w-20 h-20 lg:w-24 lg:h-24 bg-white/20 backdrop-blur-sm rounded-2xl flex items-center justify-center text-5xl lg:text-6xl shadow-lg border border-white/20">
-                    {unit.icon}
+            {/* The Hologram Frame - Mission Briefing Container */}
+            <motion.div 
+              initial={{ opacity: 0, scale: 0.95 }}
+              animate={{ opacity: 1, scale: 1 }}
+              transition={{ duration: 0.5 }}
+              className="w-full max-w-6xl mx-auto bg-indigo-950/40 backdrop-blur-2xl rounded-3xl border border-indigo-500/30 shadow-2xl shadow-indigo-500/20 overflow-hidden"
+            >
+              {/* Mission Header - Commander Badge */}
+              <div className="relative bg-gradient-to-r from-indigo-600/30 via-purple-600/30 to-indigo-600/30 px-6 py-4 border-b border-indigo-500/30">
+                <div className="flex items-center gap-4">
+                  {/* Sproutly Bot SVG Icon */}
+                  <div className="w-14 h-14 bg-indigo-500/20 backdrop-blur-sm rounded-xl flex items-center justify-center border border-indigo-400/30 shadow-lg">
+                    <i className="fi-rr-user-robot text-3xl text-indigo-300" />
                   </div>
                   <div className="flex-1">
-                    <p className="text-white/80 text-sm font-medium flex items-center gap-2">
-                      {t('levels')} {levelNumberInUnit}
-                      <ChevronRight className="w-4 h-4" />
-                      {unit.name}
+                    <p className="text-indigo-300 text-xs font-bold uppercase tracking-wider mb-1 flex items-center gap-2">
+                      <span className="inline-block w-2 h-2 bg-emerald-400 rounded-full animate-pulse" />
+                      Mission Intel: Level {levelNumberInUnit}
                     </p>
-                    <h1 className="text-2xl lg:text-4xl font-black text-white">{getText(currentLevel.title, language).replace(/^[^\s]+\s/, '')}</h1>
+                    <h1 className="text-2xl lg:text-3xl font-black text-white tracking-tight">
+                      {getText(currentLevel.title, language).toUpperCase()}
+                    </h1>
                   </div>
-                  <div className="hidden lg:flex items-center gap-2 bg-white/20 backdrop-blur px-4 py-2 rounded-xl">
-                    <Zap className="w-5 h-5 text-emerald-400" />
-                    <span className="text-white font-bold">{currentLevel.xpReward} XP</span>
-                  </div>
-                </div>
-                <p className="text-white/90 mt-4 text-lg max-w-2xl">{getText(currentLevel.description, language)}</p>
-              </div>
-              
-              {/* Two column content */}
-              <div className="grid lg:grid-cols-5 gap-8">
-                {/* Left Column: Instructions (3/5 width) */}
-                <div className="lg:col-span-3 space-y-6">
-                  {/* Concept Card - Enhanced Glassmorphism */}
-                  <div className="group bg-slate-800/60 backdrop-blur-xl rounded-3xl p-8 shadow-2xl border border-slate-700/40 hover:border-slate-600/60 hover:shadow-3xl hover:shadow-blue-500/10 transform hover:scale-[1.01] hover:-translate-y-1 transition-all duration-300">
-                    <div className="flex items-center gap-4 mb-6">
-                      <div className={`w-16 h-16 rounded-2xl bg-gradient-to-br ${unit.color} flex items-center justify-center shadow-lg group-hover:shadow-xl group-hover:scale-110 transition-all duration-300 border border-white/10`}>
-                        <Lightbulb className="w-8 h-8 text-white" />
-                      </div>
-                      <div>
-                        <p className="text-slate-400 text-xs font-semibold uppercase tracking-wider mb-1">{t('example').replace(':', '')}</p>
-                        <h2 className="text-2xl font-bold text-white">{getText(intro.concept, language)}</h2>
-                      </div>
+                  <div className="bg-indigo-500/20 backdrop-blur-sm px-4 py-2 rounded-xl border border-indigo-400/30">
+                    <div className="text-emerald-400 font-bold flex items-center gap-2">
+                      <Zap className="w-5 h-5" />
+                      <span>{currentLevel.xpReward} XP</span>
                     </div>
-                    <p className="text-slate-300 leading-relaxed text-base">{getText(intro.why, language)}</p>
-                  </div>
-                  
-                  {/* Divider */}
-                  <div className="flex items-center gap-4 px-4">
-                    <div className="flex-1 h-px bg-gradient-to-r from-transparent via-slate-600 to-transparent" />
-                    <span className="text-slate-500 text-sm">📚</span>
-                    <div className="flex-1 h-px bg-gradient-to-r from-transparent via-slate-600 to-transparent" />
-                  </div>
-                  
-                  {/* How It Works Card - Enhanced with gradient pills */}
-                  <div className="group bg-slate-800/60 backdrop-blur-xl rounded-3xl p-8 shadow-2xl border border-slate-700/40 hover:border-slate-600/60 hover:shadow-3xl hover:shadow-purple-500/10 transform hover:scale-[1.01] hover:-translate-y-1 transition-all duration-300">
-                    <div className="flex items-center gap-4 mb-6">
-                      <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-blue-500 to-purple-600 flex items-center justify-center shadow-lg group-hover:shadow-xl group-hover:scale-110 transition-all duration-300 border border-white/10">
-                        <BookOpen className="w-8 h-8 text-white" />
-                      </div>
-                      <h2 className="text-2xl font-bold text-white">{t('howItWorks')}</h2>
-                    </div>
-                    <div className="space-y-3">
-                      {intro.howItWorks.map((item, i) => (
-                        <div key={i} className="group/item flex items-start gap-4 bg-gradient-to-r from-slate-700/40 to-slate-700/20 backdrop-blur-sm rounded-2xl p-5 hover:from-slate-700/60 hover:to-slate-700/40 hover:shadow-lg transition-all duration-200 border border-slate-600/20 hover:border-slate-500/40">
-                          <span className={`w-11 h-11 bg-gradient-to-br ${unit.color} text-white rounded-xl flex items-center justify-center text-base font-bold shrink-0 shadow-md group-hover/item:shadow-lg group-hover/item:scale-110 transition-all duration-200 border border-white/20`}>
-                            {i + 1}
-                          </span>
-                          <span className="text-slate-200 text-base leading-relaxed pt-2">{getText(item, language)}</span>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                  
-                  {/* Divider */}
-                  <div className="flex items-center gap-4 px-4">
-                    <div className="flex-1 h-px bg-gradient-to-r from-transparent via-slate-600 to-transparent" />
-                    <span className="text-slate-500 text-sm">💻</span>
-                    <div className="flex-1 h-px bg-gradient-to-r from-transparent via-slate-600 to-transparent" />
-                  </div>
-                  
-                  {/* Example Code Card - Monaco-inspired styling */}
-                  <div className="group bg-slate-800/60 backdrop-blur-xl rounded-3xl p-8 shadow-2xl border border-slate-700/40 hover:border-slate-600/60 hover:shadow-3xl hover:shadow-emerald-500/10 transform hover:scale-[1.01] hover:-translate-y-1 transition-all duration-300">
-                    <div className="flex items-center gap-4 mb-6">
-                      <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-purple-500 to-pink-600 flex items-center justify-center shadow-lg group-hover:shadow-xl group-hover:scale-110 transition-all duration-300 border border-white/10">
-                        <Code className="w-8 h-8 text-white" />
-                      </div>
-                      <h2 className="text-2xl font-bold text-white">{t('example')}</h2>
-                    </div>
-                    <pre className="bg-slate-950/80 backdrop-blur-sm rounded-2xl p-6 text-sm lg:text-base font-mono text-emerald-400 overflow-x-auto border border-emerald-500/20 shadow-inner">
-                      {getText(intro.example, language)}
-                    </pre>
                   </div>
                 </div>
                 
-                {/* Right Column: Preview & Mission (2/5 width) */}
-                <div className="lg:col-span-2 space-y-6">
-                  {/* Animated Preview - Polished card */}
-                  <div className="bg-slate-800/60 backdrop-blur-xl rounded-3xl overflow-hidden shadow-2xl border border-slate-700/40 hover:border-slate-600/60 hover:shadow-3xl transition-all duration-300">
-                    <AnimatedGridPreview grid={currentLevel.grid} level={currentLevel} />
+                {/* Mission Status Badge */}
+                <div className="mt-3 flex items-center gap-3">
+                  <span className="text-indigo-200 text-sm">{getText(intro.concept, language)}</span>
+                  <div className="h-1 flex-1 bg-indigo-900/50 rounded-full overflow-hidden">
+                    <motion.div 
+                      initial={{ width: 0 }}
+                      animate={{ width: `${((selectedStep + 1) / stepData.length) * 100}%` }}
+                      className="h-full bg-gradient-to-r from-indigo-500 to-purple-500"
+                      transition={{ duration: 0.5 }}
+                    />
                   </div>
-                  
-                  {/* Mission Card - Enhanced glassmorphism */}
-                  <div className={`relative bg-gradient-to-br ${unit.color} rounded-3xl p-8 shadow-2xl border border-white/10 backdrop-blur-sm transform hover:scale-[1.01] hover:-translate-y-1 transition-all duration-300 overflow-hidden`}>
-                    {/* Subtle overlay */}
-                    <div className="absolute inset-0 bg-[url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNjAiIGhlaWdodD0iNjAiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+PGRlZnM+PHBhdHRlcm4gaWQ9ImdyaWQiIHdpZHRoPSI2MCIgaGVpZ2h0PSI2MCIgcGF0dGVyblVuaXRzPSJ1c2VyU3BhY2VPblVzZSI+PHBhdGggZD0iTSAxMCAwIEwgMCAwIDAgMTAiIGZpbGw9Im5vbmUiIHN0cm9rZT0id2hpdGUiIHN0cm9rZS1vcGFjaXR5PSIwLjA1IiBzdHJva2Utd2lkdGg9IjEiLz48L3BhdHRlcm4+PC9kZWZzPjxyZWN0IHdpZHRoPSIxMDAlIiBoZWlnaHQ9IjEwMCUiIGZpbGw9InVybCgjZ3JpZCkiLz48L3N2Zz4=')] opacity-20"></div>
-                  <div className="relative z-10">
-                    <div className="flex items-center gap-4 mb-5">
-                      <div className="w-14 h-14 rounded-2xl bg-white/20 backdrop-blur flex items-center justify-center shadow-lg">
-                        <Target className="w-7 h-7 text-white" />
-                      </div>
-                      <h2 className="text-2xl font-bold text-white">{t('yourGoal')}</h2>
-                    </div>
-                    <p className="text-white/90 text-lg leading-relaxed mb-5">
-                      {getText(currentLevel.steps[0].instruction, language)}
-                    </p>
-                    
-                    {/* Achievement Challenge - Polished badge style */}
-                    {currentLevel.optimalMoves && (
-                      <div className="bg-white/15 backdrop-blur-sm rounded-xl p-4 mb-5 border border-white/20 shadow-lg hover:bg-white/20 transition-colors">
-                        <div className="flex items-center gap-2 text-amber-200 text-sm font-bold mb-2">
-                          <Award className="w-5 h-5" />
-                          <span>{t('achievementUnlocked')}</span>
-                        </div>
-                        <p className="text-white/90 text-sm">
-                          🎯 {t('optimalMoves')}: <span className="font-bold text-amber-200">{currentLevel.optimalMoves}</span> {language === 'en' ? 'moves' : language === 'vi' ? 'bước' : 'ruchów'}
-                        </p>
-                        <p className="text-white/70 text-xs mt-1">
-                          {language === 'en' ? 'Complete in optimal moves + get 3 stars for bonus XP!' : 
-                           language === 'vi' ? 'Hoàn thành với số bước tối ưu + 3 sao để nhận XP thưởng!' :
-                           'Ukończ optymalnie + zdobądź 3 gwiazdki po bonus XP!'}
-                        </p>
-                      </div>
-                    )}
-                    
-                    <div className="flex items-center gap-2 text-white/80 text-sm lg:hidden mb-4 bg-white/15 backdrop-blur-sm rounded-xl p-3 border border-white/20">
-                      <Zap className="w-5 h-5 text-emerald-300" />
-                      Complete to earn <span className="font-bold text-emerald-300">{currentLevel.xpReward} XP</span>
-                    </div>
-                  </div>
-                  </div>
-                  
-                  {/* Start Button - Enhanced with modern styling */}
-                  <Button
-                    onClick={handleStartGame}
-                    variant="gradient"
-                    size="lg"
-                    className="w-full py-7 text-white font-bold text-xl rounded-3xl group hover:scale-[1.03] hover:shadow-2xl hover:shadow-emerald-500/40 shadow-xl bg-gradient-to-r from-emerald-500 via-teal-500 to-cyan-500 hover:from-emerald-600 hover:via-teal-600 hover:to-cyan-600 border border-white/20 backdrop-blur-sm transition-all duration-300"
-                  >
-                    <div className="w-14 h-14 rounded-2xl bg-white/25 backdrop-blur-sm flex items-center justify-center group-hover:scale-110 group-hover:rotate-6 transition-all duration-300 shadow-lg border border-white/30 mr-3">
-                      <Play className="w-7 h-7 text-white ml-0.5" fill="white" />
-                    </div>
-                    <span className="tracking-wide">Let&apos;s Go!</span>
-                  </Button>
+                  <span className="text-indigo-400 text-xs font-bold">{selectedStep + 1}/{stepData.length}</span>
                 </div>
               </div>
-            </div>
+              
+              {/* Dual-Pane Layout */}
+              <div className="grid lg:grid-cols-5 min-h-[60vh]">
+                {/* LEFT PANE: Command Console (Step Navigator) */}
+                <div className="lg:col-span-2 border-r border-indigo-500/20 bg-slate-900/30 p-6 overflow-y-auto">
+                  <h2 className="text-indigo-300 text-sm font-bold uppercase tracking-wider mb-4 flex items-center gap-2">
+                    <Terminal className="w-4 h-4" />
+                    Mission Phases
+                  </h2>
+                  
+                  <div className="space-y-3">
+                    {stepData.map((step, index) => {
+                      const Icon = step.icon;
+                      const isActive = selectedStep === index;
+                      const isCompleted = selectedStep > index;
+                      
+                      return (
+                        <motion.button
+                          key={step.id}
+                          onClick={() => setSelectedStep(index)}
+                          whileHover={{ scale: 1.02, x: 4 }}
+                          whileTap={{ scale: 0.98 }}
+                          className={`w-full text-left p-4 rounded-xl border transition-all duration-300 ${
+                            isActive 
+                              ? 'bg-indigo-500/20 border-indigo-400/50 shadow-lg shadow-indigo-500/20' 
+                              : isCompleted
+                              ? 'bg-emerald-500/10 border-emerald-500/30 hover:border-emerald-500/50'
+                              : 'bg-slate-800/40 border-slate-700/30 hover:border-slate-600/50'
+                          }`}
+                        >
+                          <div className="flex items-center gap-3">
+                            {/* Status Icon */}
+                            <div className={`w-10 h-10 rounded-lg flex items-center justify-center transition-all ${
+                              isActive 
+                                ? 'bg-indigo-500/30 border border-indigo-400/50' 
+                                : isCompleted
+                                ? 'bg-emerald-500/20 border border-emerald-500/30'
+                                : 'bg-slate-700/50 border border-slate-600/30'
+                            }`}>
+                              {isCompleted ? (
+                                <Check className="w-5 h-5 text-emerald-400" />
+                              ) : (
+                                <Icon className={`w-5 h-5 ${isActive ? 'text-indigo-300' : 'text-slate-400'}`} />
+                              )}
+                            </div>
+                            
+                            {/* Step Info */}
+                            <div className="flex-1">
+                              <p className={`text-xs font-bold uppercase tracking-wider mb-1 ${
+                                isActive ? 'text-indigo-300' : isCompleted ? 'text-emerald-300' : 'text-slate-500'
+                              }`}>
+                                Phase {index + 1}
+                              </p>
+                              <p className={`text-sm font-bold ${
+                                isActive ? 'text-white' : isCompleted ? 'text-emerald-100' : 'text-slate-300'
+                              }`}>
+                                {step.title}
+                              </p>
+                            </div>
+                            
+                            {/* Active Indicator */}
+                            {isActive && (
+                              <motion.div 
+                                layoutId="activeIndicator"
+                                className="w-2 h-2 bg-indigo-400 rounded-full"
+                                initial={false}
+                                transition={{ type: "spring", stiffness: 300, damping: 30 }}
+                              />
+                            )}
+                          </div>
+                        </motion.button>
+                      );
+                    })}
+                  </div>
+                  
+                  {/* Optimal Challenge Badge */}
+                  {currentLevel.optimalMoves && (
+                    <motion.div 
+                      initial={{ opacity: 0, y: 20 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={{ delay: 0.5 }}
+                      className="mt-6 bg-gradient-to-br from-amber-500/10 to-orange-500/10 border border-amber-500/30 rounded-xl p-4"
+                    >
+                      <div className="flex items-center gap-2 text-amber-300 text-xs font-bold uppercase tracking-wider mb-2">
+                        <Award className="w-4 h-4" />
+                        Elite Challenge
+                      </div>
+                      <p className="text-slate-200 text-sm">
+                        Optimal: <span className="text-amber-300 font-bold">{currentLevel.optimalMoves}</span> moves
+                      </p>
+                      <p className="text-slate-400 text-xs mt-1">
+                        Complete with 3 stars for bonus XP!
+                      </p>
+                    </motion.div>
+                  )}
+                </div>
+                
+                {/* RIGHT PANE: Visual Intel (Dynamic Content) */}
+                <div className="lg:col-span-3 bg-slate-900/20 p-6 overflow-y-auto">
+                  <AnimatePresence mode="wait">
+                    <motion.div
+                      key={selectedStep}
+                      initial={{ opacity: 0, x: 20 }}
+                      animate={{ opacity: 1, x: 0 }}
+                      exit={{ opacity: 0, x: -20 }}
+                      transition={{ duration: 0.3 }}
+                      className="h-full"
+                    >
+                      {/* Step 0: Mission Overview */}
+                      {selectedStep === 0 && (
+                        <div className="space-y-6">
+                          <div className="flex items-center gap-3 mb-4">
+                            <Target className="w-8 h-8 text-indigo-400" />
+                            <h2 className="text-2xl font-bold text-white">Mission Overview</h2>
+                          </div>
+                          
+                          <div className="bg-indigo-500/10 border border-indigo-500/30 rounded-2xl p-6 backdrop-blur-sm">
+                            <p className="text-slate-200 text-lg leading-relaxed">
+                              {getText(intro.why, language)}
+                            </p>
+                          </div>
+                          
+                          <div className="bg-slate-800/40 border border-slate-700/50 rounded-2xl p-6">
+                            <h3 className="text-indigo-300 font-bold mb-3 flex items-center gap-2">
+                              <Flag className="w-5 h-5" />
+                              Primary Objective
+                            </h3>
+                            <p className="text-slate-300 leading-relaxed">
+                              {getText(currentLevel.steps[0].instruction, language)}
+                            </p>
+                          </div>
+                        </div>
+                      )}
+                      
+                      {/* Step 1: Tactical Intel */}
+                      {selectedStep === 1 && (
+                        <div className="space-y-4">
+                          <div className="flex items-center gap-3 mb-4">
+                            <Shield className="w-8 h-8 text-purple-400" />
+                            <h2 className="text-2xl font-bold text-white">Tactical Intel</h2>
+                          </div>
+                          
+                          {intro.howItWorks.map((item, i) => (
+                            <motion.div
+                              key={i}
+                              initial={{ opacity: 0, y: 20 }}
+                              animate={{ opacity: 1, y: 0 }}
+                              transition={{ delay: i * 0.1 }}
+                              className="bg-slate-800/40 border border-slate-700/50 rounded-xl p-5 hover:border-purple-500/50 hover:bg-slate-800/60 transition-all group"
+                            >
+                              <div className="flex items-start gap-4">
+                                <div className="w-10 h-10 bg-gradient-to-br from-purple-500 to-indigo-600 rounded-lg flex items-center justify-center text-white font-bold shrink-0 shadow-lg group-hover:scale-110 transition-transform">
+                                  {i + 1}
+                                </div>
+                                <p className="text-slate-200 leading-relaxed pt-1.5">
+                                  {getText(item, language)}
+                                </p>
+                              </div>
+                            </motion.div>
+                          ))}
+                        </div>
+                      )}
+                      
+                      {/* Step 2: Command Reference */}
+                      {selectedStep === 2 && (
+                        <div className="space-y-6">
+                          <div className="flex items-center gap-3 mb-4">
+                            <Terminal className="w-8 h-8 text-emerald-400" />
+                            <h2 className="text-2xl font-bold text-white">Command Reference</h2>
+                          </div>
+                          
+                          <div className="bg-slate-950/80 border border-emerald-500/30 rounded-2xl p-6 backdrop-blur-sm overflow-x-auto">
+                            <pre className="text-emerald-400 font-mono text-sm leading-relaxed">
+                              {getText(intro.example, language)}
+                            </pre>
+                          </div>
+                          
+                          <div className="grid grid-cols-2 gap-3">
+                            {currentLevel.availableCommands.slice(0, 4).map((cmd, i) => (
+                              <motion.div
+                                key={i}
+                                initial={{ opacity: 0, scale: 0.9 }}
+                                animate={{ opacity: 1, scale: 1 }}
+                                transition={{ delay: i * 0.1 }}
+                                className="bg-slate-800/40 border border-slate-700/50 rounded-xl p-4 hover:border-emerald-500/50 transition-all"
+                              >
+                                <code className="text-emerald-400 font-mono text-sm font-bold">
+                                  {cmd}
+                                </code>
+                              </motion.div>
+                            ))}
+                          </div>
+                        </div>
+                      )}
+                      
+                      {/* Step 3: Field Preview */}
+                      {selectedStep === 3 && (
+                        <div className="space-y-4">
+                          <div className="flex items-center gap-3 mb-4">
+                            <Eye className="w-8 h-8 text-cyan-400" />
+                            <h2 className="text-2xl font-bold text-white">Field Preview</h2>
+                          </div>
+                          
+                          <div className="bg-slate-800/40 border border-cyan-500/30 rounded-2xl overflow-hidden">
+                            <AnimatedGridPreview grid={currentLevel.grid} level={currentLevel} />
+                          </div>
+                        </div>
+                      )}
+                    </motion.div>
+                  </AnimatePresence>
+                </div>
+              </div>
+              
+              {/* Bottom Action Bar */}
+              <div className="border-t border-indigo-500/20 bg-slate-900/40 px-6 py-4 flex items-center justify-between">
+                {/* Navigation Buttons */}
+                <div className="flex items-center gap-2">
+                  <Button
+                    onClick={() => setSelectedStep(Math.max(0, selectedStep - 1))}
+                    disabled={selectedStep === 0}
+                    variant="ghost"
+                    className="text-slate-400 hover:text-white disabled:opacity-30 disabled:cursor-not-allowed"
+                  >
+                    <ChevronLeft className="w-5 h-5 mr-1" />
+                    Previous
+                  </Button>
+                  
+                  {selectedStep < stepData.length - 1 ? (
+                    <Button
+                      onClick={() => setSelectedStep(Math.min(stepData.length - 1, selectedStep + 1))}
+                      className="bg-indigo-600/80 hover:bg-indigo-500 text-white border-indigo-500/50"
+                    >
+                      Next
+                      <ChevronRight className="w-5 h-5 ml-1" />
+                    </Button>
+                  ) : null}
+                </div>
+                
+                {/* INITIATE MISSION Button - Shimmer Effect */}
+                <motion.button
+                  onClick={handleStartGame}
+                  whileHover={{ scale: 1.05 }}
+                  whileTap={{ scale: 0.95 }}
+                  className="relative px-8 py-4 bg-gradient-to-r from-emerald-500 via-teal-500 to-cyan-500 text-white font-black text-lg rounded-2xl shadow-2xl shadow-emerald-500/40 border border-emerald-400/30 overflow-hidden group"
+                >
+                  {/* Shimmer overlay */}
+                  <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/30 to-transparent -translate-x-full group-hover:translate-x-full transition-transform duration-1000" />
+                  
+                  <div className="relative flex items-center gap-3">
+                    <Play className="w-6 h-6" fill="white" />
+                    <span>INITIATE MISSION</span>
+                  </div>
+                </motion.button>
+              </div>
+            </motion.div>
           </div>
         </main>
+        
+        <style jsx>{`
+          @keyframes scan {
+            0% {
+              transform: translateY(-100%);
+            }
+            100% {
+              transform: translateY(100vh);
+            }
+          }
+          .animate-scan {
+            animation: scan 4s linear infinite;
+          }
+        `}</style>
       </div>
     );
   }
 
   // ==================== GAME SCREEN ====================
-  const unitIndex = units.findIndex(u => u.levels.includes(selectedLevel));
-  const unit = units[unitIndex] || units[0];
-  // Calculate the level number within the unit (1-based)
-  const levelNumberInUnit = unit.levels.indexOf(selectedLevel) + 1;
+  const unit = unitForSelected;
   
   return (
     <div className="flex min-h-screen bg-slate-900">
@@ -2919,7 +3710,7 @@ export default function GamePage() {
           
           <div className="text-center flex-1 mx-2">
             <div className="flex items-center gap-1.5 sm:gap-2 justify-center">
-              <span className="text-xl sm:text-2xl">{unit.icon}</span>
+              <i className={`${unit.iconClass} text-xl sm:text-2xl`} />
               <div>
                 <p className="text-white/70 text-[10px] sm:text-xs font-medium">{t('levels')} {levelNumberInUnit}</p>
                 <h1 className="text-white font-bold text-sm sm:text-base truncate max-w-[150px] sm:max-w-none">{getText(currentLevel.title, language).replace(/^[^\s]+\s/, '')}</h1>
@@ -2929,7 +3720,7 @@ export default function GamePage() {
           
           <div className="bg-white/10 px-2 sm:px-4 py-1.5 sm:py-2 rounded-lg sm:rounded-xl">
             <span className="text-emerald-400 font-bold flex items-center gap-1 text-sm sm:text-base">
-              ⚡ {currentLevel.xpReward} XP
+              <Zap className="w-4 h-4" /> {currentLevel.xpReward} XP
             </span>
           </div>
         </div>

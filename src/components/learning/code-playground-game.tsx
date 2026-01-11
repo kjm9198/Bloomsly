@@ -1,6 +1,8 @@
 "use client";
 
 import { useState, useCallback, useEffect, useRef } from "react";
+import { motion, AnimatePresence, useMotionValue, useTransform } from "framer-motion";
+import { Button } from "@/components/ui/button";
 import {
   Play,
   RotateCcw,
@@ -19,6 +21,58 @@ import {
   Sparkles,
   X,
 } from "lucide-react";
+
+// ============================================
+// 3D Spatial Game Board Wrapper
+// ============================================
+
+interface GameBoardSpatialProps {
+  children: React.ReactNode;
+}
+
+const GameBoardSpatial = ({ children }: GameBoardSpatialProps) => {
+  const x = useMotionValue(0);
+  const y = useMotionValue(0);
+
+  // Maps mouse position to a subtle rotation (-5 to 5 degrees)
+  const rotateX = useTransform(y, [-100, 100], [5, -5]);
+  const rotateY = useTransform(x, [-100, 100], [-5, 5]);
+
+  function handleMouse(event: React.MouseEvent<HTMLDivElement>) {
+    const rect = event.currentTarget.getBoundingClientRect();
+    x.set(event.clientX - rect.left - rect.width / 2);
+    y.set(event.clientY - rect.top - rect.height / 2);
+  }
+
+  return (
+    <div className="w-full h-full flex items-center justify-center" style={{ perspective: '1000px' }}>
+      <motion.div
+        style={{ rotateX, rotateY }}
+        onMouseMove={handleMouse}
+        onMouseLeave={() => { x.set(0); y.set(0); }}
+        className="relative bg-white/5 backdrop-blur-2xl border border-white/20 rounded-2xl p-4 shadow-[0_20px_50px_rgba(0,0,0,0.5)] max-w-[300px] sm:max-w-[420px]"
+      >
+        {/* Circuit texture background */}
+        <div className="absolute inset-0 pointer-events-none rounded-2xl z-0" style={{
+          backgroundImage: 'radial-gradient(#6366f1 0.5px, transparent 0.5px)',
+          backgroundSize: '20px 20px',
+          opacity: 0.05
+        }} />
+        
+        {/* Subtle Scan-line Overlay */}
+        <div className="absolute inset-0 pointer-events-none rounded-2xl overflow-hidden opacity-10" style={{
+          background: 'linear-gradient(rgba(18,16,16,0) 50%, rgba(0,0,0,0.25) 50%), linear-gradient(90deg, rgba(255,0,0,0.06), rgba(0,255,0,0.02), rgba(0,0,255,0.06))',
+          backgroundSize: '100% 2px, 3px 100%'
+        }} />
+        
+        {/* Game Grid */}
+        <div className="relative z-10">
+          {children}
+        </div>
+      </motion.div>
+    </div>
+  );
+};
 
 // ============================================
 // Types
@@ -92,6 +146,91 @@ interface CharacterState {
 // ============================================
 // Character Sprites
 // ============================================
+
+// 2026 Sproutly Bot SVG Component with Directional Indicator
+const SproutlyBotSVG = ({ className = "", crashed = false, direction = "right" }: { className?: string; crashed?: boolean; direction?: Direction }) => {
+  // Direction arrow coordinates
+  const directionArrows = {
+    up: "M50 15 L45 25 L55 25 Z",
+    down: "M50 85 L45 75 L55 75 Z",
+    left: "M15 50 L25 45 L25 55 Z",
+    right: "M85 50 L75 45 L75 55 Z"
+  };
+
+  return (
+    <svg width="100%" height="100%" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg" className={className}>
+      <circle cx="50" cy="50" r="45" fill="url(#bot_glow)" fillOpacity="0.3"/>
+      
+      {/* Directional Arrow Indicator */}
+      <path d={directionArrows[direction]} fill="#06b6d4" stroke="#fff" strokeWidth="1.5">
+        <animate attributeName="opacity" values="0.6;1;0.6" dur="1.5s" repeatCount="indefinite" />
+      </path>
+      
+      <rect x="25" y="30" width="50" height="45" rx="12" fill="#1e1b4b" stroke="#6366f1" strokeWidth="2"/>
+      <rect x="32" y="37" width="36" height="25" rx="6" fill="#0f172a"/>
+      <circle cx="42" cy="48" r="4" fill={crashed ? "#ef4444" : "#8b5cf6"}>
+        {!crashed && <animate attributeName="opacity" values="1;0.5;1" dur="2s" repeatCount="indefinite" />}
+      </circle>
+      <circle cx="58" cy="48" r="4" fill={crashed ? "#ef4444" : "#8b5cf6"}>
+        {!crashed && <animate attributeName="opacity" values="1;0.5;1" dur="2s" repeatCount="indefinite" />}
+      </circle>
+      <path d="M40 30L35 20M60 30L65 20" stroke="#6366f1" strokeWidth="3" strokeLinecap="round"/>
+      <circle cx="35" cy="18" r="3" fill="#8b5cf6"/>
+      <circle cx="65" cy="18" r="3" fill="#8b5cf6"/>
+      <rect x="42" y="75" width="16" height="5" rx="2" fill="#4338ca"/>
+      <defs>
+        <radialGradient id="bot_glow" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(50 50) rotate(90) scale(45)">
+          <stop stopColor="#8b5cf6"/>
+          <stop offset="1" stopColor="#8b5cf6" stopOpacity="0"/>
+        </radialGradient>
+      </defs>
+    </svg>
+  );
+};
+
+// 3D Data Portal SVG for goal
+const DataPortalSVG = ({ className = "" }: { className?: string }) => (
+  <svg width="100%" height="100%" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg" className={className}>
+    <circle cx="50" cy="50" r="40" fill="none" stroke="#8b5cf6" strokeWidth="4" strokeDasharray="10 5">
+      <animateTransform attributeName="transform" type="rotate" from="0 50 50" to="360 50 50" dur="4s" repeatCount="indefinite" />
+    </circle>
+    <circle cx="50" cy="50" r="30" fill="none" stroke="#6366f1" strokeWidth="2" strokeDasharray="5 5">
+      <animateTransform attributeName="transform" type="rotate" from="360 50 50" to="0 50 50" dur="2s" repeatCount="indefinite" />
+    </circle>
+    <circle cx="50" cy="50" r="20" fill="#6366f1" fillOpacity="0.2">
+      <animate attributeName="r" values="15;22;15" dur="1s" repeatCount="indefinite" />
+    </circle>
+  </svg>
+);
+
+// Neural Wall (Obstacle) - Spatial Glass
+const NeuralWall = ({ className = "" }: { className?: string }) => (
+  <svg viewBox="0 0 100 100" className={`w-full h-full ${className}`} style={{ filter: 'drop-shadow(0 0 15px rgba(99,102,241,0.5))' }}>
+    <defs>
+      <linearGradient id="wallGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stopColor="#8b5cf6" stopOpacity="0.8" />
+        <stop offset="100%" stopColor="#6366f1" stopOpacity="0.3" />
+      </linearGradient>
+    </defs>
+    <rect x="10" y="10" width="80" height="80" rx="12" fill="url(#wallGrad)" stroke="white" strokeWidth="0.5" strokeOpacity="0.4" />
+    <path d="M30 30 L70 70 M30 70 L70 30" stroke="white" strokeWidth="1" strokeOpacity="0.2" />
+    <circle cx="50" cy="50" r="5" fill="#6366f1">
+      <animate attributeName="opacity" values="0.3;1;0.3" dur="2s" repeatCount="indefinite" />
+    </circle>
+  </svg>
+);
+
+// Data Shard (Collectible) - 3D Diamond
+const DataShard = ({ className = "" }: { className?: string }) => (
+  <svg viewBox="0 0 100 100" className={`w-full h-full ${className}`}>
+    <path d="M50 5 L85 50 L50 95 L15 50 Z" fill="#6366f1" fillOpacity="0.6" stroke="#fff" strokeWidth="2" />
+    <path d="M50 5 L50 95 M15 50 L85 50" stroke="white" strokeWidth="1" strokeOpacity="0.5" />
+    <circle cx="50" cy="50" r="10" fill="white">
+      <animate attributeName="r" values="8;12;8" dur="1.5s" repeatCount="indefinite" />
+      <animate attributeName="opacity" values="0.4;0.8;0.4" dur="1.5s" repeatCount="indefinite" />
+    </circle>
+  </svg>
+);
 
 const CHARACTER_EMOJIS: Record<string, { up: string; down: string; left: string; right: string; celebrate: string }> = {
   robot: { up: "🤖", down: "🤖", left: "🤖", right: "🤖", celebrate: "🎉" },
@@ -552,24 +691,24 @@ export function CodePlaygroundGame({
     let bgClass = themeColors.cell;
 
     if (obstacle) {
-      bgClass = "bg-slate-700/80";
+      bgClass = "bg-transparent";
       cellContent = (
-        <span className="text-xl sm:text-2xl transform hover:scale-110 transition-transform">
-          {OBSTACLE_VISUALS[obstacle.type] || "🚧"}
-        </span>
+        <div className="absolute inset-0 p-1">
+          <NeuralWall />
+        </div>
       );
     } else if (goal && !isCharacter) {
-      bgClass = "bg-yellow-500/20";
+      bgClass = "bg-purple-500/5";
       cellContent = (
-        <span className={`text-xl sm:text-2xl animate-pulse transform hover:scale-110 transition-transform`}>
-          {GOAL_VISUALS[goal.type] || "🎯"}
-        </span>
+        <div className="absolute inset-0 p-2">
+          <DataPortalSVG />
+        </div>
       );
     } else if (collectible && !isCollected) {
       cellContent = (
-        <span className="text-lg sm:text-xl animate-bounce">
-          {COLLECTIBLE_VISUALS[collectible.type] || "⭐"}
-        </span>
+        <div className="absolute inset-0 p-2 animate-bounce">
+          <DataShard />
+        </div>
       );
     } else if (decoration) {
       cellContent = (
@@ -586,39 +725,47 @@ export function CodePlaygroundGame({
       };
 
       cellContent = (
-        <div
-          className={`
-            w-10 h-10 sm:w-12 sm:h-12 rounded-full flex items-center justify-center
-            transition-all duration-300 transform
-            ${characterState.crashed
-              ? "bg-red-500 animate-shake"
-              : characterState.goalReached
-              ? "bg-yellow-500 animate-bounce"
-              : characterState.currentAnimation === "walking"
-              ? "bg-blue-500 animate-pulse"
-              : "bg-blue-500"
-            }
-            ${directionRotation[characterState.direction]}
-            shadow-lg
-          `}
+        <motion.div
+          className="absolute inset-0 flex items-center justify-center p-1"
+          initial={{ scale: 0 }}
+          animate={{ 
+            scale: characterState.crashed ? [1, 1.2, 0.9, 1] : 1,
+            rotate: characterState.currentAnimation === "celebrating" ? [0, -10, 10, -10, 10, 0] : 0
+          }}
+          transition={{ 
+            type: "spring", 
+            stiffness: characterState.crashed ? 200 : 100,
+            damping: 12
+          }}
         >
-          <span className="text-2xl sm:text-3xl transform -rotate-inherit">
-            {characterState.crashed 
-              ? "😵" 
-              : characterState.goalReached 
-              ? characterEmoji.celebrate 
-              : characterEmoji[characterState.direction]}
-          </span>
-        </div>
+          {characterSprite === "robot" ? (
+            <SproutlyBotSVG 
+              crashed={characterState.crashed} 
+              direction={characterState.direction}
+              className="drop-shadow-lg" 
+            />
+          ) : (
+            <span className="text-2xl sm:text-3xl">
+              {characterState.crashed 
+                ? "😵" 
+                : characterState.goalReached 
+                ? characterEmoji.celebrate 
+                : characterEmoji[characterState.direction]}
+            </span>
+          )}
+        </motion.div>
       );
     }
 
     return (
-      <div
+      <motion.div
         key={`${x}-${y}`}
+        initial={{ opacity: 0, scale: 0.8 }}
+        animate={{ opacity: 1, scale: 1 }}
+        transition={{ delay: (x + y) * 0.02 }}
         className={`
           w-12 h-12 sm:w-14 sm:h-14 flex items-center justify-center
-          border ${themeColors.border} ${bgClass}
+          border border-indigo-500/10 ${bgClass}
           transition-all duration-200 relative
           ${isCharacter ? "z-10" : ""}
         `}
@@ -626,14 +773,14 @@ export function CodePlaygroundGame({
         {cellContent}
         {/* Grid coordinate for debugging */}
         {/* <span className="absolute bottom-0 right-0 text-[8px] text-slate-600">{x},{y}</span> */}
-      </div>
+      </motion.div>
     );
   };
 
   const currentStepData = steps[currentStep];
 
   return (
-    <div className={`bg-gradient-to-br ${themeColors.bg} rounded-xl sm:rounded-2xl overflow-hidden border border-slate-700 shadow-2xl`}>
+    <div className={`bg-linear-to-br ${themeColors.bg} rounded-xl sm:rounded-2xl overflow-hidden border border-slate-700 shadow-2xl`}>
       {/* Header */}
       <div className="bg-slate-900/80 backdrop-blur-sm p-3 sm:p-4 border-b border-slate-700">
         <div className="flex items-center justify-between flex-wrap gap-2 sm:gap-3">
@@ -642,8 +789,8 @@ export function CodePlaygroundGame({
               <span className="text-xl sm:text-2xl">{characterEmoji.right}</span>
             </div>
             <div className="min-w-0">
-              <h3 className="text-base sm:text-lg font-bold text-white truncate">{title}</h3>
-              <p className="text-slate-400 text-xs sm:text-sm truncate">{description}</p>
+              <h3 className="text-base sm:text-lg font-black text-white truncate tracking-tighter">{title}</h3>
+              <p className="text-slate-400 text-xs sm:text-sm truncate tracking-tight">{description}</p>
             </div>
           </div>
           
@@ -718,10 +865,14 @@ export function CodePlaygroundGame({
               ))}
             </div>
             
-            {/* Current Step Instruction - Enhanced card */}
+            {/* Current Step Instruction - Holographic HUD */}
             {currentStepData && (
-              <div className="bg-linear-to-r from-blue-500/20 to-purple-500/20 backdrop-blur-sm border border-blue-500/30 rounded-xl sm:rounded-2xl p-3 sm:p-4 shadow-lg">
-                <div className="flex items-start gap-2 sm:gap-3">
+              <div className="relative bg-linear-to-r from-blue-500/20 to-purple-500/20 backdrop-blur-xl border border-white/10 rounded-xl sm:rounded-2xl p-3 sm:p-4 shadow-lg overflow-hidden">
+                {/* Scanline effect */}
+                <div className="absolute inset-0 pointer-events-none">
+                  <div className="absolute inset-0 bg-linear-to-b from-transparent via-white/5 to-transparent animate-scan" />
+                </div>
+                <div className="flex items-start gap-2 sm:gap-3 relative z-10">
                   <span className="bg-linear-to-br from-blue-500 to-purple-600 text-white text-[10px] sm:text-xs font-bold px-2 sm:px-3 py-1 sm:py-1.5 rounded-lg shrink-0 shadow-md">
                     Step {currentStep + 1}
                   </span>
@@ -738,20 +889,12 @@ export function CodePlaygroundGame({
             </p>
             <div className="flex flex-wrap gap-1.5 sm:gap-2">
               {availableCommands.map((cmd, i) => (
-                <button
+                <div
                   key={i}
-                  onClick={() => {
-                    if (codeEditorRef.current) {
-                      const start = codeEditorRef.current.selectionStart;
-                      const newCode = code.slice(0, start) + cmd + "\n" + code.slice(start);
-                      setCode(newCode);
-                      setStepValidation("idle");
-                    }
-                  }}
-                  className="px-2 sm:px-3 py-1.5 sm:py-2 bg-slate-800/80 hover:bg-slate-700 hover:shadow-lg hover:shadow-emerald-500/20 text-emerald-400 text-[10px] sm:text-xs rounded-lg font-mono transition-all duration-200 cursor-pointer border border-slate-700/50 hover:border-emerald-500/50 active:scale-95"
+                  className="px-2 sm:px-3 py-1.5 sm:py-2 bg-slate-800/80 text-emerald-400 text-[10px] sm:text-xs rounded-lg font-mono border border-slate-700/50"
                 >
                   {cmd}
-                </button>
+                </div>
               ))}
             </div>
           </div>
@@ -777,6 +920,50 @@ export function CodePlaygroundGame({
                 onChange={(e) => {
                   setCode(e.target.value);
                   setStepValidation("idle");
+                }}
+                autoComplete="off"
+                autoCorrect="off"
+                autoCapitalize="none"
+                translate="no"
+                onKeyDown={(e) => {
+                  // Handle Tab key for 4-space indentation
+                  if (e.key === 'Tab') {
+                    e.preventDefault();
+                    const target = e.target as HTMLTextAreaElement;
+                    const start = target.selectionStart;
+                    const end = target.selectionEnd;
+                    const spaces = '    '; // 4 spaces
+                    
+                    // Insert 4 spaces at cursor position
+                    const newCode = code.substring(0, start) + spaces + code.substring(end);
+                    setCode(newCode);
+                    setStepValidation("idle");
+                    
+                    // Move cursor after the inserted spaces
+                    setTimeout(() => {
+                      target.selectionStart = target.selectionEnd = start + spaces.length;
+                    }, 0);
+                  }
+                  // Handle Enter key after for loops to auto-indent
+                  else if (e.key === 'Enter') {
+                    const target = e.target as HTMLTextAreaElement;
+                    const start = target.selectionStart;
+                    const currentLine = code.substring(0, start).split('\n').pop() || '';
+                    
+                    // Check if current line ends with ':' (for loops, if statements, etc.)
+                    if (currentLine.trim().endsWith(':')) {
+                      e.preventDefault();
+                      const spaces = '    '; // 4 spaces for indentation
+                      const newCode = code.substring(0, start) + '\n' + spaces + code.substring(start);
+                      setCode(newCode);
+                      setStepValidation("idle");
+                      
+                      // Move cursor after the indentation
+                      setTimeout(() => {
+                        target.selectionStart = target.selectionEnd = start + 1 + spaces.length;
+                      }, 0);
+                    }
+                  }
                 }}
                 placeholder="# Write your Python code here..."
                 className="w-full h-full min-h-[150px] sm:min-h-[200px] bg-slate-950/80 backdrop-blur-sm text-emerald-400 font-mono text-xs sm:text-sm p-3 sm:p-5 pl-10 sm:pl-14 rounded-xl sm:rounded-2xl border border-slate-700/50 focus:outline-none focus:border-emerald-500/50 focus:shadow-lg focus:shadow-emerald-500/10 resize-none transition-all duration-200"
@@ -819,40 +1006,55 @@ export function CodePlaygroundGame({
                 )}
               </div>
 
-              <button
-                onClick={executeCode}
-                disabled={isRunning && !isPaused}
-                className="px-4 sm:px-6 py-2 sm:py-2.5 bg-linear-to-r from-emerald-500 to-teal-500 hover:from-emerald-600 hover:to-teal-600 disabled:from-emerald-500/50 disabled:to-teal-500/50 text-white rounded-lg sm:rounded-xl flex items-center gap-1.5 sm:gap-2 text-sm font-bold transition-all duration-200 shadow-lg hover:shadow-xl hover:shadow-emerald-500/30 border border-white/20 active:scale-95 disabled:scale-100"
+              <motion.div
+                whileHover={{ scale: 1.05, boxShadow: "0 0 40px rgba(99, 102, 241, 0.6)" }}
+                whileTap={{ scale: 0.95 }}
+                className="rounded-xl sm:rounded-2xl overflow-hidden"
+                style={{ boxShadow: "0 0 20px rgba(99, 102, 241, 0.4)" }}
               >
-                <Play className="w-3.5 h-3.5 sm:w-4 sm:h-4" fill="currentColor" />
-                {isRunning ? "Running..." : "▶ Run"}
-              </button>
+                <Button
+                  onClick={executeCode}
+                  disabled={isRunning && !isPaused}
+                  className="relative px-6 sm:px-8 py-3 sm:py-4 bg-linear-to-r from-indigo-500 to-purple-600 hover:from-indigo-400 hover:to-purple-500 disabled:from-indigo-500/50 disabled:to-purple-500/50 text-white flex items-center gap-2 sm:gap-3 text-sm sm:text-base font-black tracking-tight transition-all duration-200 border border-white/30 backdrop-blur-md disabled:cursor-not-allowed overflow-hidden"
+                >
+                  {/* Intensified pulsing glow effect */}
+                  <div className="absolute inset-0 bg-linear-to-r from-indigo-400 to-purple-500 opacity-0 hover:opacity-30 animate-pulse" />
+                  <Play className="w-4 h-4 sm:w-5 sm:h-5 relative z-10" fill="currentColor" />
+                  <span className="relative z-10">{isRunning ? "Running..." : "EXECUTE"}</span>
+                </Button>
+              </motion.div>
             </div>
 
-            {/* Hint & AI Explain - Refined styling */}
+            {/* Intelligence Bar - Floating style */}
             <div className="flex items-center justify-between flex-wrap gap-2">
-              <div className="flex items-center gap-1.5 sm:gap-2">
-                <button
+              <div className="flex items-center gap-2 bg-slate-900/80 backdrop-blur-xl border border-white/10 rounded-2xl p-1.5 shadow-lg">
+                <motion.button
                   onClick={() => {
                     setShowHint(!showHint);
                     setShowAIExplain(false);
                   }}
-                  className="px-2.5 sm:px-4 py-2 sm:py-2.5 bg-yellow-500/20 hover:bg-yellow-500/30 hover:shadow-lg hover:shadow-yellow-500/20 text-yellow-400 rounded-lg sm:rounded-xl flex items-center gap-1.5 sm:gap-2 text-xs sm:text-sm transition-all duration-200 border border-yellow-500/30 hover:border-yellow-500/50 font-medium"
+                  whileHover={{ scale: 1.05 }}
+                  whileTap={{ scale: 0.95 }}
+                  className={`p-2.5 sm:p-3 rounded-xl transition-all group relative ${showHint ? "bg-yellow-500/30 text-yellow-300" : "hover:bg-yellow-500/20 text-yellow-400"}`}
+                  title="Get a Hint"
                 >
-                  <Lightbulb className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
-                  {showHint ? "Hide" : "💡 Hint"}
-                </button>
+                  <Lightbulb className="w-5 h-5 sm:w-6 sm:h-6" />
+                  <span className="absolute -bottom-8 left-1/2 -translate-x-1/2 text-[10px] text-slate-400 opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap">Hint</span>
+                </motion.button>
                 
-                <button
+                <motion.button
                   onClick={() => {
                     setShowAIExplain(!showAIExplain);
                     setShowHint(false);
                   }}
-                  className="px-4 py-2.5 bg-purple-500/20 hover:bg-purple-500/30 hover:shadow-lg hover:shadow-purple-500/20 text-purple-400 rounded-xl flex items-center gap-2 text-sm transition-all duration-200 border border-purple-500/30 hover:border-purple-500/50 font-medium"
+                  whileHover={{ scale: 1.05 }}
+                  whileTap={{ scale: 0.95 }}
+                  className={`p-2.5 sm:p-3 rounded-xl transition-all group relative ${showAIExplain ? "bg-purple-500/30 text-purple-300" : "hover:bg-purple-500/20 text-purple-400"}`}
+                  title="AI Explanation"
                 >
-                  <Sparkles className="w-4 h-4" />
-                  {showAIExplain ? "Hide" : "✨ Explain"}
-                </button>
+                  <Sparkles className="w-5 h-5 sm:w-6 sm:h-6" />
+                  <span className="absolute -bottom-8 left-1/2 -translate-x-1/2 text-[10px] text-slate-400 opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap">Explain</span>
+                </motion.button>
               </div>
 
               <div className="flex items-center gap-3">
@@ -915,13 +1117,15 @@ export function CodePlaygroundGame({
         {/* Right Side - Game Canvas */}
         <div className="flex flex-col order-1 lg:order-2 border-b lg:border-b-0 border-slate-700">
           {/* Game Grid */}
-          <div className="flex-1 flex items-center justify-center p-3 sm:p-4 relative min-h-[280px] sm:min-h-[350px]">
+          <div className="flex-1 flex items-center justify-center p-3 sm:p-4 relative min-h-[280px] sm:min-h-[350px]" style={{
+            background: 'radial-gradient(circle at 50% 50%, rgba(79, 70, 229, 0.15) 0%, rgba(15, 23, 42, 0.95) 100%)'
+          }}>
             {/* Celebration Overlay */}
             {showCelebration && (
               <div className="absolute inset-0 flex items-center justify-center bg-black/50 z-20 animate-fadeIn">
                 <div className="text-center">
                   <div className="text-5xl sm:text-6xl mb-3 sm:mb-4 animate-bounce">🎉</div>
-                  <h2 className="text-2xl sm:text-3xl font-bold text-white mb-2">Amazing!</h2>
+                  <h2 className="text-2xl sm:text-3xl font-bold text-white mb-2 tracking-tight">Amazing!</h2>
                   <div className="flex justify-center gap-1 mb-3 sm:mb-4">
                     {[1, 2, 3].map((i) => (
                       <Star
@@ -939,51 +1143,65 @@ export function CodePlaygroundGame({
               </div>
             )}
 
-            <div
-              className="grid gap-0.5 bg-slate-900/50 p-2 sm:p-3 rounded-lg sm:rounded-xl shadow-inner w-full max-w-[300px] sm:max-w-[400px]"
-              style={{
-                gridTemplateColumns: `repeat(${grid.width}, minmax(0, 1fr))`,
-              }}
-            >
-              {Array.from({ length: grid.height }, (_, y) =>
-                Array.from({ length: grid.width }, (_, x) => renderCell(x, y))
-              )}
-            </div>
-          </div>
-
-          {/* Status Bar - Enhanced cards */}
-          <div className="p-3 sm:p-6 bg-slate-900/70 backdrop-blur-sm border-t border-slate-700/50">
-            <div className="grid grid-cols-3 gap-2 sm:gap-4 text-center">
-              <div className="bg-slate-800/60 backdrop-blur-sm rounded-xl sm:rounded-2xl p-2 sm:p-4 border border-slate-700/40 hover:border-slate-600/60 hover:shadow-lg transition-all">
-                <p className="text-slate-400 text-[10px] sm:text-xs font-semibold uppercase tracking-wider mb-1 sm:mb-2">Steps</p>
-                <p className="text-white text-lg sm:text-2xl font-bold">{characterState.steps}</p>
-                {successConditions.maxSteps && (
-                  <p className="text-slate-500 text-[10px] sm:text-xs mt-0.5 sm:mt-1">/ {successConditions.maxSteps}</p>
+            <GameBoardSpatial>
+              <div
+                className="relative grid gap-0 p-0 w-full"
+                style={{
+                  gridTemplateColumns: `repeat(${grid.width}, minmax(0, 1fr))`,
+                }}
+              >
+                {Array.from({ length: grid.height }, (_, y) =>
+                  Array.from({ length: grid.width }, (_, x) => renderCell(x, y))
                 )}
               </div>
-              <div className="bg-slate-800/60 backdrop-blur-sm rounded-xl sm:rounded-2xl p-2 sm:p-4 border border-slate-700/40 hover:border-slate-600/60 hover:shadow-lg transition-all">
-                <p className="text-slate-400 text-[10px] sm:text-xs font-semibold uppercase tracking-wider mb-1 sm:mb-2">Collected</p>
-                <p className="text-white text-lg sm:text-2xl font-bold">
+            </GameBoardSpatial>
+          </div>
+
+          {/* Status Bar - Bento Glass HUD */}
+          <div className="p-3 sm:p-6 bg-linear-to-br from-indigo-500/10 to-purple-500/10 backdrop-blur-xl border-t border-white/10">
+            <div className="grid grid-cols-3 gap-2 sm:gap-4 text-center">
+              <motion.div layout className="bg-white/5 backdrop-blur-xl rounded-2xl p-2 sm:p-4 border border-white/10 hover:border-white/20 hover:shadow-lg hover:shadow-indigo-500/20 transition-all">
+                <p className="text-slate-300 text-[10px] sm:text-xs font-bold uppercase tracking-wider mb-1 sm:mb-2">Steps</p>
+                <motion.p layout className="text-white text-lg sm:text-2xl font-black tracking-tighter">{characterState.steps}</motion.p>
+                {successConditions.maxSteps && (
+                  <p className="text-slate-400 text-[10px] sm:text-xs mt-0.5 sm:mt-1">/ {successConditions.maxSteps}</p>
+                )}
+              </motion.div>
+              <motion.div layout className="bg-white/5 backdrop-blur-xl rounded-2xl p-2 sm:p-4 border border-white/10 hover:border-white/20 hover:shadow-lg hover:shadow-purple-500/20 transition-all">
+                <p className="text-slate-300 text-[10px] sm:text-xs font-bold uppercase tracking-wider mb-1 sm:mb-2">Collected</p>
+                <motion.p layout className="text-white text-lg sm:text-2xl font-black tracking-tighter">
                   {characterState.collected.length}
                   {grid.collectibles && (
-                    <span className="text-slate-500 text-sm sm:text-base">/{grid.collectibles.length}</span>
+                    <span className="text-slate-400 text-sm sm:text-base">/{grid.collectibles.length}</span>
                   )}
-                </p>
-              </div>
-              <div className="bg-slate-800/60 backdrop-blur-sm rounded-xl sm:rounded-2xl p-2 sm:p-4 border border-slate-700/40 hover:border-slate-600/60 hover:shadow-lg transition-all">
-                <p className="text-slate-400 text-[10px] sm:text-xs font-semibold uppercase tracking-wider mb-1 sm:mb-2">Status</p>
-                <div className="flex items-center justify-center gap-1">
+                </motion.p>
+              </motion.div>
+              <motion.div layout className="bg-white/5 backdrop-blur-xl rounded-2xl p-2 sm:p-4 border border-white/10 hover:border-white/20 hover:shadow-lg hover:shadow-emerald-500/20 transition-all">
+                <p className="text-slate-300 text-[10px] sm:text-xs font-bold uppercase tracking-wider mb-1 sm:mb-2">Status</p>
+                <div className="flex items-center justify-center gap-2">
                   {characterState.crashed ? (
-                    <span className="text-red-400 font-bold text-xs sm:text-sm">Crashed!</span>
+                    <>
+                      <span className="w-2 h-2 bg-red-500 rounded-full" />
+                      <span className="text-red-400 font-bold text-xs sm:text-sm">Crashed</span>
+                    </>
                   ) : characterState.goalReached ? (
-                    <span className="text-emerald-400 font-bold text-xs sm:text-sm flex items-center gap-1">
-                      <Trophy className="w-3 h-3 sm:w-4 sm:h-4" /> Goal!
-                    </span>
+                    <>
+                      <span className="w-2 h-2 bg-emerald-500 rounded-full animate-pulse" />
+                      <span className="text-emerald-400 font-bold text-xs sm:text-sm">Goal!</span>
+                    </>
+                  ) : isRunning ? (
+                    <>
+                      <span className="w-2 h-2 bg-amber-500 rounded-full animate-pulse" style={{ animation: 'pulse 1s cubic-bezier(0.4, 0, 0.6, 1) infinite' }} />
+                      <span className="text-amber-400 font-bold text-xs sm:text-sm">Running</span>
+                    </>
                   ) : (
-                    <span className="text-blue-400 font-bold text-sm">Ready</span>
+                    <>
+                      <span className="w-2 h-2 bg-emerald-500 rounded-full animate-pulse" />
+                      <span className="text-emerald-400 font-bold text-xs sm:text-sm">Ready</span>
+                    </>
                   )}
                 </div>
-              </div>
+              </motion.div>
             </div>
           </div>
 
@@ -1059,6 +1277,13 @@ export function CodePlaygroundGame({
         }
         .animate-fadeIn {
           animation: fadeIn 0.3s ease-out;
+        }
+        @keyframes scan {
+          0% { transform: translateY(-100%); }
+          100% { transform: translateY(100%); }
+        }
+        .animate-scan {
+          animation: scan 3s linear infinite;
         }
       `}</style>
     </div>

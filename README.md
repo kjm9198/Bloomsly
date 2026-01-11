@@ -7,9 +7,11 @@
 - 🎯 **Horizontal Level Progression**: Visual level map with connected nodes and smooth scrolling
 - 🤖 **AI-Powered Exercises**: Generate dynamic exercises using open-source LLMs (Ollama, Hugging Face, Together.ai)
 - 🎮 **Gamified Learning**: XP system, streaks, badges, and progression tracking
+- 🎨 **Custom Visual Design**: Hand-crafted marketing images with professional animations
 - 📱 **Web-Only Platform**: Responsive design works on all devices
-- ⚡ **Modern Stack**: Next.js 15, React 19, TypeScript, Tailwind CSS v4
+- ⚡ **Modern Stack**: Next.js 16, React 19, TypeScript, Tailwind CSS v4
 - 🔒 **Sequential Unlocking**: Lock lessons until prerequisites are complete
+- 🎭 **Framer Motion Animations**: Smooth, performant animations throughout
 
 ## 🚀 Quick Start
 
