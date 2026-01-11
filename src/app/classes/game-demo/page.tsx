@@ -6,6 +6,7 @@ import { useState, useEffect, useCallback } from "react";
 import { Lock, Zap, Gamepad2, Star, ChevronLeft, ChevronRight, Trophy, PlayCircle } from "lucide-react";
 import { UNIT1_MOVEMENT } from "@/data/units/unit1-movement";
 import { useI18n } from "@/providers/i18n-provider";
+import { useRouter } from "next/navigation";
 
 // User progress type for XP locking
 interface LevelProgress {
@@ -21,10 +22,12 @@ const PROGRESS_KEY = "sproutly-game-progress";
 
 export default function GameDemoPage() {
   const { locale } = useI18n();
+  const router = useRouter();
   const [selectedLevel, setSelectedLevel] = useState(0);
   const [currentSector, setCurrentSector] = useState<'A' | 'B'>('A');
   const [completedLevels, setCompletedLevels] = useState<Record<string, LevelProgress>>({});
   const [isPracticeMode, setIsPracticeMode] = useState(false);
+  const [gameKey, setGameKey] = useState(0); // For forcing re-render on replay
 
   // Load progress from localStorage on mount
   useEffect(() => {
@@ -113,6 +116,29 @@ export default function GameDemoPage() {
   const totalXP = Object.values(completedLevels).reduce((sum, p) => sum + (p.xpAwarded || 0), 0);
   const totalStars = Object.values(completedLevels).reduce((sum, p) => sum + (p.stars || 0), 0);
 
+  // Handle advancing to next level
+  const handleNextLevel = useCallback(() => {
+    if (selectedLevel < allLevels.length - 1) {
+      const nextLevel = selectedLevel + 1;
+      setSelectedLevel(nextLevel);
+      // Switch sector if needed
+      if (nextLevel >= 10 && currentSector === 'A') {
+        setCurrentSector('B');
+      }
+      setGameKey(prev => prev + 1);
+    }
+  }, [selectedLevel, allLevels.length, currentSector]);
+
+  // Handle replay
+  const handleReplay = useCallback(() => {
+    setGameKey(prev => prev + 1);
+  }, []);
+
+  // Handle back navigation
+  const handleBack = useCallback(() => {
+    router.push('/classes');
+  }, [router]);
+
   // Get difficulty color classes (Tailwind needs full class names at build time)
   const getDifficultyClasses = (difficulty: string, isSelected: boolean, isCompleted: boolean) => {
     const colors: Record<string, { selected: string; completed: string }> = {
@@ -147,181 +173,102 @@ export default function GameDemoPage() {
 
   return (
     <AppShell bgClass="bg-slate-900">
-      {/* Main content area - dynamically shifts based on sidebar state */}
-      <div className="flex-1 flex flex-col h-full overflow-hidden">
-        {/* Compact Header - Mission HUD */}
-        <header className="bg-slate-900/95 backdrop-blur-xl border-b border-slate-700/50 px-4 sm:px-6 py-3 shrink-0 z-40">
-          <div className="max-w-7xl mx-auto flex items-center justify-between">
-            <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-xl bg-linear-to-br from-indigo-500 to-purple-600 flex items-center justify-center shadow-lg shadow-indigo-500/30">
-                <Gamepad2 className="w-5 h-5 text-white" />
+      {/* Infinity-Fit Container - Full viewport minus sidebar */}
+      <div className="flex-1 flex flex-col h-full w-full overflow-hidden">
+        {/* Compact Progress Header */}
+        <header className="shrink-0 bg-slate-900/95 backdrop-blur-xl border-b border-white/10 px-3 sm:px-4 py-2 z-40">
+          <div className="flex items-center justify-between gap-2">
+            {/* Left: Level Selector Compact */}
+            <div className="flex items-center gap-2 overflow-x-auto scrollbar-hide">
+              <div className="flex items-center gap-1.5 px-2 py-1 bg-indigo-500/20 rounded-lg text-indigo-400 border border-indigo-500/30 shrink-0">
+                <Gamepad2 className="w-3.5 h-3.5" />
+                <span className="text-xs font-bold">Unit 1</span>
               </div>
-              <div>
-                <div className="flex items-center gap-2">
-                  <span className="text-[10px] uppercase tracking-wider text-indigo-400 font-semibold">Unit 1</span>
-                  <span className="text-slate-600">•</span>
-                  <span className="text-[10px] text-slate-500">Level {selectedLevel + 1}</span>
-                </div>
-                <h1 className="text-sm sm:text-base font-bold text-white">{i18nData?.unit_title?.title || 'Basic Movement'}</h1>
+              
+              {/* Quick Level Pills */}
+              <div className="flex items-center gap-1">
+                {allLevels.slice(0, 10).map((level, idx) => {
+                  const isCompleted = completedLevels[level.id]?.completed;
+                  const isSelected = selectedLevel === idx;
+                  const isLocked = !isLevelUnlocked(idx);
+                  
+                  return (
+                    <button
+                      key={level.id}
+                      onClick={() => !isLocked && setSelectedLevel(idx)}
+                      disabled={isLocked}
+                      className={`
+                        w-7 h-7 rounded-lg text-xs font-bold transition-all shrink-0
+                        ${isLocked
+                          ? "bg-slate-800/50 text-slate-600 cursor-not-allowed"
+                          : isSelected
+                          ? "bg-indigo-500 text-white ring-2 ring-indigo-400 shadow-lg"
+                          : isCompleted
+                          ? "bg-emerald-500/30 text-emerald-400 border border-emerald-500/30"
+                          : "bg-slate-800 text-slate-400 hover:bg-slate-700"
+                        }
+                      `}
+                    >
+                      {isLocked ? <Lock className="w-3 h-3 mx-auto" /> : idx + 1}
+                    </button>
+                  );
+                })}
               </div>
             </div>
-            <div className="flex items-center gap-3">
-              {/* XP Counter */}
+
+            {/* Right: Stats */}
+            <div className="flex items-center gap-2 shrink-0">
               <div className="flex items-center gap-1.5 px-2 py-1 bg-yellow-500/20 rounded-lg text-yellow-400 border border-yellow-500/30">
-                <Zap className="w-3.5 h-3.5" />
-                <span className="text-xs font-bold">{totalXP} XP</span>
+                <Zap className="w-3 h-3" />
+                <span className="text-xs font-bold">{totalXP}</span>
               </div>
-              {/* Stars Counter */}
               <div className="flex items-center gap-1.5 px-2 py-1 bg-amber-500/20 rounded-lg text-amber-400 border border-amber-500/30">
-                <Star className="w-3.5 h-3.5 fill-amber-400" />
+                <Star className="w-3 h-3 fill-amber-400" />
                 <span className="text-xs font-bold">{totalStars}/{allLevels.length * 3}</span>
               </div>
-              {/* Progress */}
               <div className="hidden sm:flex items-center gap-1.5 px-2 py-1 bg-emerald-500/20 rounded-lg text-emerald-400 border border-emerald-500/30">
-                <Trophy className="w-3.5 h-3.5" />
+                <Trophy className="w-3 h-3" />
                 <span className="text-xs font-bold">{Object.keys(completedLevels).filter(k => completedLevels[k].completed).length}/{allLevels.length}</span>
               </div>
             </div>
           </div>
         </header>
 
-        {/* Zero-scroll content area */}
-        <div className="flex-1 flex flex-col overflow-hidden p-2 sm:p-3 lg:p-4 bg-slate-900">
-          <div className="flex-1 flex flex-col max-w-7xl mx-auto w-full overflow-hidden">
-            
-            {/* Sector Switcher + 4x5 Level Grid - Fixed height, no scroll */}
-            <div className="shrink-0 mb-3">
-              {/* Sector Tabs */}
-              <div className="flex items-center justify-between mb-2">
-                <div className="flex items-center gap-2">
-                  <button
-                    onClick={() => { setCurrentSector('A'); setSelectedLevel(0); }}
-                    className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${
-                      currentSector === 'A'
-                        ? 'bg-indigo-500 text-white shadow-lg shadow-indigo-500/30'
-                        : 'bg-slate-800 text-slate-400 hover:bg-slate-700'
-                    }`}
-                  >
-                    Sector A (1-10)
-                  </button>
-                  <button
-                    onClick={() => { setCurrentSector('B'); setSelectedLevel(10); }}
-                    className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${
-                      currentSector === 'B'
-                        ? 'bg-purple-500 text-white shadow-lg shadow-purple-500/30'
-                        : 'bg-slate-800 text-slate-400 hover:bg-slate-700'
-                    }`}
-                  >
-                    Sector B (11-20)
-                  </button>
-                </div>
-                <div className="flex items-center gap-2">
-                  <button
-                    onClick={() => setSelectedLevel(Math.max(0, selectedLevel - 1))}
-                    disabled={selectedLevel === 0}
-                    className="p-1.5 rounded-lg bg-slate-800 text-slate-400 hover:bg-slate-700 disabled:opacity-30 disabled:cursor-not-allowed"
-                  >
-                    <ChevronLeft className="w-4 h-4" />
-                  </button>
-                  <span className="text-xs text-slate-400 min-w-[60px] text-center">
-                    Level {selectedLevel + 1}/{allLevels.length}
-                  </span>
-                  <button
-                    onClick={() => setSelectedLevel(Math.min(allLevels.length - 1, selectedLevel + 1))}
-                    disabled={selectedLevel === allLevels.length - 1}
-                    className="p-1.5 rounded-lg bg-slate-800 text-slate-400 hover:bg-slate-700 disabled:opacity-30 disabled:cursor-not-allowed"
-                  >
-                    <ChevronRight className="w-4 h-4" />
-                  </button>
-                </div>
-              </div>
-
-              {/* 5x2 Level Grid (fits viewport without scroll) */}
-              <div className="bg-white/5 backdrop-blur-md border border-white/10 rounded-xl p-2">
-                <div className="grid grid-cols-5 gap-1.5" style={{ gridTemplateRows: 'repeat(2, minmax(0, 1fr))' }}>
-                  {sectorLevels.map((level, idx) => {
-                    const globalIndex = sectorOffset + idx;
-                    const isCompleted = completedLevels[level.id]?.completed;
-                    const stars = completedLevels[level.id]?.stars || 0;
-                    const isSelected = selectedLevel === globalIndex;
-                    const isLocked = !isLevelUnlocked(globalIndex);
-                    const levelI18n = i18nData[level.key] || { title: level.key };
-                    const diffClasses = getDifficultyClasses(level.difficulty, isSelected, isCompleted || false);
-                    
-                    return (
-                      <button
-                        key={level.id}
-                        onClick={() => !isLocked && setSelectedLevel(globalIndex)}
-                        disabled={isLocked}
-                        title={levelI18n.title}
-                        className={`
-                          relative p-2 rounded-lg transition-all flex flex-col items-center justify-center gap-0.5
-                          ${isLocked
-                            ? "bg-slate-800/50 text-slate-600 cursor-not-allowed grayscale"
-                            : (isSelected || isCompleted)
-                            ? diffClasses
-                            : "bg-slate-800 text-slate-300 hover:bg-slate-700 border border-slate-700"
-                          }
-                        `}
-                        style={{ height: 'calc((100vh - 280px) / 4)' }}
-                      >
-                        {isLocked ? (
-                          <Lock className="w-4 h-4" />
-                        ) : (
-                          <>
-                            <span className="text-lg font-black">{globalIndex + 1}</span>
-                            <span className="text-[9px] truncate max-w-full opacity-70">{levelI18n.title}</span>
-                          </>
-                        )}
-                        {/* Star indicator */}
-                        {isCompleted && stars > 0 && (
-                          <div className="absolute -top-1 -right-1 flex items-center gap-0.5 bg-yellow-400 rounded-full px-1 py-0.5">
-                            <Star className="w-2.5 h-2.5 fill-slate-900 text-slate-900" />
-                            <span className="text-[8px] font-bold text-slate-900">{stars}</span>
-                          </div>
-                        )}
-                        {/* XP indicator for incomplete */}
-                        {!isCompleted && !isLocked && (
-                          <span className="text-[8px] text-yellow-400">+{level.baseXP} XP</span>
-                        )}
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-            </div>
-
-            {/* Game Component - Takes remaining space */}
-            <div className="flex-1 min-h-0 overflow-hidden">
-              <CodePlaygroundGame
-                key={currentLevel.id}
-                title={currentLevelData.title}
-                description={currentLevelData.description || currentLevelData.goal}
-                grid={currentLevel.grid}
-                steps={currentLevel.steps}
-                solution={currentLevel.solution}
-                availableCommands={currentLevel.availableCommands}
-                successConditions={currentLevel.successConditions}
-                xpReward={isPracticeMode ? 0 : currentLevel.baseXP}
-                language={locale}
-                theme={currentLevel.theme}
-                characterSprite={currentLevel.characterSprite}
-                onComplete={handleComplete}
-              />
-            </div>
-
-            {/* Practice Mode Banner */}
-            {isPracticeMode && (
-              <div className="shrink-0 mt-2 bg-amber-500/20 border border-amber-500/30 rounded-lg px-3 py-2 flex items-center justify-between">
-                <div className="flex items-center gap-2">
-                  <PlayCircle className="w-4 h-4 text-amber-400" />
-                  <span className="text-xs text-amber-400 font-medium">Practice Mode - XP already collected</span>
-                </div>
-                <span className="text-[10px] text-amber-400/70">Best: {completedLevels[currentLevel.id]?.stars || 0} ⭐</span>
-              </div>
-            )}
-          </div>
+        {/* Game Engine - True Full-Screen */}
+        <div className="flex-1 min-h-0 overflow-hidden">
+          <CodePlaygroundGame
+            key={`${currentLevel.id}-${gameKey}`}
+            title={currentLevelData.title}
+            description={currentLevelData.description || currentLevelData.goal}
+            grid={currentLevel.grid}
+            steps={currentLevel.steps}
+            solution={currentLevel.solution}
+            availableCommands={currentLevel.availableCommands}
+            successConditions={currentLevel.successConditions}
+            xpReward={isPracticeMode ? 0 : currentLevel.baseXP}
+            language={locale}
+            theme={currentLevel.theme}
+            characterSprite={currentLevel.characterSprite}
+            levelNumber={selectedLevel + 1}
+            unitName={i18nData?.unit_title?.title || 'Basic Movement'}
+            categoryName={'Movement'}
+            onComplete={handleComplete}
+            onNextLevel={handleNextLevel}
+            onReplay={handleReplay}
+            onBack={handleBack}
+          />
         </div>
+
+        {/* Practice Mode Footer (only shows when in practice) */}
+        {isPracticeMode && (
+          <div className="shrink-0 bg-amber-500/10 border-t border-amber-500/30 px-4 py-2 flex items-center justify-between">
+            <div className="flex items-center gap-2">
+              <PlayCircle className="w-4 h-4 text-amber-400" />
+              <span className="text-xs text-amber-400 font-medium">Practice Mode - XP already collected</span>
+            </div>
+            <span className="text-[10px] text-amber-400/70">Best: {completedLevels[currentLevel.id]?.stars || 0} ⭐</span>
+          </div>
+        )}
       </div>
     </AppShell>
   );

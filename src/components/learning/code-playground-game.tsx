@@ -129,7 +129,13 @@ interface CodePlaygroundGameProps {
   language: "en" | "vi" | "pl";
   characterSprite?: "robot" | "astronaut" | "wizard" | "explorer";
   theme?: "forest" | "space" | "dungeon" | "ocean" | "galaxy" | "crystal";
+  levelNumber?: number;
+  unitName?: string;
+  categoryName?: string;
   onComplete?: (success: boolean, code: string, stars: number, moves?: number) => void;
+  onNextLevel?: () => void;
+  onReplay?: () => void;
+  onBack?: () => void;
 }
 
 // Character state
@@ -292,7 +298,13 @@ export function CodePlaygroundGame({
   language,
   characterSprite = "robot",
   theme = "forest",
+  levelNumber = 1,
+  unitName = "Basic Movement",
+  categoryName = "Movement",
   onComplete,
+  onNextLevel,
+  onReplay,
+  onBack,
 }: CodePlaygroundGameProps) {
   const [currentStep, setCurrentStep] = useState(0);
   const [code, setCode] = useState(steps[0]?.starterCode || "# Write your code here!\n");
@@ -303,6 +315,7 @@ export function CodePlaygroundGame({
   const [soundEnabled, setSoundEnabled] = useState(true);
   const [animationSpeed, setAnimationSpeed] = useState<"slow" | "normal" | "fast">("normal");
   const [showSettings, setShowSettings] = useState(false);
+  const [showVictoryModal, setShowVictoryModal] = useState(false);
   
   const [characterState, setCharacterState] = useState<CharacterState>({
     position: { ...grid.characterStart },
@@ -631,9 +644,8 @@ export function CodePlaygroundGame({
           }
           setStarsEarned(stars);
           
-          // Show celebration
-          setShowCelebration(true);
-          setTimeout(() => setShowCelebration(false), 3000);
+          // Show Victory Modal - NO auto-advance
+          setShowVictoryModal(true);
           
           if (currentStep === steps.length - 1) {
             onComplete?.(true, code, stars, finalState.steps);
@@ -781,38 +793,204 @@ export function CodePlaygroundGame({
 
   const currentStepData = steps[currentStep];
 
+  // Handle Replay
+  const handleReplay = () => {
+    setShowVictoryModal(false);
+    resetCharacter();
+    setCode(steps[0]?.starterCode || "# Write your code here!\n");
+    onReplay?.();
+  };
+
+  // Handle Next Level
+  const handleNextLevel = () => {
+    setShowVictoryModal(false);
+    onNextLevel?.();
+  };
+
   return (
-    <div className={`bg-linear-to-br ${themeColors.bg} rounded-xl sm:rounded-2xl overflow-hidden border border-slate-700 shadow-2xl max-w-full`}>
-      {/* Unified Mission HUD Header */}
-      <div className="bg-slate-900/95 backdrop-blur-md border-b border-slate-700/50">
+    <div className="h-full w-full flex flex-col bg-slate-900 overflow-hidden">
+      {/* Victory Modal Overlay */}
+      <AnimatePresence>
+        {showVictoryModal && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm"
+          >
+            <motion.div
+              initial={{ scale: 0.5, opacity: 0, y: 50 }}
+              animate={{ scale: 1, opacity: 1, y: 0 }}
+              exit={{ scale: 0.9, opacity: 0, y: -20 }}
+              transition={{ type: "spring", damping: 20, stiffness: 300 }}
+              className="relative bg-linear-to-br from-slate-900 via-indigo-900/50 to-purple-900/50 border border-white/20 rounded-3xl p-8 sm:p-12 max-w-md mx-4 shadow-2xl shadow-purple-500/30"
+            >
+              {/* Particle Effects Background */}
+              <div className="absolute inset-0 overflow-hidden rounded-3xl">
+                {[...Array(20)].map((_, i) => (
+                  <motion.div
+                    key={i}
+                    className="absolute w-2 h-2 bg-yellow-400 rounded-full"
+                    initial={{ 
+                      x: Math.random() * 400 - 200, 
+                      y: Math.random() * 400 - 200,
+                      opacity: 0,
+                      scale: 0
+                    }}
+                    animate={{ 
+                      y: [null, -100 - Math.random() * 100],
+                      opacity: [0, 1, 0],
+                      scale: [0, 1.5, 0]
+                    }}
+                    transition={{ 
+                      duration: 2 + Math.random() * 2,
+                      delay: Math.random() * 0.5,
+                      repeat: Infinity,
+                      repeatDelay: Math.random() * 2
+                    }}
+                  />
+                ))}
+              </div>
+
+              {/* Content */}
+              <div className="relative z-10 text-center">
+                {/* Celebration Emoji */}
+                <motion.div
+                  initial={{ scale: 0, rotate: -180 }}
+                  animate={{ scale: 1, rotate: 0 }}
+                  transition={{ type: "spring", delay: 0.2 }}
+                  className="text-6xl sm:text-7xl mb-4"
+                >
+                  🎉
+                </motion.div>
+
+                {/* Title */}
+                <motion.h2
+                  initial={{ opacity: 0, y: 20 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: 0.3 }}
+                  className="text-3xl sm:text-4xl font-black text-white mb-2 tracking-tight"
+                >
+                  Amazing!
+                </motion.h2>
+
+                {/* Level Completed */}
+                <motion.p
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  transition={{ delay: 0.4 }}
+                  className="text-slate-400 text-sm mb-6"
+                >
+                  Level {levelNumber} Complete
+                </motion.p>
+
+                {/* Stars */}
+                <motion.div
+                  initial={{ opacity: 0, scale: 0.5 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  transition={{ delay: 0.5, type: "spring" }}
+                  className="flex justify-center gap-2 mb-6"
+                >
+                  {[1, 2, 3].map((i) => (
+                    <motion.div
+                      key={i}
+                      initial={{ scale: 0, rotate: -180 }}
+                      animate={{ scale: 1, rotate: 0 }}
+                      transition={{ delay: 0.5 + i * 0.15, type: "spring", stiffness: 200 }}
+                    >
+                      <Star
+                        className={`w-12 h-12 sm:w-14 sm:h-14 drop-shadow-lg ${
+                          i <= starsEarned
+                            ? "text-yellow-400 fill-yellow-400"
+                            : "text-slate-600/50"
+                        }`}
+                        style={i <= starsEarned ? { filter: 'drop-shadow(0 0 10px rgba(250, 204, 21, 0.7))' } : {}}
+                      />
+                    </motion.div>
+                  ))}
+                </motion.div>
+
+                {/* XP Reward */}
+                <motion.div
+                  initial={{ opacity: 0, y: 20 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: 0.9 }}
+                  className="inline-flex items-center gap-2 px-4 py-2 bg-emerald-500/20 rounded-full text-emerald-400 border border-emerald-500/30 mb-8"
+                >
+                  <Zap className="w-5 h-5" />
+                  <span className="font-bold text-lg">+{xpReward} XP</span>
+                </motion.div>
+
+                {/* Action Buttons */}
+                <motion.div
+                  initial={{ opacity: 0, y: 20 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: 1.1 }}
+                  className="flex flex-col sm:flex-row gap-3 justify-center"
+                >
+                  <Button
+                    onClick={handleReplay}
+                    variant="outline"
+                    className="px-6 py-3 bg-slate-800/50 hover:bg-slate-700 border-slate-600 text-white rounded-xl flex items-center justify-center gap-2 font-semibold transition-all hover:scale-105"
+                  >
+                    <RotateCcw className="w-4 h-4" />
+                    Replay
+                  </Button>
+                  <Button
+                    onClick={handleNextLevel}
+                    className="px-8 py-3 bg-linear-to-r from-indigo-500 to-purple-600 hover:from-indigo-400 hover:to-purple-500 text-white rounded-xl flex items-center justify-center gap-2 font-bold transition-all hover:scale-105 shadow-lg shadow-indigo-500/30"
+                  >
+                    Next Mission
+                    <ChevronRight className="w-5 h-5" />
+                  </Button>
+                </motion.div>
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      {/* Consolidated Header - Glassmorphism Mission HUD (No Blue Stripe) */}
+      <header className="shrink-0 bg-slate-900/90 backdrop-blur-xl border-b border-white/10">
         <div className="flex items-center justify-between px-4 sm:px-6 py-3 sm:py-4">
-          {/* Left Side: Rocket Icon + Level Info */}
+          {/* Left: Back Button + Bot Icon + Level Info */}
           <div className="flex items-center gap-3 flex-1 min-w-0">
-            <div className="w-10 h-10 sm:w-12 sm:h-12 shrink-0 rounded-xl bg-linear-to-br from-blue-500 to-purple-600 flex items-center justify-center shadow-lg shadow-blue-500/30">
-              <Rocket className="w-5 h-5 sm:w-6 sm:h-6 text-white" />
+            {onBack && (
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={onBack}
+                className="shrink-0 text-slate-400 hover:text-white hover:bg-white/10"
+              >
+                <ChevronLeft className="w-4 h-4 mr-1" />
+                <span className="hidden sm:inline">Back</span>
+              </Button>
+            )}
+            <div className="w-10 h-10 sm:w-11 sm:h-11 shrink-0 rounded-xl bg-linear-to-br from-cyan-500 to-indigo-600 flex items-center justify-center shadow-lg shadow-cyan-500/30 border border-white/20">
+              <Bot className="w-5 h-5 sm:w-6 sm:h-6 text-white" />
             </div>
             <div className="min-w-0">
-              <p className="text-xs text-slate-400 mb-0.5">Level 2</p>
-              <h3 className="text-lg sm:text-xl font-black text-white tracking-tight leading-none">{title}</h3>
+              <div className="flex items-center gap-2 text-xs text-slate-400 mb-0.5">
+                <span className="text-cyan-400 font-medium">{unitName}</span>
+                <ChevronRight className="w-3 h-3 text-slate-600" />
+                <span>{categoryName}</span>
+              </div>
+              <div className="flex items-center gap-2">
+                <span className="text-xs text-indigo-400 font-semibold bg-indigo-500/20 px-2 py-0.5 rounded">Level {levelNumber}</span>
+                <h3 className="text-base sm:text-lg font-bold text-white truncate">{title}</h3>
+              </div>
             </div>
           </div>
           
-          {/* Center: Breadcrumb */}
-          <div className="hidden md:flex items-center gap-2 text-xs text-slate-500 mx-4">
-            <span>Basic Movement</span>
-            <ChevronRight className="w-3 h-3" />
-            <span className="text-slate-400">Straight</span>
-          </div>
-          
-          {/* Right Side: XP Badge + Settings */}
+          {/* Right: XP Badge + Settings */}
           <div className="flex items-center gap-2 sm:gap-3 shrink-0">
-            <div className="flex items-center gap-2 px-3 py-1.5 bg-yellow-500/20 rounded-full text-yellow-400 border border-yellow-500/30 shadow-lg shadow-yellow-500/10">
+            <div className="flex items-center gap-2 px-3 py-1.5 bg-amber-500/20 rounded-full text-amber-400 border border-amber-500/30 shadow-lg shadow-amber-500/10">
               <Zap className="w-4 h-4" />
               <span className="font-bold text-sm">{xpReward} XP</span>
             </div>
             <button
               onClick={() => setShowSettings(!showSettings)}
-              className="p-2 hover:bg-slate-700/50 rounded-lg transition-colors"
+              className="p-2 hover:bg-white/10 rounded-lg transition-colors"
             >
               <Settings className="w-5 h-5 text-slate-400" />
             </button>
@@ -821,49 +999,55 @@ export function CodePlaygroundGame({
         
         {/* Description Bar */}
         <div className="px-4 sm:px-6 pb-3">
-          <p className="text-xs sm:text-sm text-slate-400 flex items-center gap-2">
-            <Bot className="w-4 h-4 text-indigo-400" />
-            {description}
-          </p>
+          <p className="text-xs sm:text-sm text-slate-400">{description}</p>
         </div>
 
         {/* Settings Panel */}
-        {showSettings && (
-          <div className="mx-4 sm:mx-6 mb-3 p-3 bg-slate-800/50 backdrop-blur-sm rounded-lg flex flex-wrap items-center gap-4 border border-slate-700/30">
-            <div className="flex items-center gap-2">
-              <span className="text-sm text-slate-400">Sound:</span>
-              <button
-                onClick={() => setSoundEnabled(!soundEnabled)}
-                className={`p-2 rounded-lg transition-colors ${soundEnabled ? "bg-emerald-500/20 text-emerald-400" : "bg-slate-700 text-slate-400 hover:bg-slate-600"}`}
-              >
-                {soundEnabled ? <Volume2 className="w-4 h-4" /> : <VolumeX className="w-4 h-4" />}
-              </button>
-            </div>
-            
-            <div className="flex items-center gap-2">
-              <span className="text-sm text-slate-400">Speed:</span>
-              {(["slow", "normal", "fast"] as const).map((speed) => (
-                <button
-                  key={speed}
-                  onClick={() => setAnimationSpeed(speed)}
-                  className={`px-3 py-1 rounded text-xs font-medium transition-colors ${
-                    animationSpeed === speed
-                      ? "bg-blue-500 text-white shadow-lg shadow-blue-500/30"
-                      : "bg-slate-700 text-slate-400 hover:bg-slate-600"
-                  }`}
-                >
-                  {speed}
-                </button>
-              ))}
-            </div>
-          </div>
-        )}
-      </div>
+        <AnimatePresence>
+          {showSettings && (
+            <motion.div
+              initial={{ height: 0, opacity: 0 }}
+              animate={{ height: "auto", opacity: 1 }}
+              exit={{ height: 0, opacity: 0 }}
+              className="mx-4 sm:mx-6 mb-3 overflow-hidden"
+            >
+              <div className="p-3 bg-slate-800/50 backdrop-blur-sm rounded-lg flex flex-wrap items-center gap-4 border border-slate-700/30">
+                <div className="flex items-center gap-2">
+                  <span className="text-sm text-slate-400">Sound:</span>
+                  <button
+                    onClick={() => setSoundEnabled(!soundEnabled)}
+                    className={`p-2 rounded-lg transition-colors ${soundEnabled ? "bg-emerald-500/20 text-emerald-400" : "bg-slate-700 text-slate-400 hover:bg-slate-600"}`}
+                  >
+                    {soundEnabled ? <Volume2 className="w-4 h-4" /> : <VolumeX className="w-4 h-4" />}
+                  </button>
+                </div>
+                
+                <div className="flex items-center gap-2">
+                  <span className="text-sm text-slate-400">Speed:</span>
+                  {(["slow", "normal", "fast"] as const).map((speed) => (
+                    <button
+                      key={speed}
+                      onClick={() => setAnimationSpeed(speed)}
+                      className={`px-3 py-1 rounded text-xs font-medium transition-colors ${
+                        animationSpeed === speed
+                          ? "bg-blue-500 text-white shadow-lg shadow-blue-500/30"
+                          : "bg-slate-700 text-slate-400 hover:bg-slate-600"
+                      }`}
+                    >
+                      {speed}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </header>
 
-      {/* Main Content - Split Screen - Stacked on mobile */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-0 min-h-[500px] lg:min-h-[700px] max-h-[85vh] overflow-hidden">
+      {/* Main Content - True Full-Screen Layout */}
+      <div className="flex-1 grid grid-cols-1 lg:grid-cols-2 gap-0 min-h-0 overflow-hidden">
         {/* Left Side - Code Editor */}
-        <div className="bg-slate-900/50 lg:border-r border-slate-700 flex flex-col order-2 lg:order-1 overflow-hidden">
+        <div className="bg-slate-900/50 lg:border-r border-slate-700/50 flex flex-col order-2 lg:order-1 overflow-hidden min-h-0">
           {/* Step Progress */}
           <div className="p-4 sm:p-6 border-b border-slate-700/50 bg-slate-900/50 backdrop-blur-md">
             <div className="flex items-center gap-1.5 sm:gap-2 mb-3 sm:mb-4">
@@ -1131,32 +1315,27 @@ export function CodePlaygroundGame({
         </div>
 
         {/* Right Side - Game Canvas */}
-        <div className="flex flex-col order-1 lg:order-2 border-b lg:border-b-0 border-slate-700 overflow-hidden">
-          {/* Game Grid */}
-          <div className="flex-1 flex items-center justify-center p-3 sm:p-4 relative min-h-[280px] sm:min-h-[350px] overflow-auto" style={{
-            background: 'radial-gradient(circle at 50% 50%, rgba(79, 70, 229, 0.15) 0%, rgba(15, 23, 42, 0.95) 100%)'
+        <div className="flex flex-col order-1 lg:order-2 border-b lg:border-b-0 border-slate-700/50 overflow-hidden min-h-0 bg-linear-to-br from-slate-900 via-indigo-950/30 to-slate-900">
+          {/* Game Grid - Dynamic Resize Container */}
+          <div className="flex-1 flex items-center justify-center p-4 sm:p-6 relative min-h-0 overflow-hidden" style={{
+            background: 'radial-gradient(circle at 50% 50%, rgba(79, 70, 229, 0.15) 0%, transparent 70%)'
           }}>
-            {/* Celebration Overlay */}
-            {showCelebration && (
-              <div className="absolute inset-0 flex items-center justify-center bg-black/50 z-20 animate-fadeIn">
-                <div className="text-center">
-                  <div className="text-5xl sm:text-6xl mb-3 sm:mb-4 animate-bounce">🎉</div>
-                  <h2 className="text-2xl sm:text-3xl font-bold text-white mb-2 tracking-tight">Amazing!</h2>
-                  <div className="flex justify-center gap-1 mb-3 sm:mb-4">
-                    {[1, 2, 3].map((i) => (
-                      <Star
-                        key={i}
-                        className={`w-8 h-8 sm:w-10 sm:h-10 ${
-                          i <= starsEarned
-                            ? "text-yellow-400 fill-yellow-400 animate-pulse"
-                            : "text-slate-600"
-                        }`}
-                      />
-                    ))}
-                  </div>
-                  <p className="text-emerald-400 text-lg sm:text-xl">+{xpReward} XP</p>
-                </div>
-              </div>
+            {/* Quick Success Indicator (Victory Modal handles full celebration) */}
+            {showCelebration && !showVictoryModal && (
+              <motion.div 
+                initial={{ opacity: 0, scale: 0.8 }}
+                animate={{ opacity: 1, scale: 1 }}
+                className="absolute inset-0 flex items-center justify-center bg-black/40 backdrop-blur-sm z-20 pointer-events-none"
+              >
+                <motion.div 
+                  initial={{ scale: 0 }}
+                  animate={{ scale: [0, 1.2, 1] }}
+                  transition={{ type: "spring" }}
+                  className="text-4xl"
+                >
+                  ✨
+                </motion.div>
+              </motion.div>
             )}
 
             <GameBoardSpatial>
