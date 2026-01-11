@@ -2946,25 +2946,20 @@ export default function GamePage() {
     // Admin has all unlocked
     if (isAdmin) return [0, 1, 2, 3];
     
-    // Default: Unit 1 (Basic Movement) is ALWAYS unlocked for everyone
+    // DEMO MODE: Only Unit 1 is visible by default (first 5 levels are free trial)
     if (!userGameAccess || userGameAccess.length === 0) return [0];
     
-    // Check for "all units" access (-1)
-    const hasAllAccess = userGameAccess.some(
+    // Check for full game access (unitIndex: -1 means all units)
+    const hasFullGameAccess = userGameAccess.some(
       access => access.unitIndex === -1 && 
       (!access.expiresAt || access.expiresAt > Date.now())
     );
-    if (hasAllAccess) return [0, 1, 2, 3];
     
-    // Get specific unlocked units (NO default free units)
-    const unlockedIndices = new Set<number>();
-    userGameAccess.forEach(access => {
-      if (!access.expiresAt || access.expiresAt > Date.now()) {
-        unlockedIndices.add(access.unitIndex);
-      }
-    });
+    // If admin unlocked full game, show all units
+    if (hasFullGameAccess) return [0, 1, 2, 3];
     
-    return Array.from(unlockedIndices).sort();
+    // Otherwise, only Unit 1 is accessible
+    return [0];
   }, [isAdmin, userGameAccess]);
   
   const unlockedUnits = getUnlockedUnits();
@@ -3093,16 +3088,13 @@ export default function GamePage() {
   // LINEAR PROGRESSION: Get levels for active category (NO "All Levels" option)
   const displayLevels = units[activeCategory]?.levels || [];
 
-  // STRICT LINEAR PROGRESSION: Complete Unit 1 before Unit 2, Unit 2 before Unit 3, etc.
+  // STRICT LINEAR PROGRESSION with FREE DEMO (first 5 levels)
   const isLevelLocked = (levelIndex: number): boolean => {
     // Admin has everything unlocked
     if (isAdmin) return false;
     
     // Find which unit this level belongs to
     const unitIndex = units.findIndex(u => u.levels.includes(levelIndex));
-    
-    // Check if the unit is unlocked via admin access
-    if (!unlockedUnits.includes(unitIndex)) return true;
     
     // Get all levels that come before this one in the global sequence
     const allLevelsInOrder: number[] = [];
@@ -3113,11 +3105,45 @@ export default function GamePage() {
     // Find the position of current level in the global sequence
     const globalPosition = allLevelsInOrder.indexOf(levelIndex);
     
-    // Very first level (Unit 1, Level 1) is always unlocked
-    if (globalPosition === 0) return false;
+    // FREE DEMO: First 5 levels (positions 0-4) are always unlocked for everyone
+    if (globalPosition < 5) {
+      // Still need to check linear progression within the demo
+      if (globalPosition === 0) return false;
+      
+      // Check if previous demo levels are completed
+      for (let i = 0; i < globalPosition; i++) {
+        const prevLevelIndex = allLevelsInOrder[i];
+        const prevLevelId = DEMO_LEVELS[prevLevelIndex]?.id;
+        
+        if (prevLevelId && !completedLevels[prevLevelId]?.completed) {
+          return true; // Previous demo level NOT completed
+        }
+      }
+      return false; // Demo level unlocked
+    }
     
-    // Check if ALL previous levels are completed
+    // LEVEL 6+ (position 5+): Requires full game access from admin
+    const hasFullGameAccess = userGameAccess?.some(
+      access => access.unitIndex === -1 && 
+      (!access.expiresAt || access.expiresAt > Date.now())
+    );
+    
+    if (!hasFullGameAccess) {
+      return true; // Locked - need admin to unlock full game
+    }
+    
+    // Has full game access - check linear progression
     for (let i = 0; i < globalPosition; i++) {
+      const prevLevelIndex = allLevelsInOrder[i];
+      const prevLevelId = DEMO_LEVELS[prevLevelIndex]?.id;
+      
+      if (prevLevelId && !completedLevels[prevLevelId]?.completed) {
+        return true; // Previous level NOT completed
+      }
+    }
+    
+    return false; // Unlocked and can progress
+  };
       const prevLevelIndex = allLevelsInOrder[i];
       const prevLevelId = DEMO_LEVELS[prevLevelIndex]?.id;
       
@@ -3132,7 +3158,17 @@ export default function GamePage() {
   // Helper to check if a unit is locked
   const isUnitLocked = (unitIndex: number): boolean => {
     if (isAdmin) return false;
-    return !unlockedUnits.includes(unitIndex);
+    
+    // Unit 1 (index 0) is always visible (demo)
+    if (unitIndex === 0) return false;
+    
+    // Units 2-4 require full game access from admin
+    const hasFullGameAccess = userGameAccess?.some(
+      access => access.unitIndex === -1 && 
+      (!access.expiresAt || access.expiresAt > Date.now())
+    );
+    
+    return !hasFullGameAccess;
   };
 
   // ==================== MISSION CONTROL - ZERO SCROLL INTERFACE ====================
@@ -3298,14 +3334,23 @@ export default function GamePage() {
                             {isCompleted && (
                               <div className="absolute bottom-2 right-2 w-2.5 h-2.5 bg-emerald-500 rounded-full shadow-[0_0_8px_#10b981]" />
                             )}
-                          </button>
                         </TooltipTrigger>
                         <TooltipContent side="top" className="bg-slate-800/95 border-indigo-500/30">
                           <div className="p-2">
                             <p className="font-bold text-indigo-400">{getText(level.title, language)}</p>
                             <p className="text-xs text-slate-300">{getText(level.description, language)}</p>
                             <p className="text-xs text-slate-500 mt-1">XP: {level.xpReward}</p>
-                            {isLocked && <p className="text-xs text-red-400 mt-1">🔒 Complete previous level to unlock</p>}
+                            {isLocked && (
+                              <p className="text-xs text-red-400 mt-1">
+                                {globalPosition < 5 
+                                  ? "🔒 Complete previous level to unlock"
+                                  : "🔒 Full game access required - Contact teacher"}
+                              </p>
+                            )}
+                          </div>
+                        </TooltipContent>
+                      </Tooltip>
+                    );
                           </div>
                         </TooltipContent>
                       </Tooltip>
