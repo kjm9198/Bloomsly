@@ -2964,7 +2964,18 @@ export default function GamePage() {
   const unlockedUnits = getUnlockedUnits();
 
   const currentLevel = DEMO_LEVELS[selectedLevel];
-  const intro = currentLevel.intro;
+  
+  // Safety check: If level doesn't exist, go back to level select
+  useEffect(() => {
+    if (!currentLevel && viewState !== 'levels') {
+      console.warn(`Invalid level index: ${selectedLevel}, resetting to levels view`);
+      setViewState('levels');
+      setSelectedLevel(0);
+    }
+  }, [currentLevel, selectedLevel, viewState]);
+
+  // Only access intro after safety check
+  const intro = currentLevel?.intro;
 
   // Reset mission step when switching levels
   useEffect(() => {
@@ -3037,16 +3048,28 @@ export default function GamePage() {
           xpEarned: totalXP,
         },
       }));
-      setTimeout(() => {
-        if (selectedLevel < DEMO_LEVELS.length - 1) {
-          setSelectedLevel(selectedLevel + 1);
-          setViewState('intro');
-        } else {
-          setViewState('levels');
-        }
-      }, 3000);
+      // NO AUTO-ADVANCE - Victory Modal in CodePlaygroundGame handles this via onNextLevel
     }
   };
+
+  // Handle next level from Victory Modal
+  const handleNextLevel = useCallback(() => {
+    if (selectedLevel < DEMO_LEVELS.length - 1) {
+      setSelectedLevel(selectedLevel + 1);
+      setViewState('intro');
+    } else {
+      setViewState('levels');
+    }
+  }, [selectedLevel]);
+
+  // Handle replay from Victory Modal
+  const handleReplay = useCallback(() => {
+    // Force re-render by toggling view states
+    setViewState('levels');
+    setTimeout(() => {
+      setViewState('game');
+    }, 50);
+  }, []);
 
   const units = [
     { name: "Basic Movement", subtitle: "Learn to control the robot", levels: [12, 13, 14, 15, 16, 0, 1, 2, 26, 27], color: "from-blue-500 to-cyan-500", bgColor: "bg-blue-500", glowColor: "rgba(59, 130, 246, 0.5)", lightBg: "bg-blue-50", textColor: "text-blue-600", iconClass: "fi-rr-user-robot", borderColor: "border-blue-400" },
@@ -3367,6 +3390,20 @@ export default function GamePage() {
 
   // ==================== MISSION BRIEFING SCREEN ====================
   if (viewState === 'intro') {
+    // Safety check
+    if (!currentLevel || !intro) {
+      return (
+        <AppShell bgClass="bg-slate-900">
+          <div className="h-full flex items-center justify-center">
+            <div className="text-center">
+              <p className="text-slate-400 mb-4">Loading level data...</p>
+              <Button onClick={() => setViewState('levels')}>Back to Mission Hub</Button>
+            </div>
+          </div>
+        </AppShell>
+      );
+    }
+    
     return (
       <AppShell bgClass="bg-[#0A1628]">
         <div className="h-full w-full relative overflow-hidden">
@@ -3713,41 +3750,29 @@ export default function GamePage() {
   }
 
   // ==================== GAME SCREEN ====================
+  // Safety check for game view
+  if (!currentLevel) {
+    return (
+      <AppShell bgClass="bg-slate-900">
+        <div className="h-full flex items-center justify-center">
+          <div className="text-center">
+            <p className="text-slate-400 mb-4">Level data not found</p>
+            <Button onClick={() => { setViewState('levels'); setSelectedLevel(0); }}>
+              Back to Mission Hub
+            </Button>
+          </div>
+        </div>
+      </AppShell>
+    );
+  }
+  
   const unit = unitForSelected;
   
   return (
     <AppShell bgClass="bg-slate-900">
       <div className="h-full w-full flex flex-col overflow-hidden">
-        {/* Compact colorful header */}
-        <div className={`bg-gradient-to-r ${unit.color} px-3 sm:px-4 py-2 sm:py-3 flex items-center justify-between sticky top-0 z-30 shadow-lg`}>
-          <Button
-            variant="ghost"
-            onClick={handleBackToLevels}
-            className="text-white/80 hover:text-white hover:bg-white/20 bg-white/10 px-2 sm:px-3"
-          >
-            <ArrowLeft className="w-4 h-4 sm:w-5 sm:h-5 sm:mr-2" />
-            <span className="hidden sm:inline font-medium">{t('back')}</span>
-          </Button>
-          
-          <div className="text-center flex-1 mx-2">
-            <div className="flex items-center gap-1.5 sm:gap-2 justify-center">
-              <i className={`${unit.iconClass} text-xl sm:text-2xl`} />
-              <div>
-                <p className="text-white/70 text-[10px] sm:text-xs font-medium">{t('levels')} {levelNumberInUnit}</p>
-                <h1 className="text-white font-bold text-sm sm:text-base truncate max-w-[150px] sm:max-w-none">{getText(currentLevel.title, language).replace(/^[^\s]+\s/, '')}</h1>
-              </div>
-            </div>
-          </div>
-          
-          <div className="bg-white/10 px-2 sm:px-4 py-1.5 sm:py-2 rounded-lg sm:rounded-xl">
-            <span className="text-emerald-400 font-bold flex items-center gap-1 text-sm sm:text-base">
-              <Zap className="w-4 h-4" /> {currentLevel.xpReward} XP
-            </span>
-          </div>
-        </div>
-
-        {/* Game takes full remaining space */}
-        <div className="p-2 sm:p-4">
+        {/* Game takes full remaining space - NO colored header stripe */}
+        <div className="flex-1 min-h-0 overflow-hidden">
           <CodePlaygroundGame
             key={currentLevel.id}
             title={getText(currentLevel.title, language)}
@@ -3766,7 +3791,13 @@ export default function GamePage() {
             language={language}
             theme={currentLevel.theme}
             characterSprite={currentLevel.characterSprite}
+            levelNumber={levelNumberInUnit}
+            unitName={getText({ en: unit.name, vi: unit.name, pl: unit.name }, language)}
+            categoryName={getText({ en: unit.subtitle, vi: unit.subtitle, pl: unit.subtitle }, language)}
             onComplete={handleComplete}
+            onNextLevel={handleNextLevel}
+            onReplay={handleReplay}
+            onBack={handleBackToLevels}
           />
         </div>
       </div>
