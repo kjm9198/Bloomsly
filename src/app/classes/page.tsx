@@ -3324,6 +3324,7 @@ export default function GamePage() {
                             {isCompleted && (
                               <div className="absolute bottom-2 right-2 w-2.5 h-2.5 bg-emerald-500 rounded-full shadow-[0_0_8px_#10b981]" />
                             )}
+                          </button>
                         </TooltipTrigger>
                         <TooltipContent side="top" className="bg-slate-800/95 border-indigo-500/30">
                           <div className="p-2">
@@ -3337,10 +3338,6 @@ export default function GamePage() {
                                   : "🔒 Full game access required - Contact teacher"}
                               </p>
                             )}
-                          </div>
-                        </TooltipContent>
-                      </Tooltip>
-                    );
                           </div>
                         </TooltipContent>
                       </Tooltip>
