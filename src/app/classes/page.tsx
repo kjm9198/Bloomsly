@@ -3183,7 +3183,7 @@ export default function GamePage() {
         <MobileNav />
         
         {/* MAIN CONTENT - ZERO SCROLL GRID */}
-        <main className="flex-1 flex flex-col overflow-hidden pt-16 lg:pt-6 lg:pb-6 lg:pr-6">
+        <main className="flex-1 flex flex-col overflow-hidden pt-16 lg:pt-12 lg:pb-12 lg:pr-12 lg:pl-4">
           {/* Circuit Mesh Background */}
           <CircuitMeshBackground />
           

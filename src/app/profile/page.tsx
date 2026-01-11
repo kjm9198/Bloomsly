@@ -155,9 +155,9 @@ export default function ProfilePage() {
       {/* Mobile Navigation */}
       <MobileNav />
       
-      <main className="flex-1 overflow-y-auto pt-16 pb-20 lg:pt-6 lg:pb-6 lg:pr-6">
+      <main className="flex-1 overflow-y-auto pt-16 pb-20 lg:pt-12 lg:pb-12 lg:pr-12 lg:pl-4">
         {/* COMPACT BENTO GRID - Everything fits on one screen */}
-        <div className="p-4 lg:p-6 max-w-[1600px] mx-auto">
+        <div className="p-4 lg:p-8 max-w-[1600px] mx-auto">
           
           {/* Grid Layout - Optimized for no scrolling */}
           <div className="grid grid-cols-12 gap-3 lg:gap-4">

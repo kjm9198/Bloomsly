@@ -437,10 +437,10 @@ export default function GameDemoPage() {
   ];
 
   return (
-    <div className="flex h-screen bg-background">
+    <div className="flex h-screen bg-background overflow-hidden">
       <UnifiedSidebar />
       
-      <main className="flex-1 overflow-y-auto">
+      <main className="flex-1 overflow-y-auto pt-12 pb-12 pr-12 pl-4">
         {/* Header */}
         <div className="bg-slate-900/80 backdrop-blur-sm border-b border-slate-800 px-6 py-4 sticky top-0 z-40">
           <div className="max-w-7xl mx-auto">

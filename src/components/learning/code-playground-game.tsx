@@ -780,7 +780,7 @@ export function CodePlaygroundGame({
   const currentStepData = steps[currentStep];
 
   return (
-    <div className={`bg-linear-to-br ${themeColors.bg} rounded-xl sm:rounded-2xl overflow-hidden border border-slate-700 shadow-2xl`}>
+    <div className={`bg-linear-to-br ${themeColors.bg} rounded-xl sm:rounded-2xl overflow-hidden border border-slate-700 shadow-2xl max-w-full`}>
       {/* Header */}
       <div className="bg-slate-900/80 backdrop-blur-sm p-3 sm:p-4 border-b border-slate-700">
         <div className="flex items-center justify-between flex-wrap gap-2 sm:gap-3">
@@ -845,9 +845,9 @@ export function CodePlaygroundGame({
       </div>
 
       {/* Main Content - Split Screen - Stacked on mobile */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-0 min-h-[500px] lg:min-h-[700px]">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-0 min-h-[500px] lg:min-h-[700px] max-h-[85vh] overflow-hidden">
         {/* Left Side - Code Editor */}
-        <div className="bg-slate-900/50 lg:border-r border-slate-700 flex flex-col order-2 lg:order-1">
+        <div className="bg-slate-900/50 lg:border-r border-slate-700 flex flex-col order-2 lg:order-1 overflow-hidden">
           {/* Step Progress */}
           <div className="p-4 sm:p-6 border-b border-slate-700/50 bg-slate-900/50 backdrop-blur-sm">
             <div className="flex items-center gap-1.5 sm:gap-2 mb-3 sm:mb-4">
@@ -1115,9 +1115,9 @@ export function CodePlaygroundGame({
         </div>
 
         {/* Right Side - Game Canvas */}
-        <div className="flex flex-col order-1 lg:order-2 border-b lg:border-b-0 border-slate-700">
+        <div className="flex flex-col order-1 lg:order-2 border-b lg:border-b-0 border-slate-700 overflow-hidden">
           {/* Game Grid */}
-          <div className="flex-1 flex items-center justify-center p-3 sm:p-4 relative min-h-[280px] sm:min-h-[350px]" style={{
+          <div className="flex-1 flex items-center justify-center p-3 sm:p-4 relative min-h-[280px] sm:min-h-[350px] overflow-auto" style={{
             background: 'radial-gradient(circle at 50% 50%, rgba(79, 70, 229, 0.15) 0%, rgba(15, 23, 42, 0.95) 100%)'
           }}>
             {/* Celebration Overlay */}
