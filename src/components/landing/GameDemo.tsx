@@ -99,7 +99,11 @@ export function GameDemo() {
       >
         <motion.div
           animate={{ scale: [1, 1.1, 1] }}
-          transition={{ duration: 2, repeat: Infinity }}
+          transition={{
+            type: "tween",
+            duration: 2,
+            repeat: Infinity
+          }}
           className="w-20 h-20 rounded-full bg-white/10 backdrop-blur-xl border border-white/20 flex items-center justify-center mb-6"
         >
           <Play className="w-10 h-10 text-white ml-1" fill="white" />

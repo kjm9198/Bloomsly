@@ -78,7 +78,7 @@ export function UnifiedSidebar({
 
   return (
     <aside className={`
-      ${isCollapsed ? 'w-20' : 'w-72'} 
+      ${isCollapsed ? 'w-20' : 'w-60'} 
       bg-[#0f172a]/60 backdrop-blur-2xl flex flex-col h-screen transition-all duration-300 ease-in-out relative border-r border-white/5
     `}>
       {/* Logo/Brand */}

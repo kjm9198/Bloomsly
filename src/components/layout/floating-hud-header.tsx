@@ -55,7 +55,7 @@ export const FloatingHUDHeader = ({ icon: Icon, title, subtitle, badge }: Floati
         <motion.div
           className="absolute inset-x-0 h-[2px] bg-linear-to-r from-transparent via-cyan-400 to-transparent opacity-30"
           animate={{ y: [0, 100, 0] }}
-          transition={{ duration: 3, repeat: Infinity, ease: "linear" }}
+          transition={{ duration: 3, repeat: Infinity, ease: "linear", type: "tween" }}
         />
       </div>
     </motion.div>
