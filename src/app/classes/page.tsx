@@ -8,8 +8,9 @@ import { CircuitMeshBackground } from "@/components/layout/circuit-mesh-backgrou
 import { FloatingHUDHeader } from "@/components/layout/floating-hud-header";
 import { GlassCard } from "@/components/ui/glass-card";
 import { Button } from "@/components/ui/button";
+import { Tooltip, TooltipContent, TooltipTrigger, TooltipProvider } from "@/components/ui/tooltip";
 import { useState, useEffect, useCallback, useMemo } from "react";
-import { ArrowLeft, Play, Lightbulb, Code, Target, BookOpen, ChevronRight, Sparkles, Trophy, Zap, Lock, Shield, Users, Settings2, UserPlus, X, Check, Award, Crown, Medal, Star, Sprout, Search, Puzzle, Monitor, Cog, Building2, GraduationCap, Wand2, Rocket, Terminal, Eye, Flag, ChevronLeft } from "lucide-react";
+import { ArrowLeft, Play, Lightbulb, Code, Target, BookOpen, ChevronRight, Sparkles, Trophy, Zap, Lock, Shield, Users, Settings2, UserPlus, X, Check, Award, Crown, Medal, Star, Sprout, Search, Puzzle, Monitor, Cog, Building2, GraduationCap, Wand2, Terminal, Eye, Flag, ChevronLeft } from "lucide-react";
 import { useCurrentUser } from "@/hooks/use-current-user";
 import { useQuery, useMutation } from "convex/react";
 import { api } from "../../../convex/_generated/api";
@@ -3131,10 +3132,10 @@ export default function GamePage() {
     return !unlockedUnits.includes(unitIndex);
   };
 
-  // ==================== LEVEL SELECTION SCREEN ====================
+  // ==================== MISSION CONTROL - ZERO SCROLL INTERFACE ====================
   if (viewState === 'levels') {
     return (
-      <div className="h-screen w-full flex overflow-hidden bg-[radial-gradient(circle_at_center,#1e1b4b_0%,#020617_100%)] relative">
+      <div className="h-screen w-full flex overflow-hidden bg-[#020617] relative">
         {/* Atmospheric Grid SVG */}
         <svg width="100%" height="100%" className="absolute inset-0 opacity-[0.08] pointer-events-none">
           <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
@@ -3143,124 +3144,103 @@ export default function GamePage() {
           </pattern>
           <rect width="100%" height="100%" fill="url(#grid)" />
         </svg>
-        {/* Desktop Sidebar - Hidden on mobile */}
+        
+        {/* Desktop Sidebar - SLIM MODE (w-20 collapsed or w-64 slim) */}
         <div className="hidden lg:block">
-          <UnifiedSidebar />
+          <UnifiedSidebar isCollapsed={false} />
         </div>
         
         {/* Mobile Navigation */}
         <MobileNav />
         
-        <main className="flex-1 overflow-y-auto overflow-x-hidden pt-16 pb-20 lg:pt-0 lg:pb-8">
+        {/* MAIN CONTENT - ZERO SCROLL GRID */}
+        <main className="flex-1 flex flex-col overflow-hidden pt-16 lg:pt-0">
           {/* Circuit Mesh Background */}
           <CircuitMeshBackground />
-          <div className="relative z-10">
-            {/* ===== MISSION CONTROL SLIM HEADER ===== */}
-            <div className="px-3 sm:px-6 py-3">
-              <div className="flex items-center justify-between bg-white/5 backdrop-blur-md px-4 sm:px-6 py-2 sm:py-3 rounded-xl border border-white/10">
-                {/* Left: Title */}
-                <div className="flex items-center gap-3">
-                  <div className="w-8 h-8 bg-linear-to-br from-indigo-500 to-purple-600 rounded-lg flex items-center justify-center">
-                    <Rocket className="w-4 h-4 text-white" />
-                  </div>
-                  <h1 className="text-lg sm:text-xl font-black text-white tracking-tight uppercase">
-                    {t('codeAdventure')}
-                  </h1>
-                </div>
+          
+          {/* COMMAND BAR - Fixed height with spacing */}
+          <header className="shrink-0 px-6 pt-8 pb-4 relative z-10">
+            <div className="flex items-center justify-between mb-6">
+              <div className="flex gap-4 items-center">
+                <h1 className="text-3xl font-black tracking-tighter text-white uppercase">Mission Hub</h1>
+                <div className="h-8 w-[1px] bg-white/10 mx-2" />
                 
-                {/* Right: Stats - Horizontal layout */}
-                <div className="flex items-center gap-3 sm:gap-6">
-                  <div className="flex items-center gap-1.5 text-xs sm:text-sm">
-                    <Trophy className="w-3 h-3 sm:w-4 sm:h-4 text-indigo-400" />
-                    <span className="text-slate-400 font-mono">LVL:</span>
-                    <span className="text-white font-bold">{Object.keys(completedLevels).length}/{DEMO_LEVELS.length}</span>
-                  </div>
-                  <div className="flex items-center gap-1.5 text-xs sm:text-sm">
-                    <Zap className="w-3 h-3 sm:w-4 sm:h-4 text-purple-400" />
-                    <span className="text-slate-400 font-mono">XP:</span>
-                    <span className="text-white font-bold">{totalXP}</span>
-                  </div>
-                  <div className="flex items-center gap-1.5 text-xs sm:text-sm">
-                    <span className="text-yellow-400 text-base">★</span>
-                    <span className="text-white font-bold">{totalStars}</span>
-                  </div>
-                </div>
-              </div>
-            </div>
-            
-            {/* ===== CATEGORY FILTER TABS ===== */}
-            <div className="px-3 sm:px-6 pb-3">
-              <div className="flex gap-2 overflow-x-auto scrollbar-hide">
-                  <Button
-                    variant={activeCategory === -1 ? 'default' : 'outline'}
-                    size="lg"
+                {/* Modernized Filter Strip */}
+                <nav className="flex gap-2 p-1 bg-white/5 rounded-full border border-white/10 backdrop-blur-md">
+                  <button
                     onClick={() => setActiveCategory(-1)}
-                    className={`font-bold whitespace-nowrap ${
+                    className={`px-4 py-1.5 text-xs font-bold uppercase rounded-full transition-all ${
                       activeCategory === -1 
-                        ? 'bg-emerald-500 hover:bg-emerald-600 text-white shadow-xl shadow-emerald-500/30 scale-105' 
-                        : 'bg-slate-800/80 text-slate-300 hover:bg-slate-700/80 border border-slate-700/50'
+                        ? 'bg-indigo-600 text-white shadow-lg shadow-indigo-500/30'
+                        : 'text-slate-400 hover:bg-white/10 hover:text-white'
                     }`}
                   >
-                    <span className="text-xl mr-2">🎯</span>
-                    <span>{t('allLevels')}</span>
-                  </Button>
+                    <Zap className="w-3 h-3 inline mr-1" />
+                    All
+                  </button>
                   {units.map((unit, i) => {
                     const unitLocked = isUnitLocked(i);
-                    // Get translated unit name
-                    const unitNames = ['basicMovement', 'patternRecognition', 'problemSolving', 'advanced'];
+                    const icons = [Terminal, Puzzle, Target, Trophy];
+                    const IconComponent = icons[i];
+                    
                     return (
-                      <Button
+                      <button
                         key={unit.name}
-                        variant={activeCategory === i ? 'default' : 'outline'}
-                        size="lg"
-                        onClick={() => setActiveCategory(i)}
+                        onClick={() => !unitLocked && setActiveCategory(i)}
                         disabled={unitLocked}
-                        className={`font-bold whitespace-nowrap gap-3 ${
-                          activeCategory === i 
-                            ? 'bg-emerald-500 hover:bg-emerald-600 text-white shadow-xl shadow-emerald-500/30 scale-105' 
+                        className={`px-4 py-1.5 text-xs font-bold uppercase rounded-full transition-all ${
+                          activeCategory === i
+                            ? 'bg-indigo-600 text-white shadow-lg shadow-indigo-500/30'
                             : unitLocked
-                            ? 'bg-slate-800/50 text-slate-500 cursor-not-allowed border border-slate-700/30 opacity-60'
-                            : 'bg-slate-800/80 text-slate-300 hover:bg-slate-700/80 border border-slate-700/50'
+                            ? 'text-slate-600 cursor-not-allowed opacity-50'
+                            : 'text-slate-400 hover:bg-white/10 hover:text-white'
                         }`}
                       >
-                        <span className="text-xl">{unitLocked ? <i className="fi-rr-lock" /> : <i className={unit.iconClass} />}</span>
-                        <span>{t(unitNames[i])}</span>
-                        {unitLocked ? (
-                          <span className="text-xs px-2 py-0.5 rounded-full bg-slate-700/50">{t('locked')}</span>
-                        ) : (
-                          <span className={`text-xs px-2.5 py-1 rounded-full font-bold ${activeCategory === i ? 'bg-emerald-600' : 'bg-slate-700/80'}`}>
-                            {unit.levels.length}
-                          </span>
-                        )}
-                      </Button>
+                        <IconComponent className="w-3 h-3 inline mr-1" />
+                        {i + 1}
+                      </button>
                     );
                   })}
+                </nav>
+              </div>
+              
+              {/* Stats - Compact */}
+              <div className="flex items-center gap-6">
+                <div className="flex items-center gap-2 text-sm">
+                  <Trophy className="w-4 h-4 text-indigo-400" />
+                  <span className="text-slate-400 font-mono">{Object.keys(completedLevels).length}/{DEMO_LEVELS.length}</span>
+                </div>
+                <div className="flex items-center gap-2 text-sm">
+                  <Zap className="w-4 h-4 text-purple-400" />
+                  <span className="text-slate-400 font-mono">{totalXP} XP</span>
+                </div>
+                <div className="flex items-center gap-2 text-sm">
+                  <span className="text-yellow-400">★</span>
+                  <span className="text-slate-400 font-mono">{totalStars}</span>
+                </div>
               </div>
             </div>
-            
-            {/* ===== LEVEL CARDS GRID ===== */}
-            <div className="px-3 sm:px-12 pb-6 sm:pb-12">
-              <div className="w-full">
-                {/* No access message for users without any game access */}
-                {unlockedUnits.length === 0 && !isAdmin && (
-                  <div className="flex flex-col items-center justify-center py-16 px-8">
-                    <div className="w-24 h-24 bg-slate-800/80 rounded-full flex items-center justify-center mb-6 border border-slate-700">
-                      <Lock className="w-12 h-12 text-slate-500" />
-                    </div>
-                    <h3 className="text-2xl font-bold text-white mb-3">Access Required</h3>
-                    <p className="text-slate-400 text-center max-w-md mb-6">
-                      You don't have access to any levels yet. Please contact your teacher or administrator to get access to the coding games.
-                    </p>
-                    <div className="bg-slate-800/60 rounded-2xl p-6 border border-slate-700/50 max-w-sm">
-                      <p className="text-sm text-slate-300 text-center">
-                        <span className="text-emerald-400 font-semibold">Tip: Tip:</span> Ask your teacher to grant you access to specific units or all levels.
-                      </p>
-                    </div>
-                  </div>
-                )}
-                
-                {(unlockedUnits.length > 0 || isAdmin) && (
-                <div className="grid grid-cols-4 sm:grid-cols-6 md:grid-cols-8 lg:grid-cols-10 xl:grid-cols-12 gap-2 sm:gap-3">
+          </header>
+
+          {/* ANTI-SCROLL GRID AREA - Fills remaining space */}
+          <section className="flex-1 overflow-hidden px-6 pb-6 relative z-10">
+            {/* No access message */}
+            {unlockedUnits.length === 0 && !isAdmin && (
+              <div className="h-full flex flex-col items-center justify-center">
+                <div className="w-24 h-24 bg-slate-800/80 rounded-full flex items-center justify-center mb-6 border border-slate-700">
+                  <Lock className="w-12 h-12 text-slate-500" />
+                </div>
+                <h3 className="text-2xl font-bold text-white mb-3">Access Required</h3>
+                <p className="text-slate-400 text-center max-w-md">
+                  Contact your teacher to unlock missions
+                </p>
+              </div>
+            )}
+
+            {/* HIGH-DENSITY MISSION GRID */}
+            {(unlockedUnits.length > 0 || isAdmin) && (
+              <TooltipProvider>
+                <div className="h-full grid grid-cols-6 md:grid-cols-8 lg:grid-cols-10 xl:grid-cols-12 2xl:grid-cols-14 gap-3 content-center">
                   {displayLevels.map((levelIndex) => {
                     const level = DEMO_LEVELS[levelIndex];
                     if (!level) return null;
@@ -3268,69 +3248,94 @@ export default function GamePage() {
                     const isCompleted = completedLevels[level.id]?.completed;
                     const stars = completedLevels[level.id]?.stars || 0;
                     const isLocked = isLevelLocked(levelIndex);
-                    const unitForLevel = units.find(u => u.levels.includes(levelIndex)) || units[0];
                     const unitIdx = units.findIndex(u => u.levels.includes(levelIndex));
-                    const unitIsLocked = isUnitLocked(unitIdx);
+                    const unitForLevel = units[unitIdx] || units[0];
                     const levelNumberInUnit = unitForLevel.levels.indexOf(levelIndex) + 1;
-                    const uniqueKey = `${level.id}-${levelIndex}`;
-                    
-                    // Stage number (e.g., "1-1", "2-3")
                     const stageNumber = `${unitIdx + 1}-${levelNumberInUnit}`;
                     
+                    // Get flat color icon based on unit type
+                    const getIconClass = () => {
+                      if (unitIdx === 0) return "fi-rr-arrow-right text-blue-400";
+                      if (unitIdx === 1) return "fi-rr-spinner text-purple-400";
+                      if (unitIdx === 2) return "fi-rr-puzzle-piece text-green-400";
+                      if (unitIdx === 3) return "fi-rr-trophy text-yellow-400";
+                      return "fi-rr-user-robot text-indigo-400";
+                    };
+                    
                     return (
-                      <button
-                        key={uniqueKey}
-                        onClick={() => !isLocked && handleLevelClick(levelIndex)}
-                        disabled={isLocked}
-                        title={`${stageNumber}: ${getText(level.title, language)}`}
-                        className={`
-                          group relative aspect-square bg-white/5 border border-white/10 rounded-lg flex flex-col items-center justify-center
-                          transition-all duration-200
-                          ${
-                            isLocked
-                              ? 'opacity-40 cursor-not-allowed'
-                              : 'hover:bg-indigo-600/20 hover:border-indigo-500/50 hover:scale-105 cursor-pointer'
-                          }
-                        `}
-                      >
-                        {/* Stage number - top left */}
-                        <span className="absolute top-1 left-1.5 text-[10px] font-mono font-bold text-slate-500 group-hover:text-indigo-300">
-                          {stageNumber}
-                        </span>
-                        
-                        {/* Center icon */}
-                        <div className="text-2xl mb-1">
-                          <i className="fi-rr-user-robot text-indigo-300" />
-                        </div>
-                        
-                        {/* Status indicators */}
-                        {isCompleted && (
-                          <div className="absolute top-1 right-1 flex gap-0.5">
-                            {[...Array(stars)].map((_, i) => (
-                              <span key={i} className="text-yellow-400 text-xs">★</span>
-                            ))}
+                      <Tooltip key={`${level.id}-${levelIndex}`}>
+                        <TooltipTrigger asChild>
+                          <button
+                            onClick={() => !isLocked && handleLevelClick(levelIndex)}
+                            disabled={isLocked}
+                            className={`
+                              aspect-square rounded-xl bg-white/5 border border-white/10 
+                              flex flex-col items-center justify-center group cursor-pointer relative
+                              transition-all duration-200
+                              ${isLocked 
+                                ? 'opacity-40 cursor-not-allowed' 
+                                : 'hover:border-indigo-500/50 hover:bg-indigo-600/10 hover:scale-105'
+                              }
+                            `}
+                          >
+                            {/* Stage number */}
+                            <span className="absolute top-2 left-2 text-[10px] text-slate-500 font-mono font-bold">
+                              #{stageNumber}
+                            </span>
+                            
+                            {/* Flat Color Icon */}
+                            <i className={`${getIconClass()} text-3xl`} />
+                            
+                            {/* Stars indicator */}
+                            {isCompleted && stars > 0 && (
+                              <div className="absolute top-2 right-2 flex gap-0.5">
+                                {[...Array(stars)].map((_, i) => (
+                                  <span key={i} className="text-yellow-400 text-[10px]">★</span>
+                                ))}
+                              </div>
+                            )}
+                            
+                            {/* Lock overlay */}
+                            {isLocked && (
+                              <div className="absolute inset-0 bg-black/40 backdrop-blur-[1px] rounded-xl flex items-center justify-center">
+                                <Lock className="w-6 h-6 text-slate-500" />
+                              </div>
+                            )}
+                            
+                            {/* Completion indicator */}
+                            {isCompleted && (
+                              <div className="absolute bottom-2 right-2 w-2 h-2 bg-emerald-500 rounded-full shadow-[0_0_6px_#10b981]" />
+                            )}
+                          </button>
+                        </TooltipTrigger>
+                        <TooltipContent side="top" className="bg-slate-800/95 border-indigo-500/30">
+                          <div className="p-2">
+                            <p className="font-bold text-indigo-400">{getText(level.title, language)}</p>
+                            <p className="text-xs text-slate-300">{getText(level.description, language)}</p>
+                            <p className="text-xs text-slate-500 mt-1">XP: {level.xpReward}</p>
                           </div>
-                        )}
-                        
-                        {isLocked && (
-                          <Lock className="absolute bottom-1 right-1 w-3 h-3 text-slate-600" />
-                        )}
-                        
-                        {/* Completion badge */}
-                        {isCompleted && (
-                          <div className="absolute bottom-1 right-1 w-2 h-2 bg-emerald-500 rounded-full shadow-[0_0_6px_#10b981]" />
-                        )}
-                      </button>
+                        </TooltipContent>
+                      </Tooltip>
                     );
                   })}
                 </div>
-                )}
-              </div>
+              </TooltipProvider>
+            )}
+          </section>
+
+          {/* SECTOR TOGGLE - Anti-Scroll Solution (Footer) */}
+          <footer className="shrink-0 h-16 border-t border-white/5 flex items-center justify-center gap-4 relative z-10">
+            <button className="text-xs font-bold text-slate-500 hover:text-white transition-colors uppercase tracking-wider">
+              Sector A
+            </button>
+            <div className="w-12 h-1 bg-white/10 rounded-full overflow-hidden">
+              <div className="w-1/2 h-full bg-indigo-500 transition-all duration-300" />
             </div>
-          </div>
+            <button className="text-xs font-bold text-slate-500 hover:text-white transition-colors uppercase tracking-wider opacity-50 cursor-not-allowed">
+              Sector B
+            </button>
+          </footer>
         </main>
-        
-        {/* Admin Access Panel moved to /admin */}
       </div>
     );
   }
