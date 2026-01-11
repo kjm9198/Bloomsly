@@ -2884,6 +2884,7 @@ export default function GamePage() {
     isOptimal?: boolean;
     xpEarned?: number;
   }>>({});
+  // LINEAR PROGRESSION: Start with Unit 1, no "All Levels" option
   const [activeCategory, setActiveCategory] = useState(0);
   // Admin management UI moved to /admin panel
   const [lastAchievement, setLastAchievement] = useState<{ type: string; xp: number } | null>(null);
@@ -3089,12 +3090,10 @@ export default function GamePage() {
   const xpToNextTitle = nextTitle ? nextTitle.minXP - totalXP : 0;
   const titleProgress = nextTitle ? ((totalXP - currentTitle.minXP) / (nextTitle.minXP - currentTitle.minXP)) * 100 : 100;
 
-  // Get levels for active category or all levels
-  const displayLevels = activeCategory === -1 
-    ? DEMO_LEVELS.map((_, i) => i)
-    : units[activeCategory]?.levels || [];
+  // LINEAR PROGRESSION: Get levels for active category (NO "All Levels" option)
+  const displayLevels = units[activeCategory]?.levels || [];
 
-  // Helper function to check if a level is locked
+  // STRICT LINEAR UNLOCK: Level N only unlocks after completing Level N-1
   const isLevelLocked = (levelIndex: number): boolean => {
     // Admin has everything unlocked
     if (isAdmin) return false;
@@ -3108,19 +3107,19 @@ export default function GamePage() {
     // The very first level in Unit 1 (index 12 = "Baby Steps") is ALWAYS unlocked
     if (levelIndex === 12) return false;
     
-    // Within an unlocked unit, check if previous level in THAT UNIT is completed
+    // LINEAR PROGRESSION: Check if the IMMEDIATELY PREVIOUS level is completed
     const currentUnit = units[unitIndex];
     const levelPositionInUnit = currentUnit.levels.indexOf(levelIndex);
     
     // If it's the first level of this unit, it's unlocked (unit is unlocked)
     if (levelPositionInUnit === 0) return false;
     
-    // Check if the previous level IN THIS UNIT is completed
+    // STRICT: Previous level MUST be completed
     const prevLevelIndexInUnit = currentUnit.levels[levelPositionInUnit - 1];
     const prevLevelId = DEMO_LEVELS[prevLevelIndexInUnit]?.id;
     
     if (prevLevelId && !completedLevels[prevLevelId]?.completed) {
-      return true; // Previous level in this unit not completed
+      return true; // Previous level NOT completed - LOCKED
     }
     
     return false;
@@ -3158,26 +3157,15 @@ export default function GamePage() {
           {/* Circuit Mesh Background */}
           <CircuitMeshBackground />
           
-          {/* COMMAND BAR - Fixed height with spacing */}
-          <header className="shrink-0 px-6 pt-8 pb-4 relative z-10">
-            <div className="flex items-center justify-between mb-6">
+          {/* COMMAND BAR - Fixed height with INCREASED vertical spacing */}
+          <header className="shrink-0 px-6 pt-12 pb-6 relative z-10">
+            <div className="flex items-center justify-between mb-8">
               <div className="flex gap-4 items-center">
                 <h1 className="text-3xl font-black tracking-tighter text-white uppercase">Mission Hub</h1>
-                <div className="h-8 w-[1px] bg-white/10 mx-2" />
+                <div className="h-8 w-px bg-white/10 mx-2" />
                 
-                {/* Modernized Filter Strip */}
+                {/* LINEAR PROGRESSION FILTERS - No "All" option */}
                 <nav className="flex gap-2 p-1 bg-white/5 rounded-full border border-white/10 backdrop-blur-md">
-                  <button
-                    onClick={() => setActiveCategory(-1)}
-                    className={`px-4 py-1.5 text-xs font-bold uppercase rounded-full transition-all ${
-                      activeCategory === -1 
-                        ? 'bg-indigo-600 text-white shadow-lg shadow-indigo-500/30'
-                        : 'text-slate-400 hover:bg-white/10 hover:text-white'
-                    }`}
-                  >
-                    <Zap className="w-3 h-3 inline mr-1" />
-                    All
-                  </button>
                   {units.map((unit, i) => {
                     const unitLocked = isUnitLocked(i);
                     const icons = [Terminal, Puzzle, Target, Trophy];
@@ -3197,7 +3185,7 @@ export default function GamePage() {
                         }`}
                       >
                         <IconComponent className="w-3 h-3 inline mr-1" />
-                        {i + 1}
+                        Unit {i + 1}
                       </button>
                     );
                   })}
@@ -3237,10 +3225,10 @@ export default function GamePage() {
               </div>
             )}
 
-            {/* HIGH-DENSITY MISSION GRID */}
+            {/* HIGH-DENSITY MISSION GRID - Dynamic auto-fill with 15% larger cards */}
             {(unlockedUnits.length > 0 || isAdmin) && (
               <TooltipProvider>
-                <div className="h-full grid grid-cols-6 md:grid-cols-8 lg:grid-cols-10 xl:grid-cols-12 2xl:grid-cols-14 gap-3 content-center">
+                <div className="h-full grid gap-4" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(138px, 1fr))', alignContent: 'center' }}>
                   {displayLevels.map((levelIndex) => {
                     const level = DEMO_LEVELS[levelIndex];
                     if (!level) return null;
@@ -3273,7 +3261,7 @@ export default function GamePage() {
                               flex flex-col items-center justify-center group cursor-pointer relative
                               transition-all duration-200
                               ${isLocked 
-                                ? 'opacity-40 cursor-not-allowed' 
+                                ? 'opacity-40 cursor-not-allowed grayscale' 
                                 : 'hover:border-indigo-500/50 hover:bg-indigo-600/10 hover:scale-105'
                               }
                             `}
@@ -3284,27 +3272,27 @@ export default function GamePage() {
                             </span>
                             
                             {/* Flat Color Icon */}
-                            <i className={`${getIconClass()} text-3xl`} />
+                            <i className={`${getIconClass()} text-4xl`} />
                             
                             {/* Stars indicator */}
                             {isCompleted && stars > 0 && (
                               <div className="absolute top-2 right-2 flex gap-0.5">
                                 {[...Array(stars)].map((_, i) => (
-                                  <span key={i} className="text-yellow-400 text-[10px]">★</span>
+                                  <span key={i} className="text-yellow-400 text-xs">★</span>
                                 ))}
                               </div>
                             )}
                             
-                            {/* Lock overlay */}
+                            {/* Lock overlay with central icon */}
                             {isLocked && (
-                              <div className="absolute inset-0 bg-black/40 backdrop-blur-[1px] rounded-xl flex items-center justify-center">
-                                <Lock className="w-6 h-6 text-slate-500" />
+                              <div className="absolute inset-0 bg-black/50 backdrop-blur-sm rounded-xl flex items-center justify-center">
+                                <Lock className="w-8 h-8 text-slate-400" />
                               </div>
                             )}
                             
                             {/* Completion indicator */}
                             {isCompleted && (
-                              <div className="absolute bottom-2 right-2 w-2 h-2 bg-emerald-500 rounded-full shadow-[0_0_6px_#10b981]" />
+                              <div className="absolute bottom-2 right-2 w-2.5 h-2.5 bg-emerald-500 rounded-full shadow-[0_0_8px_#10b981]" />
                             )}
                           </button>
                         </TooltipTrigger>
@@ -3313,6 +3301,7 @@ export default function GamePage() {
                             <p className="font-bold text-indigo-400">{getText(level.title, language)}</p>
                             <p className="text-xs text-slate-300">{getText(level.description, language)}</p>
                             <p className="text-xs text-slate-500 mt-1">XP: {level.xpReward}</p>
+                            {isLocked && <p className="text-xs text-red-400 mt-1">🔒 Complete previous level to unlock</p>}
                           </div>
                         </TooltipContent>
                       </Tooltip>

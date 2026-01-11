@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useClerk } from '@clerk/nextjs';
 import { useCurrentUser } from '@/hooks/use-current-user';
+import { motion, AnimatePresence } from 'framer-motion';
 import { 
   LayoutDashboard, 
   Trophy, 
@@ -37,13 +38,19 @@ export function UnifiedSidebar({
   const { user } = useCurrentUser();
   const pathname = usePathname();
   const { t, locale, setLocale } = useI18n();
-  const [internalCollapsed, setInternalCollapsed] = useState(false);
+  // MINI MODE: Default to collapsed for high-density UI
+  const [internalCollapsed, setInternalCollapsed] = useState(true);
   const [showProfileMenu, setShowProfileMenu] = useState(false);
   const [showLanguageMenu, setShowLanguageMenu] = useState(false);
+  // HOVER EXPANSION STATE
+  const [isHovering, setIsHovering] = useState(false);
 
   // Use controlled or internal state
   const isCollapsed = controlledCollapsed ?? internalCollapsed;
   const setIsCollapsed = onCollapsedChange ?? setInternalCollapsed;
+  
+  // Determine if sidebar should show expanded (on hover or when pinned open)
+  const isExpanded = !isCollapsed || isHovering;
 
   const isAdmin = user?.role === 'admin';
   const userName = user?.displayName || user?.username || 'Student';
@@ -77,26 +84,33 @@ export function UnifiedSidebar({
   const isActive = (href: string) => pathname === href || pathname.startsWith(href + '/');
 
   return (
-    <aside className={`
-      ${isCollapsed ? 'w-20' : 'w-72'} 
-      bg-[#0f172a]/60 backdrop-blur-2xl flex flex-col h-screen transition-all duration-300 ease-in-out relative border-r border-white/5
-    `}>
+    <motion.aside 
+      onMouseEnter={() => isCollapsed && setIsHovering(true)}
+      onMouseLeave={() => isCollapsed && setIsHovering(false)}
+      animate={{ width: isExpanded ? 288 : 80 }}
+      transition={{ duration: 0.3, ease: 'easeInOut' }}
+      className="bg-[#0f172a]/80 backdrop-blur-2xl flex flex-col h-screen relative border-r border-white/5 shadow-2xl"
+    >
       {/* Logo/Brand */}
-      <div className={`px-4 pt-8 pb-4 ${isCollapsed ? 'flex flex-col items-center' : ''}`}>
-        {isCollapsed ? (
-          <div className="w-12 h-12 rounded-2xl bg-linear-to-br from-indigo-500 to-purple-600 flex items-center justify-center shadow-lg">
-            <SproutlyLogo className="w-7 h-7 text-white" />
-          </div>
-        ) : (
-          <div className="flex items-center gap-3 px-2">
-            <div className="w-10 h-10 rounded-2xl bg-linear-to-br from-indigo-500 to-purple-600 flex items-center justify-center shadow-lg">
-              <SproutlyLogo className="w-6 h-6 text-white" />
-            </div>
-            <h1 className="text-2xl font-black text-foreground tracking-tight">
+      <div className="px-4 pt-8 pb-4 flex flex-col items-center">
+        <motion.div 
+          animate={{ scale: isExpanded ? 1 : 0.9 }}
+          className="w-12 h-12 rounded-2xl bg-linear-to-br from-indigo-500 to-purple-600 flex items-center justify-center shadow-lg"
+        >
+          <SproutlyLogo className="w-7 h-7 text-white" />
+        </motion.div>
+        <AnimatePresence>
+          {isExpanded && (
+            <motion.h1 
+              initial={{ opacity: 0, y: -10 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -10 }}
+              className="text-2xl font-black text-white tracking-tight mt-3"
+            >
               Sproutly
-            </h1>
-          </div>
-        )}
+            </motion.h1>
+          )}
+        </AnimatePresence>
       </div>
 
       {/* Collapse Toggle Button - Simple icon under logo */}
@@ -126,21 +140,31 @@ export function UnifiedSidebar({
                 key={item.href}
                 href={item.href}
                 className={`
-                  relative flex items-center gap-4 px-6 py-5 rounded-xl text-lg font-semibold transition-all duration-200 group
-                  ${isCollapsed ? 'justify-center' : ''}
+                  relative flex items-center gap-4 px-4 py-4 rounded-xl font-semibold transition-all duration-200 group
+                  ${!isExpanded ? 'justify-center' : ''}
                   ${active
-                    ? 'text-indigo-400 bg-indigo-600/20 shadow-[inset_0_0_10px_rgba(99,102,241,0.2)] border-r-2 border-indigo-500'
+                    ? 'text-indigo-400 bg-indigo-600/20 shadow-[inset_0_0_10px_rgba(99,102,241,0.2)]'
                     : 'text-slate-400 hover:text-white hover:bg-white/5'
                   }
                 `}
-                title={isCollapsed ? item.label : undefined}
               >
-                <Icon className={`w-7 h-7 shrink-0 ${active ? 'text-indigo-400' : 'group-hover:text-indigo-400'}`} strokeWidth={2} />
-                {!isCollapsed && <span className="tracking-wide">{item.label}</span>}
+                <Icon className={`w-6 h-6 shrink-0 ${active ? 'text-indigo-400' : 'group-hover:text-indigo-400'}`} strokeWidth={2} />
+                <AnimatePresence>
+                  {isExpanded && (
+                    <motion.span 
+                      initial={{ opacity: 0, x: -10 }}
+                      animate={{ opacity: 1, x: 0 }}
+                      exit={{ opacity: 0, x: -10 }}
+                      className="tracking-wide"
+                    >
+                      {item.label}
+                    </motion.span>
+                  )}
+                </AnimatePresence>
                 
-                {/* Tooltip for collapsed state */}
-                {isCollapsed && (
-                  <div className="absolute left-full ml-3 px-3 py-2 bg-popover text-popover-foreground text-sm rounded-xl opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 whitespace-nowrap z-50 shadow-2xl border border-border">
+                {/* Tooltip for mini mode */}
+                {!isExpanded && (
+                  <div className="absolute left-full ml-3 px-3 py-2 bg-slate-800/95 text-white text-sm rounded-xl opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 whitespace-nowrap z-50 shadow-2xl border border-white/10">
                     {item.label}
                   </div>
                 )}
