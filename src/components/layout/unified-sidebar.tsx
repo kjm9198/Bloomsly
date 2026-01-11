@@ -347,6 +347,6 @@ export function UnifiedSidebar({
           )}
         </div>
       </div>
-    </aside>
+    </motion.aside>
   );
 }
