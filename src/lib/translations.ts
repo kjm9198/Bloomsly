@@ -40,6 +40,18 @@ export const translations = {
         briefing: "Briefing",
         logicMap: "Logic Map",
         liveOutput: "Live Output",
+      },
+      blockRunner: {
+        variables: "Data Box",
+        loops: "Repeat Machine",
+        sqlSelect: "Magnifying Glass",
+        sqlInsert: "Add to Vault"
+      },
+      career: {
+         unlock: "Career Path Unlocked!",
+         continue: "Continue Mission",
+         pythonBadge: "Rocket Architect",
+         sqlBadge: "Data Detective"
       }
     },
   },
@@ -82,8 +94,19 @@ export const translations = {
         briefing: "Odprawa",
         logicMap: "Mapa Logiczna",
         liveOutput: "Wynik na Żywo",
-      }
-    },
+      },
+      blockRunner: {
+        variables: "Skrzynia Danych",
+        loops: "Maszyna Powtórzeń",
+        sqlSelect: "Lupa Danych",
+        sqlInsert: "Dodaj do Skarbca"
+      },
+      career: {
+         unlock: "Ścieżka Kariery Odblokowana!",
+         continue: "Kontynuuj Misję",
+         pythonBadge: "Rakietowy Architekt",
+         sqlBadge: "Detektyw Danych"
+      }    },
   },
   vi: {
     headline: {
@@ -123,7 +146,17 @@ export const translations = {
         completed: "Hoàn thành",
         briefing: "Chỉ đạo",
         logicMap: "Bản đồ Logic",
-        liveOutput: "Kết quả trực tiếp",
+        liveOutput: "Kết quả trực tiếp",      },
+      blockRunner: {
+        variables: "Hộp Dữ Liệu",
+        loops: "Máy Lặp Lại",
+        sqlSelect: "Kính Hiển Vi",
+        sqlInsert: "Thêm vào Kho"      },
+      career: {
+         unlock: "Mở Khóa Sự Nghiệp!",
+         continue: "Tiếp Tục Nhiệm Vụ",
+         pythonBadge: "Kiến Trúc Sư Tên Lửa",
+         sqlBadge: "Thám Tử Dữ Liệu"
       }
     },
   },

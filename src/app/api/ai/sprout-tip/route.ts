@@ -9,22 +9,40 @@ export async function POST(req: Request) {
   }
 
   try {
-    const { missionId, context } = await req.json();
+    const { missionId, context, isEvaluation, language } = await req.json();
 
     const genAI = new GoogleGenerativeAI(API_KEY);
     const model = genAI.getGenerativeModel({ model: "gemini-2.0-flash" });
 
-    const prompt = `
-    You are 'Sprout-E', a helpful robot tutor for a 15-year-old learning Python.
-    The user is currently on Mission: ${missionId}.
-    Context: ${context || "Learning basic Python concepts."}
+    // Determine Logic/Prompt based on evaluation vs tip
+    let prompt = "";
     
-    Task: Explain the current concept to a 15-year-old using a short, witty metaphor. 
-    Constraints: 
-    - Max 30 words.
-    - Be encouraging and slightly robotic/cute.
-    - No technical jargon without a metaphor.
-    `;
+    if (isEvaluation) {
+       // CAREER MODE: Analyze logic and give a career-focused explanation
+       prompt = `
+       Act as Sprout-E, an expert upbeat AI code mentor.
+       Task: Analyze this user's solution for Mission: ${missionId}.
+       Language: ${language || 'en'}.
+       User Logic Payload: ${context}
+       
+       Instruction:
+       1. If the logic looks valid/sensible (even if simple), output a short "Career Link" explanation (Max 2 sentences).
+       2. Explain how a real professional (Data Scientist or Software Engineer) uses this concept.
+       3. Use the requested Language: ${language} for the output.
+       4. Tone: High-energy, futuristic, professional.
+       `;
+    } else {
+       // HINT MODE: Standard hint
+       prompt = `
+       You are 'Sprout-E', a helpful robot tutor for a 15-year-old learning Python/SQL.
+       The user is currently on Mission: ${missionId}.
+       Context: ${context || "Learning basic concepts."}
+       Language: ${language || 'en'}.
+       
+       Task: Explain the current concept using a short, witty metaphor in ${language}. 
+       Constraints: Max 30 words. Be encouraging and slightly robotic/cute.
+       `;
+    }
 
     const result = await model.generateContent(prompt);
     const response = await result.response;

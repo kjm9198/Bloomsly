@@ -2,12 +2,12 @@
 
 import { motion } from "framer-motion";
 import { cn } from "@/lib/utils";
-import { Box, Repeat, BarChart3, Lock, CheckCircle2, Play, Sparkles, Split, Backpack } from "lucide-react";
+import { Box, Repeat, BarChart3, Lock, CheckCircle2, Play, Sparkles, Split, Backpack, Crown } from "lucide-react";
 
 interface MissionCardProps {
   id: string;
   title: string;
-  category: "core" | "flow" | "data";
+  category: "core" | "flow" | "data" | "boss";
   icon: string;
   briefing: string;
   isLocked?: boolean;
@@ -19,13 +19,15 @@ interface MissionCardProps {
 const categoryColors = {
   core: "bg-gradient-to-br from-violet-500 to-fuchsia-500",
   flow: "bg-gradient-to-br from-orange-400 to-rose-500",
-  data: "bg-gradient-to-br from-cyan-400 to-blue-600"
+  data: "bg-gradient-to-br from-cyan-400 to-blue-600",
+  boss: "bg-gradient-to-br from-yellow-400 to-orange-600 animate-pulse"
 };
 
 const categoryLabels = {
   core: "The Basics",
   flow: "Flow Control",
-  data: "Data Science"
+  data: "Data Science",
+  boss: "CAPSTONE BOSS"
 };
 
 export function MissionCard({ 
@@ -46,7 +48,8 @@ export function MissionCard({
     "Repeat": Repeat,
     "BarChart": BarChart3,
     "Backpack": Backpack,
-    "Split": Split
+    "Split": Split,
+    "Crown": Crown
   }[icon] || Box;
 
   return (

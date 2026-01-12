@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from "react";
 import { AppShell } from "@/components/layout/app-shell";
-import { FRIENDLY_MISSIONS, MissionIntel } from "@/data/friendly-missions";
+import { FRIENDLY_MISSIONS, MissionIntel, getMissionWithIntel } from "@/data/friendly-missions";
 import { MissionCard } from "@/components/missions/mission-card";
 import { LogicMap } from "@/components/missions/logic-map";
 import { DataVisualizer } from "@/components/missions/data-visualizer";
@@ -13,7 +13,6 @@ import {
   Sparkles,
   Database,
   Terminal,
-  Code2,
   Search
 } from "lucide-react";
 import confetti from 'canvas-confetti';
@@ -27,7 +26,7 @@ interface IntelProgress {
 }
 
 export default function MissionsPage() {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const [selectedMissionId, setSelectedMissionId] = useState<string | null>(null);
   const [selectedTrack, setSelectedTrack] = useState<"python" | "sql" | null>(null);
   const [viewState, setViewState] = useState<"tracks" | "directory" | "briefing">("tracks");
@@ -64,13 +63,20 @@ export default function MissionsPage() {
     }
   };
 
-  const selectedMission = FRIENDLY_MISSIONS.find(m => m.id === selectedMissionId);
+  const selectedMission = selectedMissionId ? getMissionWithIntel(selectedMissionId, locale) : null;
   
   const filteredMissions = FRIENDLY_MISSIONS.filter(m => {
     if (selectedTrack === 'python') return m.trackId === 'python' || !m.trackId;
     if (selectedTrack === 'sql') return m.trackId === 'sql';
     return false;
-  });
+  }).map(m => {
+    const intel = getMissionWithIntel(m.id, locale);
+    if (!intel) return null;
+    return {
+      ...intel,
+      briefing: intel.description, // Map description to briefing for UI
+    };
+  }).filter((m): m is NonNullable<typeof m> => !!m);
 
   const handleSelectTrack = (track: "python" | "sql") => {
     setSelectedTrack(track);
@@ -135,44 +141,58 @@ export default function MissionsPage() {
                 </p>
               </div>
 
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-8 w-full max-w-4xl">
-                {/* Python Track Card */}
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-8 w-full max-w-5xl">
+                {/* Python Track Card (World-Builder) */}
                 <button
                   onClick={() => handleSelectTrack('python')}
-                  className="group relative h-80 rounded-3xl bg-slate-900 border border-indigo-500/30 hover:border-indigo-400 p-8 flex flex-col items-center text-center transition-all hover:shadow-[0_0_50px_-12px_rgba(99,102,241,0.5)] cursor-pointer"
+                  className="group relative h-96 rounded-3xl bg-slate-900 border border-white/5 p-8 flex flex-col items-center text-center transition-all hover:scale-[1.02] hover:shadow-[0_0_80px_-20px_rgba(99,102,241,0.4)] cursor-pointer overflow-hidden"
                 >
-                  <div className="absolute inset-0 rounded-3xl bg-linear-to-b from-indigo-500/10 to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
-                  <div className="w-20 h-20 rounded-2xl bg-indigo-500/20 flex items-center justify-center mb-6 group-hover:scale-110 transition-transform duration-500 text-indigo-400 group-hover:text-indigo-300">
-                    <Terminal className="w-10 h-10" />
+                  <div className="absolute inset-0 bg-linear-to-b from-indigo-500/10 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
+                  <div className="absolute top-0 inset-x-0 h-px bg-linear-to-r from-transparent via-indigo-500/50 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
+                  
+                  <div className="w-24 h-24 rounded-3xl bg-slate-950 border border-indigo-500/30 flex items-center justify-center mb-8 group-hover:scale-110 transition-transform duration-500 shadow-2xl relative z-10">
+                    <Terminal className="w-10 h-10 text-indigo-400" />
                   </div>
-                  <h2 className="text-2xl font-bold text-white mb-3 group-hover:text-indigo-300 transition-colors">
+                  
+                  <h2 className="text-3xl font-bold text-white mb-4 tracking-tight group-hover:text-indigo-300 transition-colors relative z-10">
                     {t.missions.tracks.python.title}
                   </h2>
-                  <p className="text-slate-400 leading-relaxed group-hover:text-slate-300">
+                  <p className="text-slate-400 text-lg leading-relaxed group-hover:text-slate-300 relative z-10 max-w-sm">
                     {t.missions.tracks.python.desc}
                   </p>
-                  <div className="mt-auto pt-6 flex items-center gap-2 text-indigo-400 text-sm font-bold uppercase tracking-widest opacity-60 group-hover:opacity-100 transition-opacity">
-                    <Code2 className="w-4 h-4" /> 5 Missions
+                  
+                  {/* Career Intel Tooltip (Mockup) */}
+                  <div className="mt-auto relative z-10 opacity-60 group-hover:opacity-100 transition-all transform translate-y-2 group-hover:translate-y-0">
+                    <div className="bg-indigo-500/10 border border-indigo-500/20 rounded-full px-4 py-1.5 flex items-center gap-2 text-indigo-300 text-xs font-bold uppercase tracking-widest">
+                       <Sparkles className="w-3 h-3" /> Career: AI, Gaming
+                    </div>
                   </div>
                 </button>
 
-                {/* SQL Track Card */}
+                {/* SQL Track Card (Architect) */}
                 <button
                   onClick={() => handleSelectTrack('sql')}
-                  className="group relative h-80 rounded-3xl bg-slate-900 border border-emerald-500/30 hover:border-emerald-400 p-8 flex flex-col items-center text-center transition-all hover:shadow-[0_0_50px_-12px_rgba(16,185,129,0.5)] cursor-pointer"
+                  className="group relative h-96 rounded-3xl bg-slate-900 border border-white/5 p-8 flex flex-col items-center text-center transition-all hover:scale-[1.02] hover:shadow-[0_0_80px_-20px_rgba(16,185,129,0.4)] cursor-pointer overflow-hidden"
                 >
-                  <div className="absolute inset-0 rounded-3xl bg-linear-to-b from-emerald-500/10 to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
-                  <div className="w-20 h-20 rounded-2xl bg-emerald-500/20 flex items-center justify-center mb-6 group-hover:scale-110 transition-transform duration-500 text-emerald-400 group-hover:text-emerald-300">
-                    <Database className="w-10 h-10" />
+                  <div className="absolute inset-0 bg-linear-to-b from-emerald-500/10 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
+                  <div className="absolute top-0 inset-x-0 h-px bg-linear-to-r from-transparent via-emerald-500/50 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
+
+                  <div className="w-24 h-24 rounded-3xl bg-slate-950 border border-emerald-500/30 flex items-center justify-center mb-8 group-hover:scale-110 transition-transform duration-500 shadow-2xl relative z-10">
+                    <Database className="w-10 h-10 text-emerald-400" />
                   </div>
-                  <h2 className="text-2xl font-bold text-white mb-3 group-hover:text-emerald-300 transition-colors">
+                  
+                  <h2 className="text-3xl font-bold text-white mb-4 tracking-tight group-hover:text-emerald-300 transition-colors relative z-10">
                     {t.missions.tracks.sql.title}
                   </h2>
-                  <p className="text-slate-400 leading-relaxed group-hover:text-slate-300">
+                  <p className="text-slate-400 text-lg leading-relaxed group-hover:text-slate-300 relative z-10 max-w-sm">
                     {t.missions.tracks.sql.desc}
                   </p>
-                  <div className="mt-auto pt-6 flex items-center gap-2 text-emerald-400 text-sm font-bold uppercase tracking-widest opacity-60 group-hover:opacity-100 transition-opacity">
-                    <Search className="w-4 h-4" /> 1 Mission
+
+                   {/* Career Intel Tooltip (Mockup) */}
+                   <div className="mt-auto relative z-10 opacity-60 group-hover:opacity-100 transition-all transform translate-y-2 group-hover:translate-y-0">
+                    <div className="bg-emerald-500/10 border border-emerald-500/20 rounded-full px-4 py-1.5 flex items-center gap-2 text-emerald-300 text-xs font-bold uppercase tracking-widest">
+                       <Search className="w-3 h-3" /> Career: Big Data
+                    </div>
                   </div>
                 </button>
               </div>
