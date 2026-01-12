@@ -3183,11 +3183,11 @@ export default function GamePage() {
     return !hasFullGameAccess;
   };
 
-  // ==================== MISSION CONTROL - ZERO SCROLL INTERFACE ====================
+  // ==================== MISSION CONTROL - RESPONSIVE INTERFACE ====================
   if (viewState === 'levels') {
     return (
       <AppShell bgClass="bg-[#020617]">
-        <div className="h-full w-full flex flex-col overflow-hidden relative">
+        <div className="h-full w-full flex flex-col overflow-y-auto lg:overflow-hidden relative">
           {/* Atmospheric Grid SVG */}
           <svg width="100%" height="100%" className="absolute inset-0 opacity-[0.08] pointer-events-none">
             <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
@@ -3197,20 +3197,20 @@ export default function GamePage() {
             <rect width="100%" height="100%" fill="url(#grid)" />
           </svg>
         
-          {/* MAIN CONTENT - ZERO SCROLL GRID */}
-          <main className="flex-1 flex flex-col overflow-hidden pt-4 lg:pt-8 pb-8 px-4 lg:px-8">
+          {/* MAIN CONTENT - RESPONSIVE GRID */}
+          <main className="flex-1 flex flex-col lg:overflow-hidden pt-4 lg:pt-8 pb-4 lg:pb-8 px-3 lg:px-8">
             {/* Circuit Mesh Background */}
             <CircuitMeshBackground />
           
-          {/* COMMAND BAR - Fixed height with INCREASED vertical spacing */}
-          <header className="shrink-0 px-6 pt-12 pb-6 relative z-10">
-            <div className="flex items-center justify-between mb-8">
-              <div className="flex gap-4 items-center">
-                <h1 className="text-3xl font-black tracking-tighter text-white uppercase">Mission Hub</h1>
-                <div className="h-8 w-px bg-white/10 mx-2" />
+          {/* COMMAND BAR - Responsive header */}
+          <header className="shrink-0 px-3 lg:px-6 pt-8 lg:pt-12 pb-4 lg:pb-6 relative z-10">
+            <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 lg:gap-0 mb-4 lg:mb-8">
+              <div className="flex flex-col lg:flex-row gap-3 lg:gap-4 lg:items-center">
+                <h1 className="text-xl lg:text-3xl font-black tracking-tighter text-white uppercase">Mission Hub</h1>
+                <div className="h-px lg:h-8 lg:w-px bg-white/10" />
                 
-                {/* LINEAR PROGRESSION FILTERS - No "All" option */}
-                <nav className="flex gap-2 p-1 bg-white/5 rounded-full border border-white/10 backdrop-blur-md">
+                {/* LINEAR PROGRESSION FILTERS - Scrollable on mobile */}
+                <nav className="flex gap-1.5 lg:gap-2 p-1 bg-white/5 rounded-full border border-white/10 backdrop-blur-md overflow-x-auto">
                   {units.map((unit, i) => {
                     const unitLocked = isUnitLocked(i);
                     const icons = [Terminal, Puzzle, Target, Trophy];
@@ -3221,7 +3221,7 @@ export default function GamePage() {
                         key={unit.name}
                         onClick={() => !unitLocked && setActiveCategory(i)}
                         disabled={unitLocked}
-                        className={`px-4 py-1.5 text-xs font-bold uppercase rounded-full transition-all ${
+                        className={`px-2.5 lg:px-4 py-1 lg:py-1.5 text-[10px] lg:text-xs font-bold uppercase rounded-full transition-all whitespace-nowrap ${
                           activeCategory === i
                             ? 'bg-indigo-600 text-white shadow-lg shadow-indigo-500/30'
                             : unitLocked
@@ -3229,25 +3229,25 @@ export default function GamePage() {
                             : 'text-slate-400 hover:bg-white/10 hover:text-white'
                         }`}
                       >
-                        <IconComponent className="w-3 h-3 inline mr-1" />
-                        Unit {i + 1}
+                        <IconComponent className="w-3 h-3 inline mr-0.5 lg:mr-1" />
+                        U{i + 1}
                       </button>
                     );
                   })}
                 </nav>
               </div>
               
-              {/* Stats - Compact */}
-              <div className="flex items-center gap-6">
-                <div className="flex items-center gap-2 text-sm">
-                  <Trophy className="w-4 h-4 text-indigo-400" />
+              {/* Stats - Compact on mobile */}
+              <div className="flex items-center gap-3 lg:gap-6">
+                <div className="flex items-center gap-1.5 lg:gap-2 text-xs lg:text-sm">
+                  <Trophy className="w-3.5 h-3.5 lg:w-4 lg:h-4 text-indigo-400" />
                   <span className="text-slate-400 font-mono">{Object.keys(completedLevels).length}/{DEMO_LEVELS.length}</span>
                 </div>
-                <div className="flex items-center gap-2 text-sm">
-                  <Zap className="w-4 h-4 text-purple-400" />
+                <div className="flex items-center gap-1.5 lg:gap-2 text-xs lg:text-sm">
+                  <Zap className="w-3.5 h-3.5 lg:w-4 lg:h-4 text-purple-400" />
                   <span className="text-slate-400 font-mono">{totalXP} XP</span>
                 </div>
-                <div className="flex items-center gap-2 text-sm">
+                <div className="flex items-center gap-1.5 lg:gap-2 text-xs lg:text-sm">
                   <span className="text-yellow-400">★</span>
                   <span className="text-slate-400 font-mono">{totalStars}</span>
                 </div>
@@ -3255,25 +3255,25 @@ export default function GamePage() {
             </div>
           </header>
 
-          {/* ANTI-SCROLL GRID AREA - Fills remaining space */}
-          <section className="flex-1 overflow-hidden px-6 pb-6 relative z-10">
+          {/* RESPONSIVE GRID AREA - Scrollable on mobile, fills remaining space on desktop */}
+          <section className="flex-1 lg:overflow-hidden px-3 lg:px-6 pb-4 lg:pb-6 relative z-10">
             {/* No access message */}
             {unlockedUnits.length === 0 && !isAdmin && (
-              <div className="h-full flex flex-col items-center justify-center">
-                <div className="w-24 h-24 bg-slate-800/80 rounded-full flex items-center justify-center mb-6 border border-slate-700">
-                  <Lock className="w-12 h-12 text-slate-500" />
+              <div className="h-full flex flex-col items-center justify-center py-8">
+                <div className="w-16 h-16 lg:w-24 lg:h-24 bg-slate-800/80 rounded-full flex items-center justify-center mb-4 lg:mb-6 border border-slate-700">
+                  <Lock className="w-8 h-8 lg:w-12 lg:h-12 text-slate-500" />
                 </div>
-                <h3 className="text-2xl font-bold text-white mb-3">Access Required</h3>
-                <p className="text-slate-400 text-center max-w-md">
+                <h3 className="text-lg lg:text-2xl font-bold text-white mb-2 lg:mb-3">Access Required</h3>
+                <p className="text-slate-400 text-center max-w-md text-sm">
                   Contact your teacher to unlock missions
                 </p>
               </div>
             )}
 
-            {/* HIGH-DENSITY MISSION GRID - Dynamic auto-fill with 15% larger cards */}
+            {/* HIGH-DENSITY MISSION GRID - Responsive columns */}
             {(unlockedUnits.length > 0 || isAdmin) && (
               <TooltipProvider>
-                <div className="h-full grid gap-4" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(138px, 1fr))', alignContent: 'center' }}>
+                <div className="lg:h-full grid grid-cols-3 sm:grid-cols-4 lg:grid-cols-[repeat(auto-fill,minmax(138px,1fr))] gap-2 lg:gap-4 lg:content-center pb-4 lg:pb-0">
                   {displayLevels.map((levelIndex) => {
                     const level = DEMO_LEVELS[levelIndex];
                     if (!level) return null;
@@ -3309,46 +3309,46 @@ export default function GamePage() {
                             onClick={() => !isLocked && handleLevelClick(levelIndex)}
                             disabled={isLocked}
                             className={`
-                              aspect-square rounded-xl bg-white/5 border border-white/10 
+                              aspect-square rounded-lg lg:rounded-xl bg-white/5 border border-white/10 
                               flex flex-col items-center justify-center group cursor-pointer relative
                               transition-all duration-200
                               ${isLocked 
                                 ? 'opacity-40 cursor-not-allowed grayscale' 
-                                : 'hover:border-indigo-500/50 hover:bg-indigo-600/10 hover:scale-105'
+                                : 'hover:border-indigo-500/50 hover:bg-indigo-600/10 lg:hover:scale-105'
                               }
                             `}
                           >
                             {/* Stage number */}
-                            <span className="absolute top-2 left-2 text-[10px] text-slate-500 font-mono font-bold">
+                            <span className="absolute top-1 lg:top-2 left-1 lg:left-2 text-[8px] lg:text-[10px] text-slate-500 font-mono font-bold">
                               #{stageNumber}
                             </span>
                             
                             {/* Flat Color Icon */}
-                            <i className={`${getIconClass()} text-4xl`} />
+                            <i className={`${getIconClass()} text-2xl lg:text-4xl`} />
                             
                             {/* Stars indicator */}
                             {isCompleted && stars > 0 && (
-                              <div className="absolute top-2 right-2 flex gap-0.5">
+                              <div className="absolute top-1 lg:top-2 right-1 lg:right-2 flex gap-px lg:gap-0.5">
                                 {[...Array(stars)].map((_, i) => (
-                                  <span key={i} className="text-yellow-400 text-xs">★</span>
+                                  <span key={i} className="text-yellow-400 text-[8px] lg:text-xs">★</span>
                                 ))}
                               </div>
                             )}
                             
                             {/* Lock overlay with central icon */}
                             {isLocked && (
-                              <div className="absolute inset-0 bg-black/50 backdrop-blur-sm rounded-xl flex items-center justify-center">
-                                <Lock className="w-8 h-8 text-slate-400" />
+                              <div className="absolute inset-0 bg-black/50 backdrop-blur-sm rounded-lg lg:rounded-xl flex items-center justify-center">
+                                <Lock className="w-5 h-5 lg:w-8 lg:h-8 text-slate-400" />
                               </div>
                             )}
                             
                             {/* Completion indicator */}
                             {isCompleted && (
-                              <div className="absolute bottom-2 right-2 w-2.5 h-2.5 bg-emerald-500 rounded-full shadow-[0_0_8px_#10b981]" />
+                              <div className="absolute bottom-1 lg:bottom-2 right-1 lg:right-2 w-2 h-2 lg:w-2.5 lg:h-2.5 bg-emerald-500 rounded-full shadow-[0_0_8px_#10b981]" />
                             )}
                           </button>
                         </TooltipTrigger>
-                        <TooltipContent side="top" className="bg-slate-800/95 border-indigo-500/30">
+                        <TooltipContent side="top" className="bg-slate-800/95 border-indigo-500/30 hidden lg:block">
                           <div className="p-2">
                             <p className="font-bold text-indigo-400">{getText(level.title, language)}</p>
                             <p className="text-xs text-slate-300">{getText(level.description, language)}</p>
@@ -3370,15 +3370,15 @@ export default function GamePage() {
             )}
           </section>
 
-          {/* SECTOR TOGGLE - Anti-Scroll Solution (Footer) */}
-          <footer className="shrink-0 h-16 border-t border-white/5 flex items-center justify-center gap-4 relative z-10">
-            <button className="text-xs font-bold text-slate-500 hover:text-white transition-colors uppercase tracking-wider">
+          {/* SECTOR TOGGLE - Footer with backdrop blur */}
+          <footer className="shrink-0 h-12 lg:h-16 border-t border-white/5 flex items-center justify-center gap-3 lg:gap-4 relative z-10 bg-slate-900/50 backdrop-blur-md">
+            <button className="text-[10px] lg:text-xs font-bold text-slate-500 hover:text-white transition-colors uppercase tracking-wider">
               Sector A
             </button>
-            <div className="w-12 h-1 bg-white/10 rounded-full overflow-hidden">
+            <div className="w-10 lg:w-12 h-1 bg-white/10 rounded-full overflow-hidden">
               <div className="w-1/2 h-full bg-indigo-500 transition-all duration-300" />
             </div>
-            <button className="text-xs font-bold text-slate-500 hover:text-white transition-colors uppercase tracking-wider opacity-50 cursor-not-allowed">
+            <button className="text-[10px] lg:text-xs font-bold text-slate-500 hover:text-white transition-colors uppercase tracking-wider opacity-50 cursor-not-allowed">
               Sector B
             </button>
           </footer>

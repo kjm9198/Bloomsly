@@ -137,8 +137,8 @@ export default function ProfilePage() {
     return (
       <div className="flex items-center justify-center min-h-screen bg-slate-950">
         <div className="text-center">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-indigo-500 mx-auto mb-4"></div>
-          <p className="text-slate-400">{t.common.loading}</p>
+          <div className="animate-spin rounded-full h-10 w-10 border-b-2 border-indigo-500 mx-auto mb-3"></div>
+          <p className="text-slate-400 text-sm">{t.common.loading}</p>
         </div>
       </div>
     );
@@ -146,7 +146,7 @@ export default function ProfilePage() {
 
   return (
     <AppShell bgClass="bg-slate-950">
-      <div className="h-full w-full flex flex-col overflow-hidden relative">
+      <div className="h-full w-full flex flex-col overflow-y-auto lg:overflow-hidden relative">
         {/* Animated Neural Grid Background */}
         <div className="absolute inset-0 overflow-hidden pointer-events-none">
           <svg className="absolute inset-0 w-full h-full opacity-[0.03]">
@@ -164,31 +164,31 @@ export default function ProfilePage() {
           <div className="absolute bottom-1/4 right-1/4 w-80 h-80 bg-purple-500/10 rounded-full blur-[80px] animate-pulse" style={{ animationDelay: '1s' }} />
         </div>
 
-        {/* FULL-HEIGHT BENTO GRID - Zero scroll at 100% zoom */}
+        {/* RESPONSIVE BENTO GRID - Scrollable on mobile, zero-scroll on desktop */}
         <div className="flex-1 p-4 lg:p-6 relative z-10">
-          <div className="h-full grid grid-cols-12 grid-rows-6 gap-4 max-w-[1800px] mx-auto">
+          <div className="lg:h-full grid grid-cols-2 lg:grid-cols-12 auto-rows-auto lg:grid-rows-6 gap-3 lg:gap-4 max-w-[1800px] mx-auto pb-4 lg:pb-0">
             
-            {/* Row 1: Hero Profile Card (8 cols) + Next Mission Preview (4 cols) */}
-            <GlassCard className="col-span-12 lg:col-span-8 row-span-1 flex items-center">
-              <div className="flex items-center gap-4 w-full">
-                <Avatar className="h-16 w-16 lg:h-20 lg:w-20 ring-2 ring-indigo-500/50 shrink-0">
-                  <AvatarFallback className="bg-linear-to-br from-indigo-500 to-purple-500 text-white text-2xl font-black">
+            {/* Row 1: Hero Profile Card - Full width on mobile */}
+            <GlassCard className="col-span-2 lg:col-span-8 lg:row-span-1 flex items-center py-3 lg:py-4">
+              <div className="flex items-center gap-3 lg:gap-4 w-full">
+                <Avatar className="h-12 w-12 lg:h-20 lg:w-20 ring-2 ring-indigo-500/50 shrink-0">
+                  <AvatarFallback className="bg-linear-to-br from-indigo-500 to-purple-500 text-white text-lg lg:text-2xl font-black">
                     {userStats.displayName.charAt(0).toUpperCase()}
                   </AvatarFallback>
                 </Avatar>
                 
                 <div className="flex-1 min-w-0">
-                  <h1 className="text-2xl lg:text-3xl font-black text-white truncate">
+                  <h1 className="text-xl lg:text-3xl font-black text-white truncate">
                     {userStats.displayName}
                   </h1>
-                  <div className="flex items-center gap-2 flex-wrap mt-1">
-                    <Badge variant="secondary" className="bg-white/10 text-white border-0 text-xs font-semibold">
+                  <div className="flex items-center gap-1.5 lg:gap-2 flex-wrap mt-1">
+                    <Badge variant="secondary" className="bg-white/10 text-white border-0 text-[10px] lg:text-xs font-semibold">
                       @{userStats.username}
                     </Badge>
-                    <Badge variant="secondary" className="bg-indigo-500/20 text-indigo-300 border-0 text-xs font-semibold">
+                    <Badge variant="secondary" className="bg-indigo-500/20 text-indigo-300 border-0 text-[10px] lg:text-xs font-semibold">
                       {t.dashboard.level} {userStats.currentLevel}
                     </Badge>
-                    <Badge variant="secondary" className="bg-yellow-500/20 text-yellow-300 border-0 text-xs font-semibold">
+                    <Badge variant="secondary" className="bg-yellow-500/20 text-yellow-300 border-0 text-[10px] lg:text-xs font-semibold hidden sm:inline-flex">
                       <Star className="w-3 h-3 mr-1" />
                       {userStats.totalStars} Stars
                     </Badge>
@@ -219,85 +219,85 @@ export default function ProfilePage() {
               </div>
             </GlassCard>
 
-            {/* Next Mission Preview - Replaces Continue Button */}
-            <Link href="/games" className="col-span-12 lg:col-span-4 row-span-1">
+            {/* Next Mission Preview - Full width on mobile */}
+            <Link href="/games" className="col-span-2 lg:col-span-4 lg:row-span-1">
               <motion.div 
                 whileHover={{ scale: 1.02 }}
-                className="h-full backdrop-blur-md bg-indigo-600/20 border border-indigo-500/50 rounded-2xl p-4 flex items-center gap-4 cursor-pointer group relative overflow-hidden"
+                className="h-full backdrop-blur-md bg-indigo-600/20 border border-indigo-500/50 rounded-2xl p-3 lg:p-4 flex items-center gap-3 lg:gap-4 cursor-pointer group relative overflow-hidden"
               >
                 {/* Animated Background */}
                 <div className="absolute inset-0 bg-linear-to-r from-indigo-600/20 to-purple-600/20 opacity-0 group-hover:opacity-100 transition-opacity" />
                 
-                <div className="w-12 h-12 rounded-xl bg-linear-to-br from-indigo-500 to-purple-600 flex items-center justify-center shrink-0 relative z-10">
-                  <Rocket className="w-6 h-6 text-white" />
+                <div className="w-10 h-10 lg:w-12 lg:h-12 rounded-xl bg-linear-to-br from-indigo-500 to-purple-600 flex items-center justify-center shrink-0 relative z-10">
+                  <Rocket className="w-5 h-5 lg:w-6 lg:h-6 text-white" />
                 </div>
                 <div className="flex-1 min-w-0 relative z-10">
-                  <div className="text-xs text-indigo-300 uppercase font-bold tracking-wider">Next Mission</div>
-                  <div className="text-lg font-black text-white truncate">Continue Learning</div>
-                  <div className="text-xs text-slate-400">Level {userStats.completedLessons + 1} awaits →</div>
+                  <div className="text-[10px] lg:text-xs text-indigo-300 uppercase font-bold tracking-wider">Next Mission</div>
+                  <div className="text-base lg:text-lg font-black text-white truncate">Continue Learning</div>
+                  <div className="text-[10px] lg:text-xs text-slate-400">Level {userStats.completedLessons + 1} awaits →</div>
                 </div>
               </motion.div>
             </Link>
 
-            {/* Row 2: 4 Stat Cards - Centered with larger fonts */}
+            {/* Row 2: 4 Stat Cards - 2x2 grid on mobile */}
             {[
               { icon: Star, value: userStats.totalStars, label: t.achievements.totalStars, gradient: "from-yellow-500 to-amber-500" },
               { icon: CheckCircle, value: userStats.completedLessons, label: t.lessons.completed, gradient: "from-emerald-500 to-teal-500" },
               { icon: Zap, value: userStats.optimalLevels, label: t.profile.successRate, gradient: "from-purple-500 to-pink-500" },
               { icon: Gem, value: userStats.perfectLevels, label: t.lessons.perfectScore, gradient: "from-cyan-500 to-blue-500" },
             ].map((stat, i) => (
-              <div key={i} className="col-span-6 lg:col-span-3 row-span-1">
-                <GlassCard className="h-full flex flex-col items-center justify-center text-center hover:bg-white/10 transition-all cursor-pointer">
-                  <div className={`w-10 h-10 rounded-xl bg-linear-to-br ${stat.gradient} flex items-center justify-center mb-2`}>
-                    <stat.icon className="w-5 h-5 text-white" />
+              <div key={i} className="col-span-1 lg:col-span-3 lg:row-span-1">
+                <GlassCard className="h-full flex flex-col items-center justify-center text-center hover:bg-white/10 transition-all cursor-pointer p-3 lg:p-4">
+                  <div className={`w-8 h-8 lg:w-10 lg:h-10 rounded-xl bg-linear-to-br ${stat.gradient} flex items-center justify-center mb-1.5 lg:mb-2`}>
+                    <stat.icon className="w-4 h-4 lg:w-5 lg:h-5 text-white" />
                   </div>
-                  <div className="text-3xl font-black text-white">{stat.value}</div>
-                  <div className="text-xs text-slate-400 uppercase font-semibold tracking-wide mt-1">{stat.label}</div>
+                  <div className="text-xl lg:text-3xl font-black text-white">{stat.value}</div>
+                  <div className="text-[9px] lg:text-xs text-slate-400 uppercase font-semibold tracking-wide mt-0.5 lg:mt-1">{stat.label}</div>
                 </GlassCard>
               </div>
             ))}
 
-            {/* Row 3-5: Achievements (4 cols, 3 rows) + Skill Radar (4 cols, 3 rows) + Leaderboard (4 cols, 3 rows) */}
-            <GlassCard className="col-span-12 lg:col-span-4 row-span-3 flex flex-col">
+            {/* Achievements - Full width on mobile, 4 cols on desktop */}
+            <GlassCard className="col-span-2 lg:col-span-4 lg:row-span-3 flex flex-col">
               <div className="flex items-center gap-2 mb-3">
-                <Trophy className="w-5 h-5 text-amber-500" />
-                <h3 className="font-bold text-white text-sm uppercase tracking-wide">{t.achievements.title}</h3>
-                <Badge variant="secondary" className="bg-white/10 text-white border-0 text-xs ml-auto">
+                <Trophy className="w-4 h-4 lg:w-5 lg:h-5 text-amber-500" />
+                <h3 className="font-bold text-white text-xs lg:text-sm uppercase tracking-wide">{t.achievements.title}</h3>
+                <Badge variant="secondary" className="bg-white/10 text-white border-0 text-[10px] lg:text-xs ml-auto">
                   {userStats.badges.length} / 12
                 </Badge>
               </div>
               <div className="flex-1">
-                <div className="grid grid-cols-4 gap-2">
+                <div className="grid grid-cols-4 gap-1.5 lg:gap-2">
                   {userStats.badges.slice(0, 12).map((badgeId) => (
                     <MagneticBadge key={badgeId} badgeId={badgeId} />
                   ))}
                   {[...Array(Math.max(0, 12 - userStats.badges.length))].map((_, i) => (
                     <div key={`empty-${i}`} className="aspect-square rounded-lg bg-white/5 border border-white/10 border-dashed flex items-center justify-center">
-                      <Star className="w-4 h-4 text-slate-600" />
+                      <Star className="w-3 h-3 lg:w-4 lg:h-4 text-slate-600" />
                     </div>
                   ))}
                 </div>
               </div>
-              <Button variant="ghost" size="sm" asChild className="w-full mt-3 text-xs text-indigo-400 hover:text-indigo-300 hover:bg-white/5">
+              <Button variant="ghost" size="sm" asChild className="w-full mt-2 lg:mt-3 text-[10px] lg:text-xs text-indigo-400 hover:text-indigo-300 hover:bg-white/5 h-auto py-1.5">
                 <Link href="/profile/achievements">
                   {t.common.viewAll} {t.achievements.title} →
                 </Link>
               </Button>
             </GlassCard>
 
-            {/* Skill Mastery - Radar Chart */}
-            <GlassCard className="col-span-12 lg:col-span-4 row-span-3 flex flex-col">
+            {/* Skill Mastery - Radar Chart - Full width on mobile */}
+            <GlassCard className="col-span-2 lg:col-span-4 lg:row-span-3 flex flex-col">
               <div className="flex items-center gap-2 mb-2">
-                <Target className="w-5 h-5 text-purple-400" />
-                <h3 className="font-bold text-white text-sm uppercase tracking-wide">Skill Mastery</h3>
+                <Target className="w-4 h-4 lg:w-5 lg:h-5 text-purple-400" />
+                <h3 className="font-bold text-white text-xs lg:text-sm uppercase tracking-wide">Skill Mastery</h3>
               </div>
-              <div className="flex-1 min-h-0">
+              <div className="flex-1 min-h-[150px] lg:min-h-0">
                 <SkillMastery skills={skills} />
               </div>
             </GlassCard>
 
-            {/* Global Ranking - Full Leaderboard */}
-            <GlassCard className="col-span-12 lg:col-span-4 row-span-3 flex flex-col">
+            {/* Global Ranking - Full width on mobile */}
+            <GlassCard className="col-span-2 lg:col-span-4 lg:row-span-3 flex flex-col">
               <GlobalRanking 
                 rank={globalRank}
                 totalUsers={totalUsers}
@@ -306,28 +306,28 @@ export default function ProfilePage() {
               />
             </GlassCard>
 
-            {/* Row 6: Full-Width Activity Feed */}
-            <GlassCard className="col-span-12 row-span-1 flex items-center">
-              <div className="flex items-center gap-6 w-full">
+            {/* Quick Actions - Full width */}
+            <GlassCard className="col-span-2 lg:col-span-12 lg:row-span-1 flex items-center py-2.5 lg:py-4">
+              <div className="flex items-center gap-3 lg:gap-6 w-full flex-wrap">
                 {/* Quick Actions */}
-                <div className="flex items-center gap-2">
-                  <h3 className="font-bold text-white text-sm uppercase tracking-wide mr-2">{t.dashboard.quickActions}</h3>
-                  <Button variant="ghost" size="sm" asChild className="text-white hover:bg-white/10">
-                    <Link href="/learn" className="gap-2">
-                      <BookOpen className="w-4 h-4" />
-                      {t.profile.continueLearning}
+                <div className="flex items-center gap-1.5 lg:gap-2 flex-wrap">
+                  <h3 className="font-bold text-white text-xs lg:text-sm uppercase tracking-wide mr-1 lg:mr-2">{t.dashboard.quickActions}</h3>
+                  <Button variant="ghost" size="sm" asChild className="text-white hover:bg-white/10 h-auto py-1.5 px-2 lg:px-3">
+                    <Link href="/learn" className="gap-1.5 lg:gap-2">
+                      <BookOpen className="w-3.5 h-3.5 lg:w-4 lg:h-4" />
+                      <span className="text-[10px] lg:text-sm">{t.profile.continueLearning}</span>
                     </Link>
                   </Button>
-                  <Button variant="ghost" size="sm" asChild className="text-white hover:bg-white/10">
-                    <Link href="/classes" className="gap-2">
-                      <Target className="w-4 h-4" />
-                      {t.classes.allClasses}
+                  <Button variant="ghost" size="sm" asChild className="text-white hover:bg-white/10 h-auto py-1.5 px-2 lg:px-3">
+                    <Link href="/classes" className="gap-1.5 lg:gap-2">
+                      <Target className="w-3.5 h-3.5 lg:w-4 lg:h-4" />
+                      <span className="text-[10px] lg:text-sm">{t.classes.allClasses}</span>
                     </Link>
                   </Button>
-                  <Button variant="ghost" size="sm" asChild className="text-white hover:bg-white/10">
-                    <Link href="/settings" className="gap-2">
-                      <Sparkles className="w-4 h-4" />
-                      {t.settings.title}
+                  <Button variant="ghost" size="sm" asChild className="text-white hover:bg-white/10 h-auto py-1.5 px-2 lg:px-3">
+                    <Link href="/settings" className="gap-1.5 lg:gap-2">
+                      <Sparkles className="w-3.5 h-3.5 lg:w-4 lg:h-4" />
+                      <span className="text-[10px] lg:text-sm">{t.settings.title}</span>
                     </Link>
                   </Button>
                 </div>
@@ -366,7 +366,7 @@ export default function ProfilePage() {
 function GlassCard({ children, className = "" }: { children: React.ReactNode; className?: string }) {
   return (
     <motion.div
-      className={`backdrop-blur-md bg-white/5 border border-white/10 rounded-2xl p-4 ${className}`}
+      className={`backdrop-blur-md bg-white/5 border border-white/10 rounded-2xl p-3 lg:p-4 ${className}`}
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.5 }}
