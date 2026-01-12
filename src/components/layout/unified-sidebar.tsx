@@ -18,7 +18,8 @@ import {
   Settings,
   Flame,
   Globe,
-  Check
+  Check,
+  Target
 } from 'lucide-react';
 import { useI18n } from '@/providers/i18n-provider';
 import { useSidebar } from '@/providers/sidebar-provider';
@@ -58,6 +59,7 @@ export function UnifiedSidebar() {
 
   const navItems = [
     { href: '/learn', icon: LayoutDashboard, label: t.nav.dashboard, show: true },
+    { href: '/missions', icon: Target, label: 'Missions', show: true },
     { href: '/classes', icon: Gamepad2, label: t.nav.game, show: true },
     { href: '/profile', icon: Trophy, label: t.nav.achievements, show: true },
     // HIDDEN: Dojo features (kept for future use)

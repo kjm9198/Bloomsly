@@ -327,6 +327,32 @@ export interface Translations {
     accessGranted: string;
     accessRevoked: string;
   };
+
+  // Missions
+  missions: {
+    title: string;
+    subtitle: string;
+    welcome: string;
+    back: string;
+    tracks: {
+      title: string;
+      subtitle: string;
+      python: {
+        title: string;
+        desc: string;
+      };
+      sql: {
+        title: string;
+        desc: string;
+      };
+    };
+    status: {
+      completed: string;
+      briefing: string;
+      logicMap: string;
+      liveOutput: string;
+    };
+  };
 }
 
 // English translations (default)
@@ -623,6 +649,30 @@ export const en: Translations = {
     noUsers: 'No users found',
     accessGranted: 'Access granted successfully',
     accessRevoked: 'Access revoked successfully',
+  },
+  missions: {
+    title: "Mission Academy",
+    subtitle: "Master the tools of a modern data operative.",
+    welcome: "Welcome to the Academy!",
+    back: "Back to Tracks",
+    tracks: {
+      title: "Choose Your Career Path",
+      subtitle: "Every agent specializes. Will you build logic (Python) or master data (SQL)?",
+      python: {
+        title: "Python Developer",
+        desc: "Master the language of logic. Build scripts, automate tasks, and create AI agents.",
+      },
+      sql: {
+        title: "Data Detective",
+        desc: "Master the language of data. Uncover secrets hidden in massive databases.",
+      },
+    },
+    status: {
+      completed: "Completed",
+      briefing: "Briefing",
+      logicMap: "Logic Map",
+      liveOutput: "Live Output",
+    }
   },
 };
 
@@ -921,6 +971,30 @@ export const vi: Translations = {
     accessGranted: 'Đã cấp quyền truy cập thành công',
     accessRevoked: 'Đã thu hồi quyền truy cập thành công',
   },
+  missions: {
+    title: "Học Viện Nhiệm Vụ",
+    subtitle: "Làm chủ công cụ của một điệp viên dữ liệu hiện đại.",
+    welcome: "Chào mừng đến Học Viện!",
+    back: "Quay lại lộ trình",
+    tracks: {
+      title: "Chọn Con Đường Sự Nghiệp",
+      subtitle: "Mỗi điệp viên đều có chuyên môn. Bạn sẽ chọn logic (Python) hay dữ liệu (SQL)?",
+      python: {
+        title: "Lập Trình Viên Python",
+        desc: "Làm chủ ngôn ngữ logic. Viết script, tự động hóa và xây dựng AI agent.",
+      },
+      sql: {
+        title: "Thám Tử Dữ Liệu",
+        desc: "Làm chủ ngôn ngữ dữ liệu. Khám phá những bí mật ẩn giấu trong cơ sở dữ liệu lớn.",
+      },
+    },
+    status: {
+      completed: "Hoàn thành",
+      briefing: "Chỉ đạo",
+      logicMap: "Bản đồ Logic",
+      liveOutput: "Kết quả trực tiếp",
+    }
+  },
 };
 
 // Polish translations
@@ -1217,6 +1291,30 @@ export const pl: Translations = {
     noUsers: 'Nie znaleziono użytkowników',
     accessGranted: 'Dostęp przyznany pomyślnie',
     accessRevoked: 'Dostęp cofnięty pomyślnie',
+  },
+  missions: {
+    title: "Akademia Misji",
+    subtitle: "Opanuj narzędzia nowoczesnego agenta danych.",
+    welcome: "Witaj w Akademii!",
+    back: "Wróć do Ścieżek",
+    tracks: {
+      title: "Wybierz Ścieżkę Kariery",
+      subtitle: "Każdy agent ma specjalizację. Wybierasz logikę (Python) czy dane (SQL)?",
+      python: {
+        title: "Programista Python",
+        desc: "Opanuj język logiki. Twórz skrypty, automatyzuj zadania i buduj agentów AI.",
+      },
+      sql: {
+        title: "Detektyw Danych",
+        desc: "Opanuj język danych. Odkrywaj sekrety ukryte w wielkich bazach danych.",
+      },
+    },
+    status: {
+      completed: "Ukończono",
+      briefing: "Odprawa",
+      logicMap: "Mapa Logiczna",
+      liveOutput: "Wynik na Żywo",
+    }
   },
 };
 
