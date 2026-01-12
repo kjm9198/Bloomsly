@@ -26,6 +26,20 @@ export interface MissionLevel {
   category: "core" | "flow" | "data" | "boss";
   isBoss?: boolean;
   xpReward: number;
+  mastery?: {
+    discovery: {
+      metaphorTitle: { en: string; pl: string; vi: string };
+      conceptDefinition: { en: string; pl: string; vi: string };
+      careerIntel: { en: string; pl: string; vi: string };
+    };
+    quiz: {
+      challenge: { en: string; pl: string; vi: string };
+    };
+    project: {
+      title: { en: string; pl: string; vi: string };
+      instructions: { en: string; pl: string; vi: string };
+    };
+  };
 }
 
 export const MISSION_REGISTRY: MissionLevel[] = [
@@ -52,6 +66,44 @@ export const MISSION_REGISTRY: MissionLevel[] = [
       en: "Assign valid values to x.",
       pl: "Przypisz poprawne wartości do x.",
       vi: "Gán giá trị hợp lệ cho x."
+    },
+    mastery: {
+      discovery: {
+        metaphorTitle: { 
+          en: "The Smart Label", 
+          pl: "Inteligentna Etykieta", 
+          vi: "Nhãn Dán Thông Minh" 
+        },
+        conceptDefinition: { 
+          en: "A variable is a name you give to data so you can find it later. It's like sticking a label on a box.", 
+          pl: "Zmienna to nazwa, którą nadajesz danym, aby móc je później odnaleźć. To jak przyklejenie etykiety na pudełko.", 
+          vi: "Biến là một cái tên bạn đặt cho dữ liệu để có thể tìm thấy nó sau này. Giống như dán nhãn lên hộp." 
+        },
+        careerIntel: {
+          en: "Software Engineers at Instagram use variables like user_name and follower_count to display your profile correctly every time you log in!",
+          pl: "Inżynierowie w Instagramie używają zmiennych takich jak user_name czy follower_count, by wyświetlać Twój profil poprawnie za każdym razem!",
+          vi: "Kỹ sư phần mềm tại Instagram dùng biến như user_name và follower_count để hiển thị hồ sơ của bạn chính xác mỗi khi đăng nhập!"
+        }
+      },
+      quiz: {
+        challenge: {
+          en: "Quick! Label the pilot's name before the ship takes off.",
+          pl: "Szybko! Oznacz imię pilota, zanim statek wystartuje.",
+          vi: "Nhanh lên! Hãy dán nhãn tên phi công trước khi con tàu cất cánh."
+        }
+      },
+      project: {
+        title: {
+          en: "Profile Architect",
+          pl: "Architekt Profili",
+          vi: "Kiến trúc sư Hồ sơ"
+        },
+        instructions: {
+          en: "You are now a Profile Architect. Use labels to build a hero. Create variables for Name, Power Level, and Active Status.",
+          pl: "Jesteś teraz Architektem Profili. Użyj etykiet, aby zbudować bohatera. Stwórz zmienne dla Imienia, Poziomu Mocy i Statusu.",
+          vi: "Bây giờ bạn là Kiến trúc sư Hồ sơ. Hãy dùng nhãn dán để tạo ra anh hùng. Tạo biến cho Tên, Cấp độ Sức mạnh và Trạng thái."
+        }
+      }
     }
   },
   {

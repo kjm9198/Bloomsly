@@ -4,8 +4,7 @@ import { useState, useEffect } from "react";
 import { AppShell } from "@/components/layout/app-shell";
 import { FRIENDLY_MISSIONS, MissionIntel, getMissionWithIntel } from "@/data/friendly-missions";
 import { MissionCard } from "@/components/missions/mission-card";
-import { LogicMap } from "@/components/missions/logic-map";
-import { DataVisualizer } from "@/components/missions/data-visualizer";
+import { MissionMasteryView } from "@/components/missions/mastery/mission-mastery-view";
 import { SproutBot } from "@/components/missions/interactive/sprout-bot";
 import { motion, AnimatePresence } from "framer-motion";
 import { 
@@ -100,20 +99,18 @@ export default function MissionsPage() {
   const handleCompleteMission = () => {
     if (!selectedMissionId) return;
 
-    // Trigger Celebration
-    confetti({
-      particleCount: 100,
-      spread: 70,
-      origin: { y: 0.6 },
-      colors: ['#6366f1', '#a855f7', '#ec4899']
-    });
-
+    // Save progress
     if (!intelProgress.readMissions.includes(selectedMissionId)) {
       saveProgress({
         ...intelProgress,
         readMissions: [...intelProgress.readMissions, selectedMissionId]
       });
     }
+
+    // Return to directory after pause
+    setTimeout(() => {
+      setViewState("directory");
+    }, 2000);
   };
 
   return (
@@ -242,101 +239,13 @@ export default function MissionsPage() {
 
           {/* VIEW 2: Mission Briefing (The Friendly Interface) */}
           {viewState === "briefing" && selectedMission && (
-            <motion.div 
-              key="briefing"
-              initial={{ opacity: 0, x: 20 }}
-              animate={{ opacity: 1, x: 0 }}
-              exit={{ opacity: 0, x: 20 }}
-              className="flex-1 flex flex-col overflow-hidden bg-slate-950"
-            >
-              {/* Header */}
-              <div className="shrink-0 h-16 border-b border-white/10 flex items-center px-6 gap-4 bg-slate-900/50 backdrop-blur-md">
-                <button 
-                  onClick={() => setViewState("directory")}
-                  className="p-2 hover:bg-white/10 rounded-full transition-colors text-slate-400 hover:text-white"
-                >
-                  <ArrowLeft className="w-6 h-6" />
-                </button>
-                <div className="flex flex-col">
-                  <span className="text-xs font-bold text-indigo-400 uppercase tracking-wider">
-                    {selectedMission.category === 'data' ? 'Data Science' : 'Core Concept'}
-                  </span>
-                  <h2 className="text-xl font-bold text-white">{selectedMission.title}</h2>
-                </div>
-                <div className="ml-auto flex items-center gap-2">
-                  {intelProgress.readMissions.includes(selectedMission.id) && (
-                    <div className="bg-emerald-500/10 text-emerald-400 px-3 py-1 rounded-full text-sm font-bold flex items-center gap-2">
-                      <Sparkles className="w-4 h-4" /> {t.missions.status.completed}
-                    </div>
-                  )}
-                </div>
-              </div>
-
-              {/* Main Content Split */}
-              <div className="flex-1 overflow-y-auto lg:overflow-hidden flex flex-col lg:flex-row">
-                
-                {/* Left: Logic Map & Interactive Demo */}
-                <div className="flex-1 p-6 lg:p-10 lg:border-r border-white/10 overflow-y-auto">
-                  <div className="max-w-2xl mx-auto space-y-8">
-                    
-                    <section>
-                      <h3 className="text-lg font-bold text-white mb-4 flex items-center gap-2">
-                        <span className="w-8 h-8 rounded-lg bg-indigo-500 flex items-center justify-center text-sm font-black">1</span>
-                        {t.missions.status.briefing}
-                      </h3>
-                      <p className="text-slate-300 text-lg leading-relaxed whitespace-pre-line">
-                        {selectedMission.briefing}
-                      </p>
-                    </section>
-                    
-                    {selectedMission.visualLogic && (
-                      <section>
-                        <h3 className="text-lg font-bold text-white mb-4 flex items-center gap-2">
-                          <span className="w-8 h-8 rounded-lg bg-orange-500 flex items-center justify-center text-sm font-black">2</span>
-                          {t.missions.status.logicMap}
-                        </h3>
-                        <LogicMap 
-                          nodes={selectedMission.visualLogic.nodes}
-                          edges={selectedMission.visualLogic.edges}
-                        />
-                        <p className="text-sm text-slate-500 mt-2 text-center italic">
-                          Hover over nodes to see how data flows!
-                        </p>
-                      </section>
-                    )}
-
-                    {selectedMission.liveDemo && (
-                      <section>
-                        <h3 className="text-lg font-bold text-white mb-4 flex items-center gap-2">
-                          <span className="w-8 h-8 rounded-lg bg-emerald-500 flex items-center justify-center text-sm font-black">3</span>
-                          {t.missions.status.liveOutput}
-                        </h3>
-                        <div className="rounded-xl overflow-hidden border border-white/10 bg-black/40">
-                          <DataVisualizer 
-                            type={selectedMission.liveDemo.type}
-                            data={selectedMission.liveDemo.initialData}
-                            onComplete={handleCompleteMission}
-                          />
-                        </div>
-                      </section>
-                    )}
-                    
-                    <div className="pt-8 flex justify-center pb-20">
-                      <button
-                        onClick={handleCompleteMission}
-                        className="bg-indigo-600 hover:bg-indigo-500 text-white px-8 py-4 rounded-xl font-bold text-lg shadow-xl shadow-indigo-500/20 transition-all hover:scale-105 active:scale-95 flex items-center gap-3"
-                      >
-                       <Sparkles className="w-5 h-5" /> Mark Mission Complete
-                      </button>
-                    </div>
-
-                  </div>
-                </div>
-
-              </div>
-            </motion.div>
+            <MissionMasteryView 
+              key="mastery"
+              mission={selectedMission}
+              onBack={() => setViewState("directory")}
+              onComplete={handleCompleteMission}
+            />
           )}
-
         </AnimatePresence>
       </div>
     </AppShell>

@@ -1,0 +1,30 @@
+// MODULE 3.1: The Repeat Machine (Draft)
+{
+  "id": "py-03-01",
+  "module": 3,
+  "level": 1,
+  "trackId": "python",
+  "title": {
+    "en": "The Repeat Machine",
+    "pl": "Maszyna Powtórzeń",
+    "vi": "Máy Lặp Lại"
+  },
+  "description": {
+    "en": "In the old days, if you wanted to print 'Hello' 5 times, you wrote it 5 times. Here, we build a machine to do it for us. This is the power of Automation.",
+    "pl": "Dawniej, jeśli chciałeś wypisać 'Cześć' 5 razy, pisałeś to 5 razy. Tutaj budujemy maszynę, która robi to za nas. To jest potęga Automatyzacji.",
+    "vi": "Ngày xưa, nếu bạn muốn in 'Xin chào' 5 lần, bạn phải viết nó 5 lần. Ở đây, chúng ta xây dựng một cỗ máy để làm điều đó. Đây là sức mạnh của Tự động hóa."
+  },
+  "careerContext": {
+    "en": "DevOps Engineers use loops to update 1,000 servers with one click.",
+    "pl": "Inżynierowie DevOps używają pętli, aby zaktualizować 1000 serwerów jednym kliknięciem.",
+    "vi": "Kỹ sư DevOps sử dụng vòng lặp để cập nhật 1.000 máy chủ chỉ với một cú nhấp chuột."
+  },
+  "objective": {
+    "en": "Build a loop that prints 'Launch' 5 times.",
+    "pl": "Zbuduj pętlę, która wypisze 'Start' 5 razy.",
+    "vi": "Xây dựng vòng lặp in ra 'Phóng' 5 lần."
+  },
+  "category": "flow",
+  "xpReward": 250,
+  "skillsUnlocked": ["Automation", "Efficiency"]
+}
