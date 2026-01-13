@@ -1,30 +1,175 @@
 "use client";
 
 import { motion, useScroll, useTransform } from 'framer-motion';
-import { Terminal, Database, Code, Layout as LayoutIcon, ChevronDown, Zap, Shield, Trophy, ArrowRight, Sparkles } from 'lucide-react';
+import { Terminal, Database, Code, Layout as LayoutIcon, ChevronDown, Zap, Shield, Trophy, ArrowRight, Sparkles, Globe } from 'lucide-react';
 import Link from 'next/link';
-import { useRef } from 'react';
+import { useRef, useState } from 'react';
+import { GameDemo } from '@/components/landing/GameDemo';
+import { MissionDemo } from '@/components/landing/MissionDemo';
 
-// Level data for the scrollable showcase
-const LEVEL_PREVIEWS = [
-  { id: 1, name: "Python Foundations", levels: "01-10", desc: "Variables, data types, and first functions" },
-  { id: 2, name: "Control Flow Mastery", levels: "11-20", desc: "Loops, conditions, and logical operations" },
-  { id: 3, name: "Data Structures", levels: "21-30", desc: "Lists, dictionaries, and complex types" },
-  { id: 4, name: "Functions & Modules", levels: "31-40", desc: "Reusable code and package management" },
-  { id: 5, name: "Object-Oriented Python", levels: "41-50", desc: "Classes, inheritance, and polymorphism" },
-  { id: 6, name: "File Operations & I/O", levels: "51-60", desc: "Reading, writing, and data processing" },
-  { id: 7, name: "Error Handling", levels: "61-70", desc: "Exceptions, debugging, and best practices" },
-  { id: 8, name: "Advanced Patterns", levels: "71-80", desc: "Decorators, generators, and async" },
-];
+type Lang = 'en' | 'pl';
 
-const STATS = [
-  { value: "80+", label: "Poziomów" },
-  { value: "500+", label: "Ćwiczeń" },
-  { value: "3", label: "Ścieżki" },
-  { value: "∞", label: "Możliwości" },
-];
+const CONTENT = {
+  en: {
+    nav: {
+      signIn: "Sign In",
+      start: "Start",
+    },
+    hero: {
+      badge: "The New Era of Coding",
+      title_1: "Master the",
+      title_2: "Neural Path",
+      subtitle: "> 80+ Python & SQL Levels. Your evolution begins now.",
+      start: "Start Mission",
+      levels: "View Levels",
+    },
+    stats: {
+      levels: "Levels",
+      exercises: "Exercises",
+      paths: "Paths",
+      possibilities: "Possibilities",
+    },
+    levels: {
+      tag: "MISSION_BRIEFING",
+      title_1: "80+ Unlocked",
+      title_2: "Levels",
+      desc: "From 'Hello World' to Neural Architect. Each level is a mission, not just a lesson. Practical exercises, instant feedback, real skills.",
+      more: "...and much more in the full version",
+    },
+    features: {
+      tag: "SYSTEM_FEATURES",
+      title_1: "Why",
+      title_2: "Sproutly?",
+      cards: [
+        { title: "Instant Feedback", desc: "Your code is checked in real-time. No waiting." },
+        { title: "Progressive Learning", desc: "Each level builds on the last. You'll never get lost." },
+        { title: "Achievements & XP", desc: "Earn points and unlock special bonus levels." },
+      ]
+    },
+    expansion: {
+      tag: "COMING_2026",
+      title_1: "Future",
+      title_2: "Expansions",
+      cards: [
+        { title: "Data Engineering", desc: "ETL Pipelines & Big Data Architecture." },
+        { title: "Web Design Pro", desc: "Advanced UI/UX with Framer & Motion." },
+        { title: "SQL Mastery", desc: "Complex queries & database scaling." },
+      ]
+    },
+    cta: {
+      title_1: "Ready for",
+      title_2: "Transformation?",
+      subtitle: "Join thousands of developers who have mastered the Neural Path.",
+      button: "Start for Free",
+    },
+    demos: {
+        game: {
+            title: "Interactive Coding",
+            desc: "Write real code to control agents in the simulation."
+        },
+        mission: {
+            title: "Smart Missions",
+            desc: "AI-powered briefings that adapt to your skill level."
+        }
+    }
+  },
+  pl: {
+    nav: {
+      signIn: "Zaloguj się",
+      start: "Rozpocznij",
+    },
+    hero: {
+      badge: "Nowa era nauki programowania",
+      title_1: "Opanuj",
+      title_2: "Neuralną Ścieżkę",
+      subtitle: "> 80+ poziomów Python & SQL. Twoja ewolucja zaczyna się teraz.",
+      start: "Rozpocznij Misję",
+      levels: "Zobacz Poziomy",
+    },
+    stats: {
+      levels: "Poziomów",
+      exercises: "Ćwiczeń",
+      paths: "Ścieżki",
+      possibilities: "Możliwości",
+    },
+    levels: {
+      tag: "MISSION_BRIEFING",
+      title_1: "80+ Odblokowanych",
+      title_2: "Poziomów",
+      desc: "Od 'Hello World' do Neural Architect. Każdy poziom to misja, nie tylko lekcja. Praktyczne ćwiczenia, natychmiastowy feedback, prawdziwe umiejętności.",
+      more: "...i wiele więcej w pełnej wersji",
+    },
+    features: {
+      tag: "SYSTEM_FEATURES",
+      title_1: "Dlaczego",
+      title_2: "Sproutly?",
+      cards: [
+        { title: "Natychmiastowy Feedback", desc: "Twój kod jest sprawdzany w czasie rzeczywistym. Zero czekania." },
+        { title: "Progresywna Nauka", desc: "Każdy poziom buduje na poprzednim. Nigdy nie zgubisz się." },
+        { title: "Osiągnięcia & XP", desc: "Zdobywaj punkty i odblokuj specjalne poziomy bonusowe." },
+      ]
+    },
+    expansion: {
+      tag: "COMING_2026",
+      title_1: "Przyszłe",
+      title_2: "Ekspansje",
+      cards: [
+        { title: "Data Engineering", desc: "ETL Pipelines & architektura Big Data." },
+        { title: "Web Design Pro", desc: "Zaawansowane UI/UX z Framer & Motion." },
+        { title: "SQL Mastery", desc: "Złożone zapytania & skalowanie baz danych." },
+      ]
+    },
+    cta: {
+      title_1: "Gotowy na",
+      title_2: "Transformację?",
+      subtitle: "Dołącz do tysięcy programistów, którzy już opanowali Neuralną Ścieżkę.",
+      button: "Rozpocznij Za Darmo",
+    },
+    demos: {
+        game: {
+            title: "Interaktywne Kodowanie",
+            desc: "Pisz prawdziwy kod, aby sterować agentami w symulacji."
+        },
+        mission: {
+            title: "Inteligentne Misje",
+            desc: "Odprawy AI dostosowujące się do Twojego poziomu."
+        }
+    }
+  }
+};
+
+// Level data for the scrollable showcase (Language agnostic ID, text handled in component)
+// For simplicity in this refactor, I'll keep the English static data here or use conditional inside the component.
+// To fully translate, we updated the LEVEL_PREVIEWS object.
+
+const LEVEL_PREVIEWS = {
+  en: [
+    { id: 1, name: "Python Foundations", levels: "01-10", desc: "Variables, data types, and first functions" },
+    { id: 2, name: "Control Flow Mastery", levels: "11-20", desc: "Loops, conditions, and logical operations" },
+    { id: 3, name: "Data Structures", levels: "21-30", desc: "Lists, dictionaries, and complex types" },
+    { id: 4, name: "Functions & Modules", levels: "31-40", desc: "Reusable code and package management" },
+    { id: 5, name: "Object-Oriented Python", levels: "41-50", desc: "Classes, inheritance, and polymorphism" },
+    { id: 6, name: "File Operations & I/O", levels: "51-60", desc: "Reading, writing, and data processing" },
+    { id: 7, name: "Error Handling", levels: "61-70", desc: "Exceptions, debugging, and best practices" },
+    { id: 8, name: "Advanced Patterns", levels: "71-80", desc: "Decorators, generators, and async" },
+  ],
+  pl: [
+    { id: 1, name: "Podstawy Pythona", levels: "01-10", desc: "Zmienne, typy danych i pierwsze funkcje" },
+    { id: 2, name: "Mistrzostwo Control Flow", levels: "11-20", desc: "Pętle, warunki i operacje logiczne" },
+    { id: 3, name: "Struktury Danych", levels: "21-30", desc: "Listy, słowniki i typy złożone" },
+    { id: 4, name: "Funkcje i Moduły", levels: "31-40", desc: "Kod wielokrotnego użytku i zarządzanie pakietami" },
+    { id: 5, name: "Python Obiektowy", levels: "41-50", desc: "Klasy, dziedziczenie i polimorfizm" },
+    { id: 6, name: "Operacje na Plikach & I/O", levels: "51-60", desc: "Odczyt, zapis i przetwarzanie danych" },
+    { id: 7, name: "Obsługa Błędów", levels: "61-70", desc: "Wyjątki, debugowanie i najlepsze praktyki" },
+    { id: 8, name: "Zaawansowane Wzorce", levels: "71-80", desc: "Dekoratory, generatory i asynchroniczność" },
+  ]
+};
 
 export default function LandingPage() {
+  const [lang, setLang] = useState<Lang>('en'); // Default to English as requested
+  const t = CONTENT[lang];
+  const levels = LEVEL_PREVIEWS[lang];
+
   const heroRef = useRef<HTMLDivElement>(null);
   const { scrollYProgress } = useScroll({
     target: heroRef,
@@ -44,17 +189,26 @@ export default function LandingPage() {
           SPROUT<span className="text-purple-500">LY</span>
         </Link>
         <div className="flex items-center gap-4">
+          {/* Language Switcher */}
+          <button 
+            onClick={() => setLang(lang === 'en' ? 'pl' : 'en')}
+            className="flex items-center gap-1 text-[10px] font-bold uppercase tracking-widest text-slate-400 hover:text-white transition-colors px-2 py-2"
+          >
+            <Globe className="w-3 h-3" />
+            {lang === 'en' ? 'EN' : 'PL'}
+          </button>
+
           <Link 
             href="/auth/sign-in" 
             className="text-[10px] font-bold uppercase tracking-widest text-slate-400 hover:text-white transition-colors px-4 py-2"
           >
-            Zaloguj się
+            {t.nav.signIn}
           </Link>
           <Link 
             href="/auth/sign-up" 
             className="px-6 py-2.5 bg-purple-600 hover:bg-purple-500 rounded-xl text-[10px] font-black uppercase tracking-widest shadow-lg shadow-purple-500/25 transition-all"
           >
-            Rozpocznij
+            {t.nav.start}
           </Link>
         </div>
       </nav>
@@ -83,17 +237,17 @@ export default function LandingPage() {
           <div className="inline-flex items-center gap-2 px-4 py-2 bg-purple-500/10 border border-purple-500/20 rounded-full mb-8">
             <Sparkles size={14} className="text-purple-400" />
             <span className="text-[10px] font-bold uppercase tracking-widest text-purple-400">
-              Nowa era nauki programowania
+              {t.hero.badge}
             </span>
           </div>
 
           <h1 className="text-5xl sm:text-6xl md:text-7xl lg:text-8xl font-black italic uppercase leading-[0.9] mb-8 tracking-tighter">
-            Opanuj <span className="text-purple-500">Neuralną</span><br />
-            <span className="text-slate-400">Ścieżkę</span>
+            {t.hero.title_1} <span className="text-purple-500">{lang === 'en' ? 'Neural' : 'Neuralną'}</span><br />
+            <span className="text-slate-400">{lang === 'en' ? 'Path' : 'Ścieżkę'}</span>
           </h1>
           
           <p className="max-w-xl mx-auto text-slate-500 font-mono text-xs sm:text-sm uppercase tracking-[0.3em] mb-12">
-            {`> 80+ poziomów Python & SQL. Twoja ewolucja zaczyna się teraz.`}
+            {t.hero.subtitle}
           </p>
 
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
@@ -101,13 +255,13 @@ export default function LandingPage() {
               href="/auth/sign-up"
               className="group px-8 py-4 bg-white text-black font-black uppercase italic tracking-widest rounded-2xl flex items-center justify-center gap-3 hover:bg-purple-500 hover:text-white transition-all duration-300 shadow-lg"
             >
-              Rozpocznij Misję <ArrowRight size={18} className="group-hover:translate-x-1 transition-transform" />
+              {t.hero.start} <ArrowRight size={18} className="group-hover:translate-x-1 transition-transform" />
             </Link>
             <Link 
               href="#levels"
               className="px-8 py-4 border border-white/10 text-white font-black uppercase italic tracking-widest rounded-2xl hover:bg-white/5 transition-all"
             >
-              Zobacz Poziomy
+              {t.hero.levels}
             </Link>
           </div>
         </motion.div>
@@ -127,7 +281,12 @@ export default function LandingPage() {
       ═══════════════════════════════════════════════════════════════════ */}
       <section className="py-16 border-y border-white/5 bg-black/50">
         <div className="max-w-6xl mx-auto px-6 grid grid-cols-2 md:grid-cols-4 gap-8">
-          {STATS.map((stat, i) => (
+          {[
+              { value: "80+", label: t.stats.levels },
+              { value: "500+", label: t.stats.exercises },
+              { value: "3", label: t.stats.paths },
+              { value: "∞", label: t.stats.possibilities },
+            ].map((stat, i) => (
             <motion.div 
               key={i}
               initial={{ opacity: 0, y: 20 }}
@@ -148,6 +307,59 @@ export default function LandingPage() {
       </section>
 
       {/* ═══════════════════════════════════════════════════════════════════
+          INTERACTIVE DEMOS - New Section
+      ═══════════════════════════════════════════════════════════════════ */}
+      <section className="py-20 px-6 max-w-7xl mx-auto">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-8 md:gap-12">
+            
+            {/* Demo 1: The Game */}
+            <motion.div 
+                initial={{ opacity: 0, x: -20 }}
+                whileInView={{ opacity: 1, x: 0 }}
+                viewport={{ once: true }}
+                className="space-y-6"
+            >
+                <div>
+                   <span className="text-[10px] font-mono text-purple-500 uppercase tracking-widest">
+                    SYSTEM_PREVIEW_01
+                  </span>
+                  <h3 className="text-2xl md:text-3xl font-black italic uppercase mt-2 mb-2">
+                    {t.demos.game.title}
+                  </h3>
+                   <p className="text-slate-500 text-sm">{t.demos.game.desc}</p>
+                </div>
+                
+                <div className="aspect-square md:aspect-[4/3] w-full rounded-2xl overflow-hidden border border-white/10 bg-black/50 relative">
+                    <GameDemo />
+                </div>
+            </motion.div>
+
+            {/* Demo 2: The Mission */}
+            <motion.div 
+                initial={{ opacity: 0, x: 20 }}
+                whileInView={{ opacity: 1, x: 0 }}
+                viewport={{ once: true }}
+                className="space-y-6"
+            >
+                <div>
+                   <span className="text-[10px] font-mono text-emerald-500 uppercase tracking-widest">
+                    SYSTEM_PREVIEW_02
+                  </span>
+                  <h3 className="text-2xl md:text-3xl font-black italic uppercase mt-2 mb-2">
+                    {t.demos.mission.title}
+                  </h3>
+                  <p className="text-slate-500 text-sm">{t.demos.mission.desc}</p>
+                </div>
+                
+                <div className="aspect-square md:aspect-[4/3] w-full rounded-2xl overflow-hidden border border-white/10 bg-black/50 relative">
+                    <MissionDemo />
+                </div>
+            </motion.div>
+
+        </div>
+      </section>
+
+      {/* ═══════════════════════════════════════════════════════════════════
           LEVELS SHOWCASE - Scrollable grid with sticky header
       ═══════════════════════════════════════════════════════════════════ */}
       <section id="levels" className="py-20 md:py-32 px-6 max-w-7xl mx-auto">
@@ -160,15 +372,14 @@ export default function LandingPage() {
               viewport={{ once: true }}
             >
               <span className="text-[10px] font-mono text-purple-500 uppercase tracking-widest">
-                MISSION_BRIEFING
+                {t.levels.tag}
               </span>
               <h2 className="text-4xl md:text-5xl font-black italic uppercase mt-4 mb-6 leading-[0.95]">
-                80+ Odblokowanych<br />
-                <span className="text-purple-500">Poziomów</span>
+                {t.levels.title_1}<br />
+                <span className="text-purple-500">{t.levels.title_2}</span>
               </h2>
               <p className="text-slate-400 font-mono text-xs uppercase leading-relaxed tracking-wider">
-                Od &ldquo;Hello World&rdquo; do Neural Architect. Każdy poziom to misja, nie tylko lekcja. 
-                Praktyczne ćwiczenia, natychmiastowy feedback, prawdziwe umiejętności.
+                {t.levels.desc}
               </p>
               
               <div className="mt-8 flex items-center gap-4">
@@ -188,7 +399,7 @@ export default function LandingPage() {
 
           {/* Scrollable Right Panel - Level Cards */}
           <div className="lg:col-span-7 space-y-6">
-            {LEVEL_PREVIEWS.map((level, i) => (
+            {levels.map((level, i) => (
               <motion.div
                 key={level.id}
                 initial={{ opacity: 0, x: 50 }}
@@ -216,7 +427,7 @@ export default function LandingPage() {
             
             <div className="text-center py-10">
               <span className="text-slate-700 font-black italic uppercase text-sm">
-                ...i wiele więcej w pełnej wersji
+                {t.levels.more}
               </span>
             </div>
           </div>
@@ -235,30 +446,30 @@ export default function LandingPage() {
             className="text-center mb-16"
           >
             <span className="text-[10px] font-mono text-purple-500 uppercase tracking-widest">
-              SYSTEM_FEATURES
+              {t.features.tag}
             </span>
             <h3 className="text-3xl md:text-4xl font-black italic uppercase mt-4">
-              Dlaczego <span className="text-purple-500">Sproutly</span>?
+              {t.features.title_1} <span className="text-purple-500">{t.features.title_2}</span>
             </h3>
           </motion.div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             <FeatureCard 
               icon={<Zap />} 
-              title="Natychmiastowy Feedback" 
-              desc="Twój kod jest sprawdzany w czasie rzeczywistym. Zero czekania."
+              title={t.features.cards[0].title} 
+              desc={t.features.cards[0].desc}
               delay={0}
             />
             <FeatureCard 
               icon={<Shield />} 
-              title="Progresywna Nauka" 
-              desc="Każdy poziom buduje na poprzednim. Nigdy nie zgubisz się."
+              title={t.features.cards[1].title} 
+              desc={t.features.cards[1].desc}
               delay={0.1}
             />
             <FeatureCard 
               icon={<Trophy />} 
-              title="Osiągnięcia & XP" 
-              desc="Zdobywaj punkty i odblokuj specjalne poziomy bonusowe."
+              title={t.features.cards[2].title} 
+              desc={t.features.cards[2].desc}
               delay={0.2}
             />
           </div>
@@ -278,30 +489,30 @@ export default function LandingPage() {
               className="text-center mb-12"
             >
               <span className="text-[10px] font-mono text-purple-500 uppercase tracking-widest">
-                COMING_2026
+                {t.expansion.tag}
               </span>
               <h3 className="text-3xl md:text-4xl font-black italic uppercase mt-4">
-                Przyszłe <span className="text-purple-500">Ekspansje</span>
+                {t.expansion.title_1} <span className="text-purple-500">{t.expansion.title_2}</span>
               </h3>
             </motion.div>
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
               <ExpansionCard 
                 icon={<Database />} 
-                title="Data Engineering" 
-                desc="ETL Pipelines & architektura Big Data."
+                title={t.expansion.cards[0].title}
+                desc={t.expansion.cards[0].desc}
                 status="Q2 2026"
               />
               <ExpansionCard 
                 icon={<LayoutIcon />} 
-                title="Web Design Pro" 
-                desc="Zaawansowane UI/UX z Framer & Motion."
+                title={t.expansion.cards[1].title}
+                desc={t.expansion.cards[1].desc}
                 status="Q3 2026"
               />
               <ExpansionCard 
                 icon={<Code />} 
-                title="SQL Mastery" 
-                desc="Złożone zapytania & skalowanie baz danych."
+                title={t.expansion.cards[2].title}
+                desc={t.expansion.cards[2].desc}
                 status="Q4 2026"
               />
             </div>
@@ -320,17 +531,17 @@ export default function LandingPage() {
           className="max-w-4xl mx-auto text-center"
         >
           <h2 className="text-4xl md:text-6xl font-black italic uppercase leading-[0.9] mb-8">
-            Gotowy na <span className="text-purple-500">Transformację</span>?
+            {t.cta.title_1} <span className="text-purple-500">{t.cta.title_2}</span>
           </h2>
           <p className="text-slate-500 font-mono text-xs uppercase tracking-widest mb-12 max-w-xl mx-auto">
-            Dołącz do tysięcy programistów, którzy już opanowali Neuralną Ścieżkę.
+            {t.cta.subtitle}
           </p>
           <Link 
             href="/auth/sign-up"
             className="inline-flex items-center gap-3 px-10 py-5 bg-purple-600 hover:bg-purple-500 text-white font-black uppercase italic tracking-widest rounded-2xl shadow-lg shadow-purple-500/30 transition-all"
           >
             <Terminal size={20} />
-            Rozpocznij Za Darmo
+            {t.cta.button}
           </Link>
         </motion.div>
       </section>
@@ -348,10 +559,10 @@ export default function LandingPage() {
           </div>
           <div className="flex gap-6">
             <Link href="/auth/sign-in" className="text-[10px] font-bold uppercase tracking-widest text-slate-500 hover:text-white transition-colors">
-              Zaloguj
+              {t.nav.signIn}
             </Link>
             <Link href="/auth/sign-up" className="text-[10px] font-bold uppercase tracking-widest text-slate-500 hover:text-white transition-colors">
-              Rejestracja
+              {t.nav.start}
             </Link>
           </div>
         </div>
