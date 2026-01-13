@@ -4,7 +4,7 @@ import { MissionIntel } from "@/data/friendly-missions";
 import { MISSION_REGISTRY, MissionLevel } from "@/lib/mission-registry";
 import { useI18n } from "@/providers/i18n-provider";
 import { useCurrentUser } from "@/hooks/use-current-user";
-import { ArrowLeft, BookOpen, CheckCircle2, ChevronRight, Code2, Puzzle, UserCircle, Scan, Fingerprint, AlertCircle, Save, LucideIcon, MoveRight, Brain, Sparkles, Loader2 } from "lucide-react";
+import { ArrowLeft, BookOpen, CheckCircle2, ChevronRight, Code2, Puzzle, UserCircle, Scan, Fingerprint, AlertCircle, Save, LucideIcon, MoveRight, Brain, Sparkles, Loader2, RotateCcw } from "lucide-react";
 import { cn } from "@/lib/utils";
 import confetti from 'canvas-confetti';
 
@@ -64,6 +64,9 @@ export function MissionMasteryView({ mission, onBack, onComplete }: MissionMaste
       if (currentStage === "discovery") setStage("logic");
       if (currentStage === "logic") setStage("project");
       if (currentStage === "project") {
+        // Clear progress so next playthrough is fresh
+        localStorage.removeItem(progressKey);
+
         if (!isReplay) {
             confetti({
                 particleCount: 150,
@@ -76,6 +79,14 @@ export function MissionMasteryView({ mission, onBack, onComplete }: MissionMaste
       }
       setIsScanning(false);
     }, 1500); // Scan duration
+  };
+
+  const handleReset = () => {
+    if (window.confirm(isReplay ? "Restart simulation?" : "Restart mission? Current progress will be reset.")) {
+        localStorage.removeItem(progressKey);
+        setStage("discovery");
+        setLogicState({});
+    }
   };
 
   if (!mastery) {
@@ -115,13 +126,24 @@ export function MissionMasteryView({ mission, onBack, onComplete }: MissionMaste
                     </div>
                 </div>
 
-                {/* Progress Tabs - SQUARED */}
-                 <div className="flex items-center gap-1 bg-slate-900 border border-white/10 p-1">
-                    <StageTab active={stage === "discovery"} completed={stage !== "discovery"} icon={BookOpen} label="Briefing" />
-                    <div className="w-4 h-px bg-white/10" />
-                    <StageTab active={stage === "logic"} completed={stage === "project"} icon={Puzzle} label="Logic Lab" />
-                    <div className="w-4 h-px bg-white/10" />
-                    <StageTab active={stage === "project"} completed={false} icon={Code2} label="Deploy" />
+                {/* Right Side: Progress + Controls */}
+                <div className="flex items-center gap-3">
+                     {/* Progress Tabs - SQUARED */}
+                     <div className="flex items-center gap-1 bg-slate-900 border border-white/10 p-1">
+                        <StageTab active={stage === "discovery"} completed={stage !== "discovery"} icon={BookOpen} label="Briefing" />
+                        <div className="w-4 h-px bg-white/10" />
+                        <StageTab active={stage === "logic"} completed={stage === "project"} icon={Puzzle} label="Logic Lab" />
+                        <div className="w-4 h-px bg-white/10" />
+                        <StageTab active={stage === "project"} completed={false} icon={Code2} label="Deploy" />
+                    </div>
+
+                    <button 
+                        onClick={handleReset}
+                        className="w-10 h-9.5 rounded-sm bg-slate-900 border border-white/10 flex items-center justify-center hover:bg-red-500/10 hover:border-red-500/30 hover:text-red-400 text-slate-600 transition-all"
+                        title="Restart Mission"
+                    >
+                        <RotateCcw className="w-4 h-4" />
+                    </button>
                 </div>
             </header>
 
@@ -234,7 +256,7 @@ function DiscoveryStage({ content, onNext, locale }: { content: any, onNext: () 
              <motion.div 
                 initial={{ opacity: 0, scale: 0.98 }}
                 animate={{ opacity: 1, scale: 1 }}
-                className="w-full max-w-6xl bg-slate-900 border border-white/10 shadow-[0_0_50px_rgba(0,0,0,0.5)] relative z-10 flex flex-col md:flex-row h-[700px]"
+                className="w-full max-w-6xl bg-slate-900 border border-white/10 shadow-[0_0_50px_rgba(0,0,0,0.5)] relative z-10 flex flex-col md:flex-row h-175"
              >
                 {/* Sidebar Navigation - HARD EDGE */}
                 <div className="w-full md:w-64 bg-black/40 border-b md:border-b-0 md:border-r border-white/5 p-0 flex flex-col">
@@ -602,7 +624,7 @@ function LogicLabStage({ content, onNext, locale }: { content: any, onNext: (dat
                                 <div className="flex-1">
                                      <span className="font-mono text-xs uppercase text-cyan-500 block mb-1">{label.name}</span>
                                      {/* Placeholder line if empty */}
-                                     {!filledItem && <div className="h-1 w-full max-w-[200px] bg-slate-800" />}
+                                     {!filledItem && <div className="h-1 w-full max-w-50 bg-slate-800" />}
                                      
                                      {filledItem && (
                                          <motion.div 
@@ -673,7 +695,7 @@ function LogicLabStage({ content, onNext, locale }: { content: any, onNext: (dat
         </div>
 
         {/* Right Panel: Live Preview - SQUARED */}
-        <div className="w-[350px] bg-slate-900 border-l border-white/5 relative flex flex-col items-center justify-center p-8">
+        <div className="w-87.5 bg-slate-900 border-l border-white/5 relative flex flex-col items-center justify-center p-8">
              <div className="absolute top-6 right-6 flex items-center gap-2">
                  <div className="w-2 h-2 rounded-sm bg-emerald-500 animate-pulse" />
                  <span className="text-[10px] font-mono text-emerald-500 uppercase tracking-widest">Live Preview</span>
@@ -928,7 +950,7 @@ function ProjectStage({ content, onFinish, locale, data }: { content: any, onFin
             </div>
 
             {/* Holographic Output Side */}
-            <div className="w-full md:w-[450px] bg-slate-950 p-12 flex flex-col items-center justify-center relative overflow-hidden order-1 md:order-2">
+            <div className="w-full md:w-112.5 bg-slate-950 p-12 flex flex-col items-center justify-center relative overflow-hidden order-1 md:order-2">
                 {/* Hologram Effect Background */}
                 <div className="absolute inset-x-0 top-0 h-32 bg-linear-to-b from-emerald-500/10 to-transparent pointer-events-none" />
 
