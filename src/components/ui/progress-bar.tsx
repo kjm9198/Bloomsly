@@ -17,10 +17,10 @@ export function ProgressBar({
   const percentage = (value / max) * 100;
 
   return (
-    <div className={cn('w-full bg-muted rounded-full h-2 overflow-hidden', className)}>
+    <div className={cn('w-full bg-muted rounded-none h-2 overflow-hidden', className)}>
       <div
         className={cn(
-          'bg-blue-500 h-full rounded-full transition-all duration-500 ease-out',
+          'bg-blue-500 h-full rounded-none transition-all duration-500 ease-out',
           barClassName
         )}
         style={{ width: `${Math.min(percentage, 100)}%` }}

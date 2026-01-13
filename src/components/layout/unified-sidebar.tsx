@@ -1,322 +1,148 @@
 'use client';
 
-import { useState, useEffect } from 'react';
-import Link from 'next/link';
-import { usePathname } from 'next/navigation';
-import { useClerk } from '@clerk/nextjs';
-import { useCurrentUser } from '@/hooks/use-current-user';
-import { 
-  LayoutDashboard, 
-  Trophy, 
-  // Users, // HIDDEN: Dojo features
-  // GraduationCap, // HIDDEN: Teacher features
-  LogOut,
-  Gamepad2,
-  ChevronLeft,
-  ChevronRight,
-  ChevronDown,
-  Settings,
-  Flame,
-  Globe,
-  Check,
-  Target
-} from 'lucide-react';
-import { useI18n } from '@/providers/i18n-provider';
-import { useSidebar } from '@/providers/sidebar-provider';
-import { SproutlyLogo } from '@/components/ui/sproutly-logo';
-import { Locale } from '@/lib/i18n';
+import { motion } from "framer-motion";
+import { Compass, Gamepad2, User, LayoutDashboard, ShieldAlert, ChevronLeft, ChevronRight, Settings } from "lucide-react";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import GlitchBrandLogo from "@/components/layout/glitch-brand-logo";
+import { useCurrentUser } from "@/hooks/use-current-user";
+import { useSidebar } from "@/providers/sidebar-provider";
 
 export function UnifiedSidebar() {
-  const { signOut } = useClerk();
-  const { user } = useCurrentUser();
   const pathname = usePathname();
-  const { t, locale, setLocale } = useI18n();
+  const { user } = useCurrentUser();
+  const { isCollapsed, setIsCollapsed, toggle } = useSidebar();
   
-  // Get sidebar state from global provider
-  const { isCollapsed, setIsCollapsed } = useSidebar();
-  
-  const [showProfileMenu, setShowProfileMenu] = useState(false);
-  const [showLanguageMenu, setShowLanguageMenu] = useState(false);
-
-  const isAdmin = user?.role === 'admin';
-  const userName = user?.displayName || user?.username || 'Student';
-  const userEmail = user?.email || 'student@example.com';
-  const userInitials = userName.split(' ').map((n: string) => n[0]).join('').toUpperCase().slice(0, 2);
-
-  // Get streak data from user progress
-  const progress = user?.progress;
-  const streakDays = progress?.currentStreak ?? 0;
-  const dailyGoal = { completed: 0, total: 3 };
-
-  // Language options
-  const languages: { code: Locale; name: string; nativeName: string; flag: string }[] = [
-    { code: 'en', name: 'English', nativeName: 'English', flag: '🇬🇧' },
-    { code: 'vi', name: 'Vietnamese', nativeName: 'Tiếng Việt', flag: '🇻🇳' },
-    { code: 'pl', name: 'Polish', nativeName: 'Polski', flag: '🇵🇱' },
+  const navItems = [
+    { 
+      icon: LayoutDashboard, 
+      label: "Dashboard", 
+      href: "/dashboard" 
+    },
+    { 
+      icon: Compass, 
+      label: "Missions", 
+      href: "/missions" 
+    },
+    { 
+      icon: Gamepad2, 
+      label: "Game Hub", 
+      href: "/game-hub" 
+    },
+    { 
+      icon: User, 
+      label: "Profile", 
+      href: "/profile" 
+    },
   ];
 
-  const currentLanguage = languages.find(l => l.code === locale) || languages[0];
-
-  const navItems = [
-    { href: '/learn', icon: LayoutDashboard, label: t.nav.dashboard, show: true },
-    { href: '/missions', icon: Target, label: 'Missions', show: true },
-    { href: '/classes', icon: Gamepad2, label: t.nav.game, show: true },
-    { href: '/profile', icon: Trophy, label: t.nav.achievements, show: true },
-    // HIDDEN: Dojo features (kept for future use)
-    // { href: '/dojo/join', icon: Users, label: t.nav.dojoClasses, show: true },
-    // { href: '/teacher', icon: GraduationCap, label: t.nav.teacher, show: isTeacher },
-    { href: '/admin', icon: Settings, label: 'Admin', show: isAdmin },
-  ].filter(item => item.show);
-
-  const isActive = (href: string) => pathname === href || pathname.startsWith(href + '/');
+  // Add Admin link if user is admin
+  if (user?.role === 'admin') {
+    navItems.push({
+      icon: ShieldAlert,
+      label: "Admin",
+      href: "/admin"
+    });
+  }
 
   return (
-    <aside className={`
-      ${isCollapsed ? 'w-20' : 'w-60'} 
-      bg-[#0f172a]/95 backdrop-blur-xl flex flex-col h-screen transition-all duration-300 ease-in-out fixed left-0 top-0 border-r border-white/10 z-100 shadow-2xl shadow-black/50
-    `}>
-      {/* Logo/Brand */}
-      <div className={`px-4 pt-8 pb-4 ${isCollapsed ? 'flex flex-col items-center' : ''}`}>
+    <motion.aside 
+      initial={false}
+      animate={{ 
+        width: isCollapsed ? 80 : 256,
+        transition: { type: "spring", stiffness: 300, damping: 30 }
+      }}
+      className="fixed left-4 top-4 bottom-4 z-50 flex flex-col rounded-3xl border border-white/10 bg-slate-950/60 backdrop-blur-2xl shadow-2xl overflow-hidden"
+    >
+      {/* 1. Brand Section */}
+      <div className="p-6 pb-2 relative flex items-center h-20 overflow-hidden">
         {isCollapsed ? (
-          <div className="w-12 h-12 rounded-2xl bg-linear-to-br from-indigo-500 to-purple-600 flex items-center justify-center shadow-lg">
-            <SproutlyLogo className="w-7 h-7 text-white" />
-          </div>
+             <div className="min-w-[40px] h-10 w-10 bg-purple-600 rounded-lg flex items-center justify-center font-black text-white shadow-[0_0_15px_rgba(147,51,234,0.5)] text-xl border border-white/20">S</div>
         ) : (
-          <div className="flex items-center gap-3 px-2">
-            <div className="w-10 h-10 rounded-2xl bg-linear-to-br from-indigo-500 to-purple-600 flex items-center justify-center shadow-lg">
-              <SproutlyLogo className="w-6 h-6 text-white" />
-            </div>
-            <h1 className="text-2xl font-black text-foreground tracking-tight">
-              Sproutly
-            </h1>
-          </div>
+             <GlitchBrandLogo />
         )}
       </div>
+      
+      {/* Retract Toggle Button */}
+      <button 
+        onClick={toggle}
+        className="absolute -right-0 top-[4.5rem] bg-purple-600/20 hover:bg-purple-600/40 p-1 rounded-l-md border-y border-l border-white/10 transition-colors z-50 text-purple-200"
+      >
+        {isCollapsed ? <ChevronRight size={14} /> : <ChevronLeft size={14} />}
+      </button>
 
-      {/* Collapse Toggle Button - Simple icon under logo */}
-      <div className={`px-4 pb-4 ${isCollapsed ? 'flex justify-center' : 'flex justify-end'}`}>
-        <button
-          onClick={() => setIsCollapsed(!isCollapsed)}
-          className="w-8 h-8 flex items-center justify-center rounded-lg bg-muted hover:bg-accent text-muted-foreground hover:text-foreground transition-all border border-border"
-          aria-label={isCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
-        >
-          {isCollapsed ? (
-            <ChevronRight className="w-4 h-4" />
-          ) : (
-            <ChevronLeft className="w-4 h-4" />
-          )}
-        </button>
-      </div>
-
-      {/* Navigation */}
-      <nav className="flex-1 flex flex-col justify-center px-3">
-        <div className="space-y-2">
-          {navItems.map((item) => {
-            const Icon = item.icon;
-            const active = isActive(item.href);
-            
-            return (
-              <Link
-                key={item.href}
-                href={item.href}
-                className={`
-                  relative flex items-center gap-4 px-6 py-5 rounded-xl text-lg font-semibold transition-all duration-200 group
-                  ${isCollapsed ? 'justify-center' : ''}
-                  ${active
-                    ? 'text-indigo-400 bg-indigo-600/20 shadow-[inset_0_0_10px_rgba(99,102,241,0.2)] border-r-2 border-indigo-500'
-                    : 'text-slate-400 hover:text-white hover:bg-white/5'
-                  }
-                `}
-                title={isCollapsed ? item.label : undefined}
+      {/* 2. Main Navigation */}
+      <nav className="flex-1 space-y-2 px-3 mt-4">
+        {navItems.map((item) => {
+          const isActive = pathname?.startsWith(item.href) || (item.href === '/dashboard' && pathname === '/');
+          return (
+            <Link key={item.href} href={item.href}>
+              <div 
+                className={`group relative flex items-center p-3 rounded-2xl cursor-pointer transition-all overflow-hidden
+                ${isActive ? 'bg-purple-600/20 text-white shadow-[inset_0_0_10px_rgba(147,51,234,0.2)] border border-purple-500/20' : 'text-slate-500 hover:bg-white/5 hover:text-white border border-transparent'}`}
               >
-                <Icon className={`w-7 h-7 shrink-0 ${active ? 'text-indigo-400' : 'group-hover:text-indigo-400'}`} strokeWidth={2} />
-                {!isCollapsed && <span className="tracking-wide">{item.label}</span>}
-                
-                {/* Tooltip for collapsed state */}
-                {isCollapsed && (
-                  <div className="absolute left-full ml-3 px-3 py-2 bg-slate-800 text-white text-sm rounded-xl opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 whitespace-nowrap z-110 shadow-2xl border border-slate-700 pointer-events-none">
-                    {item.label}
-                  </div>
+                {isActive && !isCollapsed && (
+                  <motion.div 
+                    layoutId="activeSideGlow" 
+                    className="absolute left-0 top-0 bottom-0 w-[3px] bg-purple-500 shadow-[0_0_15px_#a855f7]"
+                    initial={{ opacity: 0 }}
+                    animate={{ opacity: 1 }}
+                    exit={{ opacity: 0 }}
+                  />
                 )}
-              </Link>
-            );
-          })}
-        </div>
+                
+                <item.icon className={`relative z-10 h-5 w-5 shrink-0 transition-colors ${isActive ? 'text-purple-400' : 'text-slate-500 group-hover:text-white'}`} />
+                
+                {!isCollapsed && (
+                  <motion.span 
+                    initial={{ opacity: 0, x: -10 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    className={`relative z-10 ml-4 text-xs font-bold uppercase tracking-widest whitespace-nowrap overflow-hidden ${isActive ? 'text-white' : 'text-slate-500 group-hover:text-white'}`}
+                  >
+                    {item.label}
+                  </motion.span>
+                )}
+              </div>
+            </Link>
+          );
+        })}
       </nav>
 
-      {/* Bottom Section */}
-      <div className="border-t border-border">
-        {/* Language Selector */}
-        <div className={`px-2 py-3 ${isCollapsed ? 'flex flex-col items-center' : ''}`}>
-          {!isCollapsed && (
-            <p className="text-[10px] font-semibold text-muted-foreground uppercase tracking-widest mb-2 px-3">
-              {t.nav.interfaceLanguage || 'Interface Language'}
-            </p>
-          )}
-          
-          <div className="relative">
-            <button
-              onClick={() => setShowLanguageMenu(!showLanguageMenu)}
-              className={`
-                ${isCollapsed ? 'w-10 h-10 justify-center' : 'w-full justify-between px-3'} 
-                flex items-center gap-2 py-2 rounded-lg text-sm font-medium transition-all duration-200
-                bg-muted hover:bg-accent text-foreground
-              `}
-              title={isCollapsed ? currentLanguage.nativeName : undefined}
-            >
-              <div className="flex items-center gap-2">
-                <span className="text-lg">{currentLanguage.flag}</span>
-                {!isCollapsed && <span>{currentLanguage.nativeName}</span>}
+      {/* 3. Decoupled ID Card Section */}
+      <div className="m-3 mt-auto">
+        <Link href="/profile">
+          <div className={`
+             rounded-2xl border border-white/5 bg-white/5 p-3 backdrop-blur-md hover:bg-white/10 transition-all cursor-pointer group relative overflow-hidden
+             ${isCollapsed ? 'justify-center flex' : ''}
+          `}>
+             {!isCollapsed && (
+                <div className="absolute -right-4 -bottom-4 w-12 h-12 bg-purple-500/20 blur-xl rounded-full group-hover:bg-purple-500/30 transition-all" />
+             )}
+            
+            <div className="flex items-center gap-3 relative z-10">
+              <div className="h-10 w-10 shrink-0 rounded-full bg-linear-to-br from-purple-500 to-blue-500 p-0.5 group-hover:shadow-[0_0_10px_rgba(168,85,247,0.5)] transition-shadow">
+                 <div className="h-full w-full rounded-full bg-slate-900 flex items-center justify-center overflow-hidden">
+                    <span className="text-white font-bold text-xs">
+                        {user?.displayName?.charAt(0).toUpperCase() || 'S'}
+                    </span>
+                 </div>
               </div>
+              
               {!isCollapsed && (
-                <ChevronDown className={`w-4 h-4 text-muted-foreground transition-transform duration-200 ${showLanguageMenu ? 'rotate-180' : ''}`} />
+                  <div className="overflow-hidden min-w-0 flex-1">
+                    <p className="text-xs font-bold text-white uppercase tracking-tighter truncate">
+                        {user?.displayName || 'Student'}
+                    </p>
+                    <p className="text-[10px] text-purple-400 font-mono flex items-center gap-1">
+                       <span className="h-1.5 w-1.5 rounded-full bg-green-500 animate-pulse" />
+                       SEC_LVL_{Math.floor((user?.progress?.totalXP || 0) / 1000) + 1 || '01'}
+                    </p>
+                  </div>
               )}
-            </button>
-
-            {/* Language Dropdown */}
-            {showLanguageMenu && (
-              <div className={`absolute ${isCollapsed ? 'left-full ml-2 bottom-0' : 'bottom-full left-0 right-0 mb-2'} bg-popover rounded-lg border border-border overflow-hidden shadow-xl z-50`}>
-                {languages.map((lang) => (
-                  <button
-                    key={lang.code}
-                    onClick={() => {
-                      setLocale(lang.code);
-                      setShowLanguageMenu(false);
-                    }}
-                    className={`
-                      w-full flex items-center gap-3 px-4 py-2.5 text-sm transition-colors
-                      ${locale === lang.code 
-                        ? 'bg-indigo-100 dark:bg-indigo-900/30 text-indigo-600 dark:text-indigo-400' 
-                        : 'text-foreground hover:bg-accent'
-                      }
-                    `}
-                  >
-                    <span className="text-lg">{lang.flag}</span>
-                    <span>{lang.nativeName}</span>
-                    {locale === lang.code && (
-                      <Check className="ml-auto w-4 h-4 text-indigo-500" />
-                    )}
-                  </button>
-                ))}
-              </div>
-            )}
+            </div>
           </div>
-
-          {/* Compact language buttons when collapsed */}
-          {isCollapsed && (
-            <div className="absolute left-full ml-2 px-2 py-1 bg-popover text-popover-foreground text-sm rounded-md opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all whitespace-nowrap z-50 shadow-lg">
-              <Globe className="w-4 h-4" />
-            </div>
-          )}
-        </div>
-
-        {/* Streak/Goal Card */}
-        <div className={`px-2 py-2 ${isCollapsed ? 'flex justify-center' : ''}`}>
-          {isCollapsed ? (
-            <div className="w-10 h-10 rounded-lg bg-orange-100 dark:bg-orange-900/30 flex items-center justify-center relative group">
-              <Flame className="w-5 h-5 text-orange-500" />
-              <span className="absolute -top-1 -right-1 w-4 h-4 bg-orange-500 rounded-full text-[10px] text-white flex items-center justify-center font-bold">
-                {streakDays}
-              </span>
-              {/* Tooltip */}
-              <div className="absolute left-full ml-2 px-2 py-1 bg-popover text-popover-foreground text-sm rounded-md opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all whitespace-nowrap z-50 shadow-lg border border-border">
-                {streakDays} day streak! 🔥
-              </div>
-            </div>
-          ) : (
-            <div className="bg-linear-to-r from-orange-100 to-amber-100 dark:from-orange-900/20 dark:to-amber-900/20 rounded-lg p-3 border border-orange-200 dark:border-orange-800/30">
-              <div className="flex items-center gap-2 mb-2">
-                <div className="w-8 h-8 rounded-full bg-orange-200 dark:bg-orange-800/30 flex items-center justify-center">
-                  <Flame className="w-4 h-4 text-orange-500" />
-                </div>
-                <div>
-                  <p className="text-sm font-semibold text-foreground">{streakDays} day streak!</p>
-                  <p className="text-xs text-muted-foreground">{dailyGoal.completed}/{dailyGoal.total} lessons today</p>
-                </div>
-              </div>
-              <div className="h-1.5 bg-orange-200 dark:bg-orange-800/30 rounded-full overflow-hidden">
-                <div 
-                  className="h-full bg-linear-to-r from-orange-500 to-amber-500 rounded-full transition-all duration-500"
-                  style={{ width: `${(dailyGoal.completed / dailyGoal.total) * 100}%` }}
-                />
-              </div>
-            </div>
-          )}
-        </div>
-
-        {/* User Profile */}
-        <div className={`px-2 py-3 ${isCollapsed ? 'flex justify-center' : ''}`}>
-          {isCollapsed ? (
-            <div className="relative group">
-              <button
-                onClick={() => setShowProfileMenu(!showProfileMenu)}
-                className="w-10 h-10 rounded-full bg-linear-to-br from-indigo-500 to-purple-600 flex items-center justify-center text-white font-semibold text-sm relative"
-              >
-                {userInitials}
-                <span className="absolute bottom-0 right-0 w-2.5 h-2.5 bg-green-500 rounded-full border-2 border-sidebar" />
-              </button>
-              {/* Tooltip */}
-              <div className="absolute left-full ml-2 px-2 py-1 bg-popover text-popover-foreground text-sm rounded-md opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all whitespace-nowrap z-50 shadow-lg border border-border">
-                {userName}
-              </div>
-            </div>
-          ) : (
-            <div className="relative">
-              <button
-                onClick={() => setShowProfileMenu(!showProfileMenu)}
-                className="w-full flex items-center gap-3 p-2 rounded-lg hover:bg-accent transition-colors"
-              >
-                {/* Avatar */}
-                <div className="w-10 h-10 rounded-full bg-linear-to-br from-indigo-500 to-purple-600 flex items-center justify-center text-white font-semibold text-sm relative shrink-0">
-                  {userInitials}
-                  <span className="absolute bottom-0 right-0 w-2.5 h-2.5 bg-green-500 rounded-full border-2 border-sidebar" />
-                </div>
-                
-                {/* User Info */}
-                <div className="flex-1 min-w-0 text-left">
-                  <p className="text-sm font-medium text-foreground truncate">{userName}</p>
-                  <p className="text-xs text-muted-foreground truncate">{userEmail}</p>
-                </div>
-
-                <ChevronDown className={`w-4 h-4 text-muted-foreground transition-transform duration-200 ${showProfileMenu ? 'rotate-180' : ''}`} />
-              </button>
-
-              {/* Profile Dropdown */}
-              {showProfileMenu && (
-                <div className="absolute bottom-full left-0 right-0 mb-2 bg-popover rounded-lg border border-border overflow-hidden shadow-xl z-50">
-                  <Link
-                    href="/profile"
-                    className="flex items-center gap-3 px-4 py-2.5 text-sm text-foreground hover:bg-accent transition-colors"
-                    onClick={() => setShowProfileMenu(false)}
-                  >
-                    <Trophy className="w-4 h-4" />
-                    <span>{t.nav.profile}</span>
-                  </Link>
-                  <Link
-                    href="/settings"
-                    className="flex items-center gap-3 px-4 py-2.5 text-sm text-foreground hover:bg-accent transition-colors"
-                    onClick={() => setShowProfileMenu(false)}
-                  >
-                    <Settings className="w-4 h-4" />
-                    <span>{t.nav.settings}</span>
-                  </Link>
-                  <div className="border-t border-border" />
-                  <button
-                    onClick={() => {
-                      setShowProfileMenu(false);
-                      signOut({ redirectUrl: '/auth/sign-in' });
-                    }}
-                    className="w-full flex items-center gap-3 px-4 py-2.5 text-sm text-red-500 hover:bg-red-50 dark:hover:bg-red-900/20 transition-colors"
-                  >
-                    <LogOut className="w-4 h-4" />
-                    <span>{t.nav.signOut}</span>
-                  </button>
-                </div>
-              )}
-            </div>
-          )}
-        </div>
+        </Link>
       </div>
-    </aside>
+    </motion.aside>
   );
 }

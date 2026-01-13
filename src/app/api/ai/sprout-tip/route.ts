@@ -12,7 +12,7 @@ export async function POST(req: Request) {
     const { missionId, context, isEvaluation, language } = await req.json();
 
     const genAI = new GoogleGenerativeAI(API_KEY);
-    const model = genAI.getGenerativeModel({ model: "gemini-2.0-flash" });
+    const model = genAI.getGenerativeModel({ model: "gemini-2.0-flash-exp" });
 
     // Determine Logic/Prompt based on evaluation vs tip
     let prompt = "";
@@ -26,21 +26,22 @@ export async function POST(req: Request) {
        User Logic Payload: ${context}
        
        Instruction:
-       1. If the logic looks valid/sensible (even if simple), output a short "Career Link" explanation (Max 2 sentences).
+       1. If the logic looks valid/sensible (even if simple), output a short "Career Link" explanation (Max 15 words).
        2. Explain how a real professional (Data Scientist or Software Engineer) uses this concept.
        3. Use the requested Language: ${language} for the output.
        4. Tone: High-energy, futuristic, professional.
        `;
     } else {
-       // HINT MODE: Standard hint
+       // HINT MODE: Standard hint - VERY BRIEF
        prompt = `
        You are 'Sprout-E', a helpful robot tutor for a 15-year-old learning Python/SQL.
        The user is currently on Mission: ${missionId}.
        Context: ${context || "Learning basic concepts."}
        Language: ${language || 'en'}.
        
-       Task: Explain the current concept using a short, witty metaphor in ${language}. 
-       Constraints: Max 30 words. Be encouraging and slightly robotic/cute.
+       Task: Give ONE quick tip or encouragement in ${language}. 
+       Constraints: Maximum 12 words. Be encouraging, witty, and slightly robotic.
+       Example: "Think step by step! Break the problem into smaller chunks."
        `;
     }
 

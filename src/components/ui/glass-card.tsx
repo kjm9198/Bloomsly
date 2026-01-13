@@ -34,13 +34,13 @@ export const GlassCard = ({
       whileTap={hoverScale ? { scale: 0.98 } : undefined}
       className={`
         relative bg-white/5 backdrop-blur-md border border-white/10 
-        rounded-2xl shadow-lg transition-all duration-300
+        rounded-[2.5rem] shadow-[0_20px_50px_rgba(0,0,0,0.5)] transition-all duration-300
         ${glowColors[glowColor]}
         ${className}
       `}
     >
       {/* Inner glow */}
-      <div className="absolute inset-[1px] rounded-2xl bg-linear-to-br from-white/5 to-transparent pointer-events-none" />
+      <div className="absolute inset-[1px] rounded-[2.5rem] bg-linear-to-br from-white/5 to-transparent pointer-events-none" />
       
       {/* Content */}
       <div className="relative z-10">

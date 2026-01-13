@@ -61,16 +61,16 @@ export function MissionCard({
       whileTap={{ scale: 0.98 }}
       onClick={isLocked ? undefined : onClick}
       className={cn(
-        "relative rounded-2xl p-6 h-full flex flex-col cursor-pointer transition-all duration-300",
+        "relative rounded-sm p-8 h-full flex flex-col cursor-pointer transition-all duration-300",
         isLocked 
           ? "bg-slate-800/50 border border-slate-700/50 grayscale opacity-80" 
-          : "bg-white/5 border border-white/10 hover:bg-white/10 hover:border-white/20 shadow-xl hover:shadow-2xl"
+          : "bg-white/5 border border-white/10 hover:bg-white/10 hover:border-white/20 shadow-[0_20px_50px_rgba(0,0,0,0.5)] hover:shadow-[0_25px_60px_rgba(0,0,0,0.6)]"
       )}
     >
       {/* Unlock Condition / Status */}
       <div className="flex justify-between items-start mb-4">
         <span className={cn(
-          "text-[10px] font-bold uppercase tracking-wider px-2 py-1 rounded-full",
+          "text-[10px] font-bold uppercase tracking-wider px-2 py-1 rounded-sm",
           isLocked ? "bg-slate-700 text-slate-400" : `${categoryColors[category]} text-white`
         )}>
           {categoryLabels[category]}
@@ -81,7 +81,7 @@ export function MissionCard({
 
       {/* Hero Icon */}
       <div className={cn(
-        "w-12 h-12 rounded-2xl flex items-center justify-center mb-4 text-2xl shadow-lg",
+        "w-12 h-12 rounded-sm flex items-center justify-center mb-4 text-2xl shadow-lg",
         isLocked ? "bg-slate-800 text-slate-600" : "bg-gradient-to-br from-white/10 to-white/5 text-white"
       )}>
         <IconComponent className="w-6 h-6" />
@@ -109,7 +109,7 @@ export function MissionCard({
       {/* Decorative Gradient Blob */}
       {!isLocked && (
         <div className={cn(
-          "absolute -bottom-10 -right-10 w-32 h-32 rounded-full blur-3xl opacity-20 pointer-events-none",
+          "absolute -bottom-10 -right-10 w-32 h-32 rounded-none blur-3xl opacity-20 pointer-events-none",
           categoryColors[category]
         )} />
       )}

@@ -23,12 +23,12 @@ export function RightSidebar() {
       <Card>
         <CardHeader>
           <div className="flex items-center gap-4 mb-4">
-            <div className="flex h-14 w-14 items-center justify-center rounded-full bg-linear-to-br from-blue-500 to-purple-600 text-white font-bold text-lg shrink-0">
+            <div className="flex h-14 w-14 items-center justify-center rounded-sm bg-linear-to-br from-blue-500 to-purple-600 text-white font-bold text-lg shrink-0">
               {initials}
             </div>
             <div className="flex-1">
               <p className="font-semibold text-foreground">{displayName}</p>
-              <span className="inline-flex text-xs font-medium text-purple-700 bg-purple-50 px-2 py-1 rounded-full border border-purple-200 mt-1">
+              <span className="inline-flex text-xs font-medium text-purple-700 bg-purple-50 px-2 py-1 rounded-sm border border-purple-200 mt-1">
                 {user?.role === 'admin' ? 'Admin' : 'Student'}
               </span>
             </div>
@@ -84,16 +84,16 @@ export function RightSidebar() {
         </CardHeader>
         <CardContent>
           <div className="space-y-3">
-            <div className="p-3 rounded-lg border border-border bg-blue-50 flex items-start gap-3">
-              <div className="w-4 h-4 rounded border-2 border-blue-500 mt-1 shrink-0" />
+            <div className="p-3 rounded-sm border border-border bg-blue-50 flex items-start gap-3">
+              <div className="w-4 h-4 rounded-sm border-2 border-blue-500 mt-1 shrink-0" />
               <div className="flex-1 min-w-0">
                 <p className="text-sm font-medium text-foreground">Complete your first lesson</p>
                 <p className="text-xs text-muted-foreground mt-1">Start with Grammar Basics</p>
               </div>
               <span className="text-lg shrink-0 text-blue-600">●</span>
             </div>
-            <div className="p-3 rounded-lg border border-border bg-green-50 flex items-start gap-3">
-              <div className="w-4 h-4 rounded border-2 border-green-500 mt-1 shrink-0" />
+            <div className="p-3 rounded-sm border border-border bg-green-50 flex items-start gap-3">
+              <div className="w-4 h-4 rounded-sm border-2 border-green-500 mt-1 shrink-0" />
               <div className="flex-1 min-w-0">
                 <p className="text-sm font-medium text-foreground">Join a Dojo class</p>
                 <p className="text-xs text-muted-foreground mt-1">Enter your class code</p>

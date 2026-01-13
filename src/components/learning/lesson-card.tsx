@@ -50,7 +50,7 @@ export function LessonCard({
       <button
         onClick={onClick}
         disabled={isLocked}
-        className={`flex w-full items-center gap-2 rounded px-2 py-1.5 text-left text-sm transition-colors ${
+        className={`flex w-full items-center gap-2 rounded-sm px-2 py-1.5 text-left text-sm transition-colors ${
           isLocked
             ? "cursor-not-allowed text-muted-foreground"
             : "cursor-pointer hover:bg-card"
@@ -71,7 +71,7 @@ export function LessonCard({
       }`}
     >
       <div
-        className={`rounded-lg border-2 p-4 transition-all ${
+        className={`rounded-sm border-2 p-4 transition-all ${
           isLocked
             ? "border-border bg-muted opacity-50"
             : isCompleted
@@ -100,7 +100,7 @@ export function LessonCard({
         {/* Footer */}
         <div className="flex items-center justify-between">
           <span
-            className={`inline-block rounded px-2 py-1 text-xs font-medium ${getDifficultyBgColor(
+            className={`inline-block rounded-sm px-2 py-1 text-xs font-medium ${getDifficultyBgColor(
               lesson.difficulty
             )} ${getDifficultyColor(lesson.difficulty)}`}
           >
@@ -113,7 +113,7 @@ export function LessonCard({
         </div>
 
         {isLocked && (
-          <div className="absolute inset-0 flex items-center justify-center rounded-lg bg-card/50 backdrop-blur-xs">
+          <div className="absolute inset-0 flex items-center justify-center rounded-sm bg-card/50 backdrop-blur-xs">
             <span className="text-sm font-semibold text-muted-foreground">
               Complete previous lesson to unlock
             </span>

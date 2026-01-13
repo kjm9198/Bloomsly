@@ -437,14 +437,18 @@ export const completeLesson = mutation({
       )
       .first();
 
-    const xpEarned = lesson.xpReward;
+    // XP Cap: If replayed (already completed), 0 XP
+    const xpEarned = (lessonProgress && lessonProgress.status === "completed") 
+      ? 0 
+      : lesson.xpReward;
 
     if (lessonProgress) {
       await ctx.db.patch(lessonProgress._id, {
         status: "completed",
-        score: args.score,
+        score: args.score, // Update score if better? Ideally yes, but keeping simple for now
         attempts: lessonProgress.attempts + 1,
-        xpEarned: lessonProgress.xpEarned + xpEarned,
+        // Only add XP if not capped (though 0 + 0 is safe)
+        xpEarned: lessonProgress.xpEarned + (lessonProgress.status !== "completed" ? xpEarned : 0),
         timeSpentSeconds: lessonProgress.timeSpentSeconds + args.timeSpentSeconds,
         completedAt: Date.now(),
       });

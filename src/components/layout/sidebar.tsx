@@ -1,266 +1,179 @@
 "use client";
-
-import React, { useState } from "react";
+import { useState } from "react";
+import { motion, AnimatePresence } from "framer-motion";
+import { useUI } from "@/context/UIContext";
+import { LayoutDashboard, Target, Settings, Pin, PinOff, LogOut, Gamepad2, ShieldAlert, Activity } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { ProgressRing } from "../ui/progress-ring";
-import { Track } from "@/types";
+import { useClerk } from "@clerk/nextjs";
+import { useCurrentUser } from "@/hooks/use-current-user";
+import { useQuery } from "convex/react";
+import { api } from "@/../convex/_generated/api";
+import { useI18n } from "@/providers/i18n-provider";
 
-interface TrackProgress {
-  currentLevel: number;
-  totalXP: number;
-  currentStreak: number;
-}
+// Group Component for Hierarchy
+const SidebarGroup = ({ label, children }: { label: string; children: React.ReactNode }) => (
+  <div className="space-y-2 pt-6 first:pt-2 flex flex-col gap-1">
+    <p className="px-4 text-[10px] font-mono font-bold text-slate-600 tracking-[0.3em] uppercase mb-2">
+      {label}
+    </p>
+    <div>{children}</div>
+  </div>
+);
 
-interface SidebarProps {
-  activeTrack: Track;
-  onTrackChange: (track: Track) => void;
-  englishProgress: TrackProgress;
-  csProgress: TrackProgress;
-  dojoClasses?: Array<{ id: string; name: string; code: string; color: string }>;
-  userStats?: {
-    username: string;
-    displayName: string;
-  };
-  isCollapsed?: boolean;
-}
+// Individual Link Component
+const SidebarLink = ({ icon: Icon, label, href, active }: { icon: React.ElementType, label: string, href: string, active: boolean }) => {
+  return (
+    <Link 
+      href={href} 
+      className={`
+        relative flex items-center gap-4 px-4 py-3 mx-2 rounded-xl transition-all group
+        ${active ? 'bg-purple-500/10 text-white' : 'text-slate-400 hover:text-white hover:bg-white/5'}
+      `}
+    >
+      {/* Active Glow Bar (Left Edge) */}
+      {active && (
+          <motion.div 
+            layoutId="activeNav" 
+            className="absolute left-0 top-1/2 -translate-y-1/2 h-8 w-1 bg-purple-500 rounded-r-full shadow-[0_0_10px_#a855f7]" 
+          />
+      )}
+      
+      <Icon size={18} className={`transition-all ${active ? 'text-purple-400 drop-shadow-[0_0_8px_rgba(168,85,247,0.5)]' : 'group-hover:scale-110'}`} />
+      
+      <span className={`text-xs font-bold uppercase tracking-widest transition-colors ${active ? 'text-white' : 'text-slate-400 group-hover:text-white'}`}>
+        {label}
+      </span>
+    </Link>
+  );
+};
 
-export function Sidebar({
-  activeTrack,
-  onTrackChange,
-  englishProgress,
-  csProgress,
-  dojoClasses = [],
-  userStats,
-  isCollapsed = false,
-}: SidebarProps) {
+export default function Sidebar() {
+  const [isHovered, setIsHovered] = useState(false);
+  const { isPinned, setIsPinned } = useUI();
+  const { signOut } = useClerk();
+  const { user } = useCurrentUser();
+  const { t } = useI18n();
   const pathname = usePathname();
-  const currentProgress = activeTrack === Track.ENGLISH ? englishProgress : csProgress;
-  const [showDojoList, setShowDojoList] = useState(false);
+  
+  // Fetch real game stats for sector progress
+  const gameStats = useQuery(api.functions.getUserGameStats, { gameId: "code-playground" });
 
-  const isActive = (path: string) => pathname.includes(path);
+  // Calculate real sector progress (same as dashboard)
+  const completedLevels = gameStats?.stats?.completedLevels ?? 0;
+  const sectorProgress = Math.min(Math.round((completedLevels / 30) * 100), 100);
 
-  const trackConfig = {
-    [Track.ENGLISH]: {
-      label: "English Learning",
-      icon: "📚",
-      color: "from-blue-400 to-purple-600",
-      accentColor: "blue",
-    },
-    [Track.COMPUTER_SCIENCE]: {
-      label: "Computer Science",
-      icon: "💻",
-      color: "from-emerald-400 to-cyan-600",
-      accentColor: "emerald",
-    },
-  };
-
-  const config = trackConfig[activeTrack];
-
-  if (isCollapsed) {
-    return (
-      <div className="w-20 bg-card border-r border-border shadow-sm flex flex-col items-center py-4 gap-6">
-        {/* Track Icons */}
-        <button
-          onClick={() => onTrackChange(Track.ENGLISH)}
-          className={`text-2xl p-2 rounded-lg transition-all ${
-            activeTrack === Track.ENGLISH
-              ? "bg-blue-100 text-blue-600"
-              : "text-muted-foreground hover:text-foreground"
-          }`}
-          title="English Learning"
-        >
-          📚
-        </button>
-        <button
-          onClick={() => onTrackChange(Track.COMPUTER_SCIENCE)}
-          className={`text-2xl p-2 rounded-lg transition-all ${
-            activeTrack === Track.COMPUTER_SCIENCE
-              ? "bg-emerald-100 text-emerald-600"
-              : "text-muted-foreground hover:text-foreground"
-          }`}
-          title="Computer Science"
-        >
-          💻
-        </button>
-
-        <div className="w-full h-px bg-border" />
-
-        {/* Nav Icons */}
-        <Link
-          href="/learn"
-          className={`text-xl p-2 rounded-lg transition-all ${
-            isActive("/learn") ? "bg-muted text-foreground" : "text-muted-foreground"
-          }`}
-          title="Learn"
-        >
-          🎯
-        </Link>
-        <Link
-          href="/profile"
-          className={`text-xl p-2 rounded-lg transition-all ${
-            isActive("/profile") ? "bg-muted text-foreground" : "text-muted-foreground"
-          }`}
-          title="Profile"
-        >
-          👤
-        </Link>
-      </div>
-    );
-  }
+  // The sidebar is "active" (visible) if it's either hovered OR pinned
+  const isVisible = isHovered || isPinned;
 
   return (
-    <aside className="w-64 bg-card border-r border-border shadow-sm h-screen overflow-y-auto flex flex-col">
-      {/* Header */}
-      <div className="p-6 border-b border-border">
-        <Link href="/" className="flex items-center gap-2 mb-6">
-          <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-linear-to-br from-blue-500 to-purple-600">
-            <span className="text-sm font-bold text-white">SG</span>
-          </div>
-          <span className="font-bold text-foreground">Small Giants</span>
-        </Link>
-
-        {/* Track Toggle */}
-        <div className="space-y-2">
-          <p className="text-xs font-semibold text-muted-foreground uppercase">Learning Track</p>
-          <div className="flex gap-2">
-            <button
-              onClick={() => onTrackChange(Track.ENGLISH)}
-              className={`flex-1 px-3 py-2 rounded-lg text-sm font-medium transition-all ${
-                activeTrack === Track.ENGLISH
-                  ? "bg-blue-100 text-blue-700"
-                  : "bg-muted text-card-foreground hover:bg-accent"
-              }`}
-            >
-              📚 English
-            </button>
-            <button
-              onClick={() => onTrackChange(Track.COMPUTER_SCIENCE)}
-              className={`flex-1 px-3 py-2 rounded-lg text-sm font-medium transition-all ${
-                activeTrack === Track.COMPUTER_SCIENCE
-                  ? "bg-emerald-100 text-emerald-700"
-                  : "bg-muted text-card-foreground hover:bg-accent"
-              }`}
-            >
-              💻 CS
-            </button>
-          </div>
-        </div>
-      </div>
-
-      {/* Progress Section */}
-      <div className="p-6 border-b border-border">
-        <p className="text-xs font-semibold text-muted-foreground uppercase mb-4">{config.label}</p>
-        <div className="flex items-center gap-4">
-          <ProgressRing
-            progress={(currentProgress.currentLevel / 8) * 100}
-            size={80}
-            strokeWidth={3}
-            color={config.color}
-            showLabel={false}
-          />
-          <div className="flex-1">
-            <p className="text-sm font-semibold text-foreground">
-              Level {currentProgress.currentLevel}
-            </p>
-            <p className="text-2xl font-bold text-foreground">
-              {currentProgress.totalXP.toLocaleString()}
-            </p>
-            <p className="text-xs text-muted-foreground">XP</p>
-            <div className="mt-2 flex items-center gap-1 text-orange-500">
-              <span>🔥</span>
-              <span className="text-sm font-semibold">{currentProgress.currentStreak}</span>
-              <span className="text-xs">day streak</span>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      {/* Navigation */}
-      <nav className="flex-1 p-6 space-y-1">
-        <p className="text-xs font-semibold text-muted-foreground uppercase mb-3">Navigation</p>
-        <Link
-          href="/learn"
-          className={`block px-4 py-2 rounded-lg text-sm font-medium transition-all ${
-            isActive("/learn")
-              ? "bg-blue-50 text-blue-700"
-              : "text-card-foreground hover:bg-muted"
-          }`}
-        >
-          🎯 Learning Path
-        </Link>
-        <Link
-          href="/profile"
-          className={`block px-4 py-2 rounded-lg text-sm font-medium transition-all ${
-            isActive("/profile")
-              ? "bg-blue-50 text-blue-700"
-              : "text-card-foreground hover:bg-muted"
-          }`}
-        >
-          👤 Profile
-        </Link>
-        <Link
-          href="/settings"
-          className={`block px-4 py-2 rounded-lg text-sm font-medium transition-all ${
-            isActive("/settings")
-              ? "bg-blue-50 text-blue-700"
-              : "text-card-foreground hover:bg-muted"
-          }`}
-        >
-          ⚙️ Settings
-        </Link>
-      </nav>
-
-      {/* Dojo Classes */}
-      <div className="p-6 border-t border-border space-y-3">
-        <button
-          onClick={() => setShowDojoList(!showDojoList)}
-          className="w-full flex items-center justify-between px-4 py-2 rounded-lg bg-purple-50 text-purple-700 text-sm font-semibold hover:bg-purple-100 transition-all"
-        >
-          <span>🥋 Dojo Classes</span>
-          <span className="text-lg">{showDojoList ? "−" : "+"}</span>
-        </button>
-
-        {showDojoList && dojoClasses.length > 0 && (
-          <div className="space-y-2">
-            {dojoClasses.map((dojo) => (
-              <Link
-                key={dojo.id}
-                href={`/dojo/${dojo.id}`}
-                className={`block px-3 py-2 rounded-lg text-sm border-2 transition-all ${
-                  isActive(`/dojo/${dojo.id}`)
-                    ? `border-${dojo.color}-500 bg-${dojo.color}-50 text-${dojo.color}-700`
-                    : "border-border text-card-foreground hover:bg-muted"
-                }`}
-              >
-                {dojo.name}
-              </Link>
-            ))}
-          </div>
-        )}
-
-        <Link
-          href="/dojo/join"
-          className="w-full block px-4 py-2 rounded-lg border-2 border-dashed border-border text-card-foreground text-sm font-medium hover:bg-muted text-center transition-all"
-        >
-          + Join Class
-        </Link>
-      </div>
-
-      {/* User Info */}
-      {userStats && (
-        <div className="p-6 border-t border-border flex items-center gap-3">
-          <div className="h-10 w-10 rounded-full bg-linear-to-br from-blue-500 to-purple-600 flex items-center justify-center text-white font-bold">
-            {userStats.displayName.charAt(0)}
-          </div>
-          <div className="flex-1 min-w-0">
-            <p className="text-sm font-semibold text-foreground truncate">
-              {userStats.displayName}
-            </p>
-            <p className="text-xs text-muted-foreground truncate">@{userStats.username}</p>
-          </div>
-        </div>
+    <>
+      {/* 1. Invisible Trigger Zone (Left edge 20px) to show sidebar on hover if not pinned */}
+      {!isPinned && (
+        <div 
+          onMouseEnter={() => setIsHovered(true)}
+          className="fixed left-0 top-0 bottom-0 w-5 z-50"
+        />
       )}
-    </aside>
+
+      {/* 2. Main Sidebar - Off-Canvas Logic */}
+      <motion.aside
+        initial={{ x: -280 }}
+        animate={{ 
+          x: isVisible ? 0 : -280,
+        }}
+        onMouseLeave={() => setIsHovered(false)}
+        transition={{ type: "spring", stiffness: 300, damping: 30 }}
+        className={`fixed left-0 top-0 bottom-0 w-[280px] z-50 flex flex-col border-r border-white/5 shadow-2xl overflow-hidden
+          ${isPinned ? "bg-slate-950" : "bg-slate-950/80 backdrop-blur-2xl"}`}
+      >
+        {/* Brand & Pin Toggle */}
+        <div className="flex items-center justify-between h-20 px-6 border-b border-white/5 shrink-0">
+           <h2 className="text-xl font-black italic tracking-tighter text-white">SPROUTLY</h2>
+          
+           <button 
+                onClick={() => setIsPinned(!isPinned)}
+                className={`p-1.5 rounded-md border transition-colors ${isPinned ? "bg-purple-600/20 border-purple-500/50 text-purple-400" : "border-white/10 text-slate-500 hover:text-white"}`}
+            >
+                {isPinned ? <Pin size={14} /> : <PinOff size={14} />}
+            </button>
+        </div>
+
+        {/* Navigation Content */}
+        <div className="flex-1 overflow-y-auto py-8 px-3 space-y-8 scrollbar-thin scrollbar-track-transparent scrollbar-thumb-white/10 flex flex-col justify-start">
+            
+            {/* Operation Hubs */}
+            <SidebarGroup label={t.sidebar.operations}>
+                <SidebarLink active={pathname === "/dashboard"} icon={LayoutDashboard} label={t.sidebar.commandCenter} href="/dashboard" />
+                <SidebarLink active={pathname === "/missions"} icon={Target} label={t.sidebar.missionHub} href="/missions" />
+                <SidebarLink active={pathname === "/game-hub"} icon={Gamepad2} label={t.sidebar.gameHub} href="/game-hub" />
+            </SidebarGroup>
+
+            {/* Scale spacing to fill middle */}
+            <div className="flex-1 flex flex-col justify-center gap-8">
+              {/* Personal Systems */}
+              <SidebarGroup label={t.sidebar.neuralData}>
+                  <SidebarLink active={pathname === "/profile"} icon={Activity} label={t.sidebar.skillMatrix} href="/profile" />
+              </SidebarGroup>
+
+              {/* System Configuration */}
+              <SidebarGroup label={t.sidebar.system}>
+                  <SidebarLink active={pathname === "/settings"} icon={Settings} label={t.sidebar.settings} href="/settings" />
+                  <SidebarLink active={pathname === "/admin"} icon={ShieldAlert} label={t.sidebar.adminConsole} href="/admin" />
+              </SidebarGroup>
+            </div>
+        </div>
+
+        {/* Profile/Logout Section */}
+        <div className="border-t border-white/5 bg-black/20 shrink-0 pb-8">
+           {/* Mini Progress HUD */}
+           {user && (
+               <div className="px-6 pt-4 pb-2">
+                   <div className="flex justify-between text-[10px] font-bold uppercase mb-1 text-slate-500">
+                      <span>{t.sidebar.sectorProgress}</span>
+                      <span className="text-purple-400">{sectorProgress}%</span>
+                   </div>
+                   <div className="h-1 w-full bg-slate-800 rounded-full overflow-hidden">
+                       <div className="h-full bg-purple-500 transition-all duration-500" style={{ width: `${sectorProgress}%` }} />
+                   </div>
+               </div>
+           )}
+
+           <div className="p-4">
+               <button 
+                    onClick={() => signOut()}
+                    className="flex items-center gap-3 w-full rounded-xl transition-all hover:bg-red-500/10 hover:text-red-400 group p-2 px-3"
+                >
+                    {user?.avatar ? (
+                        <img src={user.avatar} alt="User Avatar" className="h-8 w-8 rounded-full border border-white/10 group-hover:border-red-500/30" />
+                    ) : (
+                        <div className="h-8 w-8 rounded-full bg-slate-800 border border-white/10 flex items-center justify-center text-xs text-white font-bold">
+                             {user?.displayName?.[0] || "U"}
+                        </div>
+                    )}
+                    
+                    <div className="flex-1 text-left overflow-hidden">
+                        <div className="text-[10px] font-bold text-white uppercase truncate">{user?.displayName || "User"}</div>
+                        <div className="text-[9px] font-mono text-slate-500 flex items-center gap-1">
+                            <LogOut size={10} /> {t.sidebar.disconnect.toUpperCase()}
+                        </div>
+                    </div>
+               </button>
+           </div>
+        </div>
+      </motion.aside>
+
+      {/* 3. Backdrop (Optional): Darkens screen slightly when sidebar is expanded but NOT pinned */}
+      <AnimatePresence>
+        {isVisible && !isPinned && (
+          <motion.div 
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="fixed inset-0 bg-black/40 backdrop-blur-[2px] z-40 pointer-events-none"
+          />
+        )}
+      </AnimatePresence>
+    </>
   );
 }

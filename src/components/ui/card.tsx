@@ -10,7 +10,7 @@ export function Card({ children, className, hover = true, ...props }: CardProps)
   return (
     <div
       className={cn(
-        'bg-card rounded-xl border border-border p-6 shadow-sm',
+        'bg-card rounded-sm border border-border p-6 shadow-sm',
         hover && 'hover:shadow-md hover:-translate-y-0.5 transition-all duration-200',
         !hover && 'transition-all duration-200',
         className

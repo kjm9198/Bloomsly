@@ -15,6 +15,7 @@ import type * as http from "../http.js";
 import type * as internal_ from "../internal.js";
 import type * as seedContent from "../seedContent.js";
 import type * as seedCourses from "../seedCourses.js";
+import type * as seedPythonCurriculum from "../seedPythonCurriculum.js";
 import type * as subscriptions from "../subscriptions.js";
 
 import type {
@@ -31,6 +32,7 @@ declare const fullApi: ApiFromModules<{
   internal: typeof internal_;
   seedContent: typeof seedContent;
   seedCourses: typeof seedCourses;
+  seedPythonCurriculum: typeof seedPythonCurriculum;
   subscriptions: typeof subscriptions;
 }>;
 

@@ -352,6 +352,68 @@ export interface Translations {
       logicMap: string;
       liveOutput: string;
     };
+    career: {
+      unlock: string;
+      continue: string;
+      pythonBadge: string;
+      sqlBadge: string;
+    };
+  };
+
+  // Command Center (Dashboard)
+  commandCenter: {
+    title: string;
+    systemsOnline: string;
+    xp: string;
+    streak: string;
+    stars: string;
+    rank: string;
+    neuralSync: string;
+    statusReport: string;
+    overall: string;
+    sectorAlpha: string;
+    sectorBeta: string;
+    sectorGamma: string;
+    sectorDelta: string;
+    active: string;
+    inProgress: string;
+    locked: string;
+    lessons: string;
+    time: string;
+    gameHub: string;
+    missionHub: string;
+    simulationActive: string;
+    protocolPending: string;
+    levelsCleared: string;
+    bestTime: string;
+    highScore: string;
+    activeMission: string;
+    xpReward: string;
+    difficulty: string;
+    enterSimulation: string;
+    accessProtocols: string;
+    priorityTask: string;
+    nextObjective: string;
+    initialize: string;
+    estTime: string;
+    loading: string;
+  };
+
+  // Sidebar navigation
+  sidebar: {
+    operations: string;
+    commandCenter: string;
+    missionHub: string;
+    gameHub: string;
+    neuralData: string;
+    archives: string;
+    skillMatrix: string;
+    neuralNetwork: string;
+    system: string;
+    settings: string;
+    adminConsole: string;
+    disconnect: string;
+    sectorProgress: string;
   };
 }
 
@@ -672,7 +734,65 @@ export const en: Translations = {
       briefing: "Briefing",
       logicMap: "Logic Map",
       liveOutput: "Live Output",
+    },
+    career: {
+      unlock: "Career Path Unlocked!",
+      continue: "Continue Mission",
+      pythonBadge: "Rocket Architect",
+      sqlBadge: "Data Detective"
     }
+  },
+  commandCenter: {
+    title: "Command Center",
+    systemsOnline: "Systems Online",
+    xp: "XP",
+    streak: "Streak",
+    stars: "Stars",
+    rank: "Rank",
+    neuralSync: "Neural_Sync",
+    statusReport: "Status Report",
+    overall: "Overall",
+    sectorAlpha: "Sector Alpha",
+    sectorBeta: "Sector Beta",
+    sectorGamma: "Sector Gamma",
+    sectorDelta: "Sector Delta",
+    active: "Active",
+    inProgress: "In Progress",
+    locked: "Locked",
+    lessons: "Lessons",
+    time: "Time",
+    gameHub: "Game Hub",
+    missionHub: "Mission Hub",
+    simulationActive: "Simulation_Active",
+    protocolPending: "Protocol_Pending",
+    levelsCleared: "Levels Cleared",
+    bestTime: "Best Time",
+    highScore: "High Score",
+    activeMission: "Active Mission",
+    xpReward: "XP Reward",
+    difficulty: "Difficulty",
+    enterSimulation: "Enter Simulation",
+    accessProtocols: "Access Protocols",
+    priorityTask: "Priority_Task",
+    nextObjective: "Next Objective",
+    initialize: "Initialize",
+    estTime: "Est.",
+    loading: "Initializing Command Center...",
+  },
+  sidebar: {
+    operations: "Operations",
+    commandCenter: "Command Center",
+    missionHub: "Mission Hub",
+    gameHub: "Game Hub",
+    neuralData: "Neural Data",
+    archives: "Archives",
+    skillMatrix: "Skill Matrix",
+    neuralNetwork: "Neural Network",
+    system: "System",
+    settings: "Settings",
+    adminConsole: "Admin Console",
+    disconnect: "Disconnect",
+    sectorProgress: "Sector Alpha",
   },
 };
 
@@ -993,7 +1113,65 @@ export const vi: Translations = {
       briefing: "Chỉ đạo",
       logicMap: "Bản đồ Logic",
       liveOutput: "Kết quả trực tiếp",
+    },
+    career: {
+       unlock: "Mở Khóa Sự Nghiệp!",
+       continue: "Tiếp Tục Nhiệm Vụ",
+       pythonBadge: "Kiến Trúc Sư Tên Lửa",
+       sqlBadge: "Thám Tử Dữ Liệu"
     }
+  },
+  commandCenter: {
+    title: "Trung Tâm Chỉ Huy",
+    systemsOnline: "Hệ Thống Hoạt Động",
+    xp: "XP",
+    streak: "Chuỗi",
+    stars: "Sao",
+    rank: "Hạng",
+    neuralSync: "Đồng_Bộ_Thần_Kinh",
+    statusReport: "Báo Cáo Trạng Thái",
+    overall: "Tổng",
+    sectorAlpha: "Khu Vực Alpha",
+    sectorBeta: "Khu Vực Beta",
+    sectorGamma: "Khu Vực Gamma",
+    sectorDelta: "Khu Vực Delta",
+    active: "Đang Hoạt Động",
+    inProgress: "Đang Tiến Hành",
+    locked: "Đã Khóa",
+    lessons: "Bài Học",
+    time: "Thời Gian",
+    gameHub: "Trung Tâm Trò Chơi",
+    missionHub: "Trung Tâm Nhiệm Vụ",
+    simulationActive: "Mô_Phỏng_Đang_Chạy",
+    protocolPending: "Giao_Thức_Đang_Chờ",
+    levelsCleared: "Cấp Độ Đã Qua",
+    bestTime: "Thời Gian Tốt Nhất",
+    highScore: "Điểm Cao Nhất",
+    activeMission: "Nhiệm Vụ Hiện Tại",
+    xpReward: "Phần Thưởng XP",
+    difficulty: "Độ Khó",
+    enterSimulation: "Vào Mô Phỏng",
+    accessProtocols: "Truy Cập Giao Thức",
+    priorityTask: "Nhiệm_Vụ_Ưu_Tiên",
+    nextObjective: "Mục Tiêu Tiếp Theo",
+    initialize: "Khởi Tạo",
+    estTime: "Dự kiến",
+    loading: "Đang khởi tạo Trung Tâm Chỉ Huy...",
+  },
+  sidebar: {
+    operations: "Hoạt Động",
+    commandCenter: "Trung Tâm Chỉ Huy",
+    missionHub: "Trung Tâm Nhiệm Vụ",
+    gameHub: "Trung Tâm Trò Chơi",
+    neuralData: "Dữ Liệu Thần Kinh",
+    archives: "Kho Lưu Trữ",
+    skillMatrix: "Ma Trận Kỹ Năng",
+    neuralNetwork: "Mạng Lưới Thần Kinh",
+    system: "Hệ Thống",
+    settings: "Cài Đặt",
+    adminConsole: "Bảng Quản Trị",
+    disconnect: "Ngắt Kết Nối",
+    sectorProgress: "Khu Vực Alpha",
   },
 };
 
@@ -1314,7 +1492,65 @@ export const pl: Translations = {
       briefing: "Odprawa",
       logicMap: "Mapa Logiczna",
       liveOutput: "Wynik na Żywo",
+    },
+    career: {
+       unlock: "Ścieżka Kariery Odblokowana!",
+       continue: "Kontynuuj Misję",
+       pythonBadge: "Rakietowy Architekt",
+       sqlBadge: "Detektyw Danych"
     }
+  },
+  commandCenter: {
+    title: "Centrum Dowodzenia",
+    systemsOnline: "Systemy Aktywne",
+    xp: "XP",
+    streak: "Seria",
+    stars: "Gwiazdki",
+    rank: "Ranga",
+    neuralSync: "Synchronizacja_Neuronowa",
+    statusReport: "Raport Stanu",
+    overall: "Ogółem",
+    sectorAlpha: "Sektor Alpha",
+    sectorBeta: "Sektor Beta",
+    sectorGamma: "Sektor Gamma",
+    sectorDelta: "Sektor Delta",
+    active: "Aktywny",
+    inProgress: "W Trakcie",
+    locked: "Zablokowany",
+    lessons: "Lekcje",
+    time: "Czas",
+    gameHub: "Centrum Gier",
+    missionHub: "Centrum Misji",
+    simulationActive: "Symulacja_Aktywna",
+    protocolPending: "Protokół_Oczekujący",
+    levelsCleared: "Ukończone Poziomy",
+    bestTime: "Najlepszy Czas",
+    highScore: "Najwyższy Wynik",
+    activeMission: "Aktywna Misja",
+    xpReward: "Nagroda XP",
+    difficulty: "Trudność",
+    enterSimulation: "Wejdź do Symulacji",
+    accessProtocols: "Dostęp do Protokołów",
+    priorityTask: "Zadanie_Priorytetowe",
+    nextObjective: "Następny Cel",
+    initialize: "Inicjalizuj",
+    estTime: "Szac.",
+    loading: "Inicjalizacja Centrum Dowodzenia...",
+  },
+  sidebar: {
+    operations: "Operacje",
+    commandCenter: "Centrum Dowodzenia",
+    missionHub: "Centrum Misji",
+    gameHub: "Centrum Gier",
+    neuralData: "Dane Neuronowe",
+    archives: "Archiwum",
+    skillMatrix: "Matryca Umiejętności",
+    neuralNetwork: "Sieć Neuronowa",
+    system: "System",
+    settings: "Ustawienia",
+    adminConsole: "Konsola Admina",
+    disconnect: "Rozłącz",
+    sectorProgress: "Sektor Alpha",
   },
 };
 

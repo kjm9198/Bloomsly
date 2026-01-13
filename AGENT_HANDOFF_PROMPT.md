@@ -1,197 +1,70 @@
-# Sproutly Learning Platform - Agent Handoff Prompt (January 2026)
+# 🤖 AGENT HANDOFF: SPROUTLY (Session Transfer to GPT-4o)
 
-## Project Overview
-You are taking over development of **Sproutly**, a gamified coding education platform built with:
-- **Next.js 16** (App Router)
-- **TypeScript**
-- **Tailwind CSS v4** (uses `bg-linear-to-*` NOT `bg-gradient-to-*`)
-- **Framer Motion** for animations
-- **Convex** for backend/database
-- **Clerk** for authentication
-- **Recharts** for data visualization
+## 📌 Project Context
+**Project:** Sproutly (Gamified Learning Platform for Kids)
+**Stack:** Next.js 14, Tailwind CSS, Framer Motion, Lucide React, Convex (Backend), Clerk (Auth).
+**Current Date:** Jan 12, 2026.
 
-## Workspace Location
-```
-/Users/kajotem/Documents/VSC/Sproutly/learning-platform
-```
+## 🌟 The "Golden Standard" (Latest Achievement)
+We have successfully defined the **Mission Architecture** using **Class 01: The Data Box** as the prototype. All future missions MUST follow this exact structure to ensure consistency.
 
-## Key Architecture
+### 1. The Architecture
+*   **Component:** `src/components/missions/mastery/mission-mastery-view.tsx`
+    *   This is the master container. It handles navigation between 3 stages: `Discovery` -> `Logic Lab` -> `Project`.
+*   **Data Source:** `src/lib/mission-registry.ts`
+    *   All text (English/Polish/Vietnamese) flows from here. 
+    *   **Crucial Change:** We replaced generic "metaphors" with a structured **`lessonPlan`** object.
 
-### Layout System
-- **AppShell** (`/src/components/layout/app-shell.tsx`) - Global layout wrapper with collapsible sidebar
-- **SidebarProvider** - Global state management for sidebar collapse/expand with localStorage persistence
-- Responsive breakpoint: `lg:` (768px+) for desktop, default for mobile
+### 2. The Three Stages (Strict Format)
 
-### Main Pages
-| Page | Path | Purpose |
-|------|------|---------|
-| Dashboard | `/learn` | User stats, learning path, leaderboard |
-| Profile | `/profile` | User profile, achievements, skill radar |
-| Settings | `/settings` | iOS-style grouped settings cells |
-| Mission Hub | `/classes` | Level selector grid with XP locking |
-| Game | `/classes` (game viewState) | CodePlaygroundGame with Victory Modal |
+#### Phase 1: Discovery (The Lesson)
+*   **UI:** A 3-Tab Interface (`LessonContent` component).
+*   **Tabs:**
+    1.  **Concept:** The "What" (e.g., Variable is a Box).
+    2.  **Rules:** The "How" (e.g., `name = value`).
+    3.  **Guide:** The "Task" (Preview of the detailed game mechanic).
+*   **UX:** The "I'm Ready" button is locked until all 3 tabs are visited.
 
-### Game System
-- **DEMO_LEVELS** array in `/src/app/classes/page.tsx` (20 levels across 4 units)
-- **viewState**: `'levels'` | `'intro'` | `'game'`
-- **Victory Modal** in `/src/components/learning/code-playground-game.tsx` with Replay/Next Mission buttons
-- XP/Star locking system: First 5 levels free, rest require admin unlock
+#### Phase 2: Logic Lab (The Mechanic)
+*   **UI:** Drag-and-Drop vacuum tube interface.
+*   **Logic:** Users drag "Data Fuel" (Values) into "Memory Slots" (Variables).
+*   **Validation:** Clicking "Execute" runs a mock compiler check.
+    *   *Error Handling:* Returns specific errors (e.g., "Type Error: Expected String, got Number").
 
-## Recent Changes (January 2026)
+#### Phase 3: Project (The Output)
+*   **UI:** A terminal simulation that prints the result of the logic and "saves" it to the user's profile.
 
-### Mobile Bento Grid Overhaul (Just Completed)
-Refactored all pages from vertical stacking to 2-column responsive grid:
+## 🚀 Immediate Next Steps (Task List for GPT-4o)
 
-1. **Settings** - Converted to iOS-style grouped cells with `SettingsGroup` and `SettingsCell` components
-2. **Learn/Profile** - Changed from `grid-cols-12` to `grid-cols-2 lg:grid-cols-12`
-3. **Classes** - Level tiles now `grid-cols-3 sm:grid-cols-4` on mobile
-4. All pages now scrollable on mobile (`overflow-y-auto lg:overflow-hidden`)
+Your goal is to implement **Class 02: The Math Engine (Basic Operators)** using the pattern established in Class 01.
 
-### Previous Fixes
-- ✅ Black screen fix (undefined currentLevel safety checks)
-- ✅ Victory Modal (manual Replay/Next navigation)
-- ✅ Removed auto-advance setTimeout
-- ✅ Blue stripe header removal
-- ✅ AppShell migration for all pages
+### Task 1: Update Mission Registry (`src/lib/mission-registry.ts`)
+You need to write the content for `py-01-02` (Math Operators).
+*   **ID:** `py-01-02`
+*   **Lesson Plan:**
+    *   *Concept:* Computers are super-fast calculators.
+    *   *Rules:* Operations `+`, `-`, `*`, `/`. Emphasize that `*` is multiplication (not `x`) and `/` is division.
+    *   *Guide:* "Fuel Calculation".
+*   **Logic Lab:**
+    *   *Challenge:* "Calculate Fuel for Launch".
+    *   *Items:* `10` (Fuel), `5` (Distance), `*` (Operator).
+    *   *Slots:* `fuel_tank`, `operator`, `distance`.
+    *   *Validation:* Ensure the user puts a number in `fuel`, `*` in operator, and number in `distance`.
 
-## Code Patterns
+### Task 2: Verify `MissionMasteryView` Scalability
+*   Ensure the `LessonContent` component works generically for any data passed from the registry (it should, but verify).
+*   Ensure the `LogicLabStage` can handle the new "Operator" type if you introduce it (currently it handles Strings/Integers).
 
-### Responsive Classes
-```tsx
-// Font scaling
-className="text-xs lg:text-sm"
-className="text-[9px] lg:text-[10px]"
+## ⚠️ Coding Guidelines (Strict)
+1.  **Zero-Scroll Policy:** The app uses `flex-1 overflow-hidden` layouts. Never add global scrollbars to the window. Scroll within containers only.
+2.  **Glassmorphism:** Use `bg-slate-900/50 backdrop-blur-md border-white/5` for panels.
+3.  **Type Safety:** No `any`. Define interfaces for new Registry content if needed.
+4.  **No "Under Construction":** If a mission exists in the UI, it must load real data.
 
-// Size scaling
-className="w-7 h-7 lg:w-8 lg:h-8"
-className="p-3 lg:p-4"
-className="gap-2 lg:gap-4"
+## 📂 Key Files
+*   `src/components/missions/mastery/mission-mastery-view.tsx` (The Engine)
+*   `src/lib/mission-registry.ts` (The Content / Database)
+*   `src/data/friendly-missions.ts` (The Map Coordinates / Visual Nodes)
 
-// Grid columns
-className="grid-cols-2 lg:grid-cols-12"
-className="col-span-1 lg:col-span-3"
-className="col-span-2 lg:col-span-8"
-```
-
-### GlassCard Component (used in Dashboard/Profile)
-```tsx
-function GlassCard({ children, className = "" }) {
-  return (
-    <motion.div
-      className={\`backdrop-blur-md bg-white/5 border border-white/10 rounded-2xl p-3 lg:p-4 \${className}\`}
-      initial={{ opacity: 0, y: 20 }}
-      animate={{ opacity: 1, y: 0 }}
-    >
-      {children}
-    </motion.div>
-  );
-}
-```
-
-### Tailwind v4 Gradient Syntax
-```tsx
-// ✅ Correct
-className="bg-linear-to-br from-indigo-500 to-purple-600"
-
-// ❌ Wrong (will trigger lint warning)
-className="bg-gradient-to-br from-indigo-500 to-purple-600"
-```
-
-## i18n System
-- Provider: `/src/providers/i18n-provider.tsx`
-- Hook: `const { t, locale, setLocale } = useI18n()`
-- Supported: English (en), Polish (pl), Vietnamese (vi)
-- Level content uses `TranslatedText` objects: `{ en: "...", pl: "...", vi: "..." }`
-
-## Convex Queries
-```tsx
-// User data
-const { user, isLoading } = useCurrentUser();
-const classes = useQuery(api.functions.getClasses, { language: locale });
-const leaderboard = useQuery(api.functions.getLeaderboard, { limit: 10 });
-const classProgress = useQuery(api.functions.getUserClassProgress, user?._id ? { userId: user._id } : 'skip');
-```
-
-## Known Lint Warnings (Pre-existing, Non-blocking)
-- Unused imports in classes/page.tsx (PatternMatchingGame, FloatingHUDHeader, etc.)
-- Math.random() in AnimatedBackground (impure function warning)
-- setState in useEffect warnings (cascading render warnings)
-
-## Deployment
-- **Platform**: Vercel (auto-deploys on push to main)
-- **Commands**: 
-  ```bash
-  git add . && git commit -m "message" && git push
-  ```
-
-## File Structure Reference
-```
-src/
-├── app/
-│   ├── learn/page.tsx          # Dashboard
-│   ├── profile/page.tsx        # Profile page
-│   ├── settings/page.tsx       # Settings (iOS-style)
-│   ├── classes/page.tsx        # Mission Hub + Game (3800+ lines)
-│   └── layout.tsx              # Root layout
-├── components/
-│   ├── layout/
-│   │   ├── app-shell.tsx       # Global wrapper
-│   │   └── sidebar-provider.tsx
-│   ├── learning/
-│   │   └── code-playground-game.tsx  # Game component
-│   └── ui/                     # shadcn/ui components
-├── hooks/
-│   └── use-current-user.ts
-├── providers/
-│   ├── convex-clerk-provider.tsx
-│   └── i18n-provider.tsx
-└── lib/
-    └── i18n.ts
-```
-
-## Design Rules
-
-### Button Standards
-- Use shadcn `<Button>` from `@/components/ui/button`
-- Wrap in `<motion.div>` for animations
-- NO custom `<button>` elements
-
-### Icon Standards  
-- Use Lucide React icons (Play, Zap, Trophy, Check, etc.)
-- Use `fi-rr-user-robot` for robot representations
-- **NO EMOJIS** - use icons instead
-
-### Color Palette
-- Primary: Indigo/Purple (`from-indigo-500 to-purple-600`)
-- Success: Emerald/Teal (`from-emerald-500 to-teal-500`)
-- Warning: Amber/Orange
-- Background: `bg-slate-900`, `bg-slate-950`
-- Glass: `bg-white/5 backdrop-blur-md border-white/10`
-
-## How to Continue
-
-1. **Read context first** - Use file reading to understand current state before editing
-2. **Use `lg:` breakpoint** - Mobile-first, desktop styles use `lg:` prefix
-3. **Tailwind v4 syntax** - Use `bg-linear-to-*` for gradients
-4. **Test changes** - Check for TypeScript errors after edits
-5. **Deploy** - Push to main branch for auto-deploy to Vercel
-
-## Common Tasks
-
-### Add a new page
-1. Create file in `/src/app/[route]/page.tsx`
-2. Wrap content in `<AppShell bgClass="bg-slate-950">`
-3. Use responsive grid: `grid-cols-2 lg:grid-cols-12`
-
-### Modify game levels
-- Edit `DEMO_LEVELS` array in `/src/app/classes/page.tsx` (starts around line 420)
-- Each level has: `id`, `title`, `description`, `grid`, `intro`, `xpReward`, `solution`
-
-### Fix mobile layout
-- Add `overflow-y-auto lg:overflow-hidden` to container
-- Use `col-span-1` or `col-span-2` for mobile columns
-- Scale fonts/sizes with `lg:` variants
-
----
-
-**Ready to continue development. Ask me what you'd like to build or fix!**
+## 💬 Handoff Note
+"The foundation is solid. The validation logic in the Logic Lab is now permissive (allows dragging anything anywhere) but strict on execution (throws errors). This provides the best learning feedback loop. Keep this pattern."

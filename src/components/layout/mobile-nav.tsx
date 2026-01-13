@@ -29,7 +29,7 @@ export function MobileNav() {
 
   const navItems = [
     { href: '/learn', icon: LayoutDashboard, label: t.nav.dashboard, show: true },
-    { href: '/classes', icon: Gamepad2, label: t.nav.game, show: true },
+    { href: '/game-hub', icon: Gamepad2, label: t.nav.game, show: true },
     { href: '/profile', icon: Trophy, label: t.nav.profile, show: true },
     { href: '/settings', icon: Settings, label: t.settings.title, show: true },
     { href: '/admin', icon: Settings, label: 'Admin', show: isAdmin },
@@ -38,7 +38,7 @@ export function MobileNav() {
   // Bottom navigation items (main 4)
   const bottomNavItems = [
     { href: '/learn', icon: Home, label: t.nav.dashboard },
-    { href: '/classes', icon: Gamepad2, label: t.nav.game },
+    { href: '/game-hub', icon: Gamepad2, label: t.nav.game },
     { href: '/profile', icon: Trophy, label: t.nav.profile },
     { href: '/settings', icon: Settings, label: t.settings.title },
   ];
@@ -51,23 +51,23 @@ export function MobileNav() {
       <header className="lg:hidden fixed top-0 left-0 right-0 h-16 bg-background/95 backdrop-blur-md border-b border-border z-40 px-4 flex items-center justify-between safe-area-top">
         {/* Logo */}
         <Link href="/learn" className="flex items-center gap-2">
-          <div className="w-9 h-9 rounded-xl bg-linear-to-br from-indigo-500 to-purple-600 flex items-center justify-center shadow-lg">
+          <div className="w-9 h-9 rounded-sm bg-linear-to-br from-indigo-500 to-purple-600 flex items-center justify-center shadow-lg">
             <SproutlyLogo className="w-5 h-5 text-white" />
           </div>
           <span className="text-xl font-bold text-foreground">Sproutly</span>
         </Link>
-
+        
         {/* Right side: User Info & Streak */}
         <div className="flex items-center gap-3">
           {/* User avatar/initials */}
           <Link href="/profile" className="flex items-center gap-2">
-            <div className="w-8 h-8 rounded-full bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center text-white font-semibold text-xs">
+            <div className="w-8 h-8 rounded-sm bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center text-white font-semibold text-xs">
               {userInitials}
             </div>
           </Link>
           
           {/* Streak badge */}
-          <div className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-full bg-orange-100 dark:bg-orange-900/30">
+          <div className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-sm bg-orange-100 dark:bg-orange-900/30">
             <Flame className="w-4 h-4 text-orange-500" />
             <span className="text-sm font-semibold text-orange-600 dark:text-orange-400">{streakDays}</span>
           </div>
@@ -86,7 +86,7 @@ export function MobileNav() {
                 key={item.href}
                 href={item.href}
                 className={`
-                  flex flex-col items-center justify-center gap-0.5 w-16 h-14 rounded-xl transition-all duration-200
+                  flex flex-col items-center justify-center gap-0.5 w-16 h-14 rounded-sm transition-all duration-200
                   ${active 
                     ? 'text-indigo-600 dark:text-indigo-400' 
                     : 'text-muted-foreground hover:text-foreground'
@@ -94,7 +94,7 @@ export function MobileNav() {
                 `}
               >
                 <div className={`
-                  w-10 h-10 flex items-center justify-center rounded-xl transition-all
+                  w-10 h-10 flex items-center justify-center rounded-sm transition-all
                   ${active ? 'bg-indigo-100 dark:bg-indigo-900/30' : ''}
                 `}>
                   <Icon className="w-5 h-5" strokeWidth={active ? 2.5 : 2} />

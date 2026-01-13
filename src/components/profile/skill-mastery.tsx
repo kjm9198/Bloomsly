@@ -12,70 +12,60 @@ interface SkillMasteryProps {
 }
 
 export function SkillMastery({ skills }: SkillMasteryProps) {
-  // Transform skills data for radar chart
-  const radarData = skills.map(skill => ({
-    subject: skill.name.split(' ').slice(0, 2).join(' '), // Shorten names for chart
-    fullName: skill.name,
-    A: skill.mastery * 20, // Convert 0-5 to 0-100 scale
+  // Transform skills data for radar chart AND short name for axis
+  const data = skills.map(skill => ({
+    subject: skill.name,
+    shortName: skill.name.split(' ').slice(0, 1).join(' '), // Shorten for display
+    A: Math.min(100, (skill.mastery / 5) * 100), // Convert 0-5 to 0-100 scale
     fullMark: 100,
   }));
 
   return (
-    <motion.div
-      initial={{ opacity: 0, scale: 0.9 }}
-      animate={{ opacity: 1, scale: 1 }}
-      transition={{ duration: 0.5 }}
-      className="h-full flex flex-col"
-    >
-      {/* Radar Chart */}
-      <div className="flex-1 min-h-[200px]">
+    <div className="w-full h-full flex flex-col bg-slate-900/30 rounded-2xl border border-white/5 p-3 backdrop-blur-md relative overflow-hidden group">
+      {/* Scanning Line Animation Effect */}
+      <div className="absolute top-0 left-0 w-full h-[2px] bg-purple-500/50 shadow-[0_0_15px_rgba(168,85,247,0.5)] animate-[scan_3s_ease-in-out_infinite] opacity-30 pointer-events-none" />
+      
+      <div className="flex items-center justify-between mb-2 shrink-0">
+        <h3 className="text-[10px] font-bold tracking-[0.2em] text-purple-400 uppercase flex items-center gap-2">
+          <span className="w-1.5 h-1.5 bg-purple-500 rounded-full animate-pulse shadow-[0_0_8px_#a855f7]" />
+          Neural Skill Matrix
+        </h3>
+        <span className="text-[9px] text-slate-500 font-mono tracking-widest hidden sm:inline-block">SYS.V2.4</span>
+      </div>
+
+      <div className="flex-1 min-h-0 w-full">
         <ResponsiveContainer width="100%" height="100%">
-          <RadarChart cx="50%" cy="50%" outerRadius="70%" data={radarData}>
-            <defs>
-              <linearGradient id="skillGradient" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stopColor="#8b5cf6" stopOpacity={0.8} />
-                <stop offset="100%" stopColor="#6366f1" stopOpacity={0.4} />
-              </linearGradient>
-            </defs>
-            <PolarGrid 
-              stroke="rgba(255,255,255,0.1)" 
-              gridType="polygon"
-            />
+          <RadarChart cx="50%" cy="50%" outerRadius="65%" data={data}>
+            <PolarGrid stroke="#334155" strokeDasharray="3 3" />
             <PolarAngleAxis 
-              dataKey="subject" 
-              tick={{ fill: '#94a3b8', fontSize: 10, fontWeight: 500 }}
-              tickLine={false}
-            />
-            <PolarRadiusAxis 
-              angle={90} 
-              domain={[0, 100]} 
-              tick={false}
-              axisLine={false}
+              dataKey="shortName" 
+              tick={{ fill: '#94a3b8', fontSize: 10, fontWeight: 700, fontFamily: 'monospace', letterSpacing: '0.05em' }} 
+              dy={3}
             />
             <Radar
-              name="Mastery"
+              name="Skills"
               dataKey="A"
               stroke="#8b5cf6"
-              fill="url(#skillGradient)"
               strokeWidth={2}
+              fill="#8b5cf6"
+              fillOpacity={0.3}
+            />
+            {/* Ghost Radar for glitch effect */}
+            <Radar
+              name="Ghost"
+              dataKey="A"
+              stroke="#8b5cf6"
+              strokeWidth={1}
+              fill="transparent"
+              fillOpacity={0}
+              style={{ transform: 'scale(1.02)', opacity: 0.3 }}
             />
           </RadarChart>
         </ResponsiveContainer>
       </div>
 
-      {/* Legend */}
-      <div className="grid grid-cols-2 gap-2 mt-2">
-        {skills.slice(0, 4).map((skill, i) => (
-          <div key={i} className="flex items-center gap-2 text-[10px]">
-            <div 
-              className="w-2 h-2 rounded-full" 
-              style={{ backgroundColor: skill.mastery >= 3 ? '#8b5cf6' : '#475569' }}
-            />
-            <span className="text-slate-400 truncate">{skill.name.split(' ')[0]}</span>
-            <span className="text-white font-semibold ml-auto">{skill.mastery}/5</span>
-          </div>
-        ))}
-      </div>
-    </motion.div>
+      <div className="absolute inset-0 bg-[linear-gradient(rgba(255,255,255,0.02)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,0.02)_1px,transparent_1px)] bg-size-[40px_40px] pointer-events-none" />
+    </div>
   );
 }
+

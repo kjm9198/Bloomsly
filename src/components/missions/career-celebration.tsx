@@ -93,7 +93,7 @@ export function CareerCelebration({ isOpen, onClose, track, aiExplanation }: Car
                 transition={{ delay: 0.4 }}
                 className="relative z-10 text-3xl font-bold text-white mb-2 tracking-tight"
             >
-                {t.career.unlock}
+                {t.missions.career.unlock}
             </motion.h2>
 
             <motion.div 
@@ -105,7 +105,7 @@ export function CareerCelebration({ isOpen, onClose, track, aiExplanation }: Car
                     track === 'python' ? "bg-indigo-500/10 border-indigo-500/30 text-indigo-300" : "bg-emerald-500/10 border-emerald-500/30 text-emerald-300"
                 )}
             >
-                {track === 'python' ? t.career.pythonBadge : t.career.sqlBadge}
+                {track === 'python' ? t.missions.career.pythonBadge : t.missions.career.sqlBadge}
             </motion.div>
 
             {/* AI Explanation Content */}
@@ -135,7 +135,7 @@ export function CareerCelebration({ isOpen, onClose, track, aiExplanation }: Car
                     track === 'python' ? "bg-indigo-600 hover:bg-indigo-500" : "bg-emerald-600 hover:bg-emerald-500"
                 )}
             >
-                {t.career.continue}
+                {t.missions.career.continue}
             </motion.button>
         </motion.div>
       </motion.div>

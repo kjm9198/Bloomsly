@@ -104,7 +104,7 @@ export function GameDemo() {
             duration: 2,
             repeat: Infinity
           }}
-          className="w-20 h-20 rounded-full bg-white/10 backdrop-blur-xl border border-white/20 flex items-center justify-center mb-6"
+          className="w-20 h-20 rounded-sm bg-white/10 backdrop-blur-xl border border-white/20 flex items-center justify-center mb-6"
         >
           <Play className="w-10 h-10 text-white ml-1" fill="white" />
         </motion.div>
@@ -116,7 +116,7 @@ export function GameDemo() {
       <div className="relative">
         {/* Grid Container with Circuit Background */}
         <div
-          className="relative grid gap-0 bg-slate-950 border-2 border-indigo-900/50 rounded-2xl shadow-2xl shadow-indigo-500/20 overflow-hidden"
+          className="relative grid gap-0 bg-slate-950 border-2 border-indigo-900/50 rounded-sm shadow-2xl shadow-indigo-500/20 overflow-hidden"
           style={{
             gridTemplateColumns: `repeat(${GRID_SIZE}, ${CELL_SIZE}px)`,
             width: GRID_SIZE * CELL_SIZE,
@@ -176,7 +176,7 @@ export function GameDemo() {
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.5 }}
-          className="absolute -bottom-16 left-0 right-0 bg-slate-900/80 backdrop-blur-xl border border-white/10 rounded-xl p-4"
+          className="absolute -bottom-16 left-0 right-0 bg-slate-900/80 backdrop-blur-xl border border-white/10 rounded-sm p-4"
         >
           <pre className="text-emerald-400 font-mono text-xs">
             <code>

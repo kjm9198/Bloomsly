@@ -17,7 +17,7 @@ export function TopNavbar() {
         {/* Right: Actions */}
         <div className="flex items-center gap-4">
           {/* Search Bar */}
-          <div className="hidden lg:flex items-center gap-2 px-4 py-2 bg-muted rounded-lg border border-border">
+          <div className="hidden lg:flex items-center gap-2 px-4 py-2 bg-muted rounded-sm border border-border">
             <span className="text-muted-foreground">🔍</span>
             <input
               type="text"
@@ -31,7 +31,7 @@ export function TopNavbar() {
           <IconButton icon="⚙️" variant="ghost" />
 
           {/* User Avatar */}
-          <div className="flex h-10 w-10 items-center justify-center rounded-full bg-linear-to-br from-blue-500 to-purple-600 text-white font-bold text-sm cursor-pointer hover:opacity-90 transition-opacity duration-200">
+          <div className="flex h-10 w-10 items-center justify-center rounded-sm bg-linear-to-br from-blue-500 to-purple-600 text-white font-bold text-sm cursor-pointer hover:opacity-90 transition-opacity duration-200">
             AJ
           </div>
         </div>

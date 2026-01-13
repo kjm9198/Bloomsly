@@ -228,7 +228,7 @@ function ClassNode({
   }
 
   return (
-    <Link href={`/classes/${classData._id}`}>
+    <Link href={`/game-hub/${classData._id}`}>
       <motion.div
         whileHover={{ scale: 1.05, y: -4 }}
         whileTap={{ scale: 0.98 }}
