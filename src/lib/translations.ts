@@ -54,6 +54,23 @@ export const translations = {
          sqlBadge: "Data Detective"
       }
     },
+    auth: {
+      back: "Back",
+      backToHome: "Back to Home",
+      welcome: "Welcome Back",
+      agent: "Agent",
+      subtitle: "Your neural path awaits. Sign in to continue your mission and unlock the next levels.",
+      features: {
+        levels: "80+ Levels",
+        levelsDesc: "Python, SQL, Data Engineering",
+        feedback: "Instant Feedback",
+        feedbackDesc: "Real-time Code Verification",
+        progress: "Your Progress",
+        progressDesc: "Securely Saved in Cloud"
+      },
+      signIn: "Sign In",
+      secure: "Secure Auth"
+    }
   },
   pl: {
     headline: {
@@ -106,7 +123,25 @@ export const translations = {
          continue: "Kontynuuj Misję",
          pythonBadge: "Rakietowy Architekt",
          sqlBadge: "Detektyw Danych"
-      }    },
+      }
+    },
+    auth: {
+      back: "Powrót",
+      backToHome: "Powrót do strony głównej",
+      welcome: "Witaj z Powrotem",
+      agent: "Agent",
+      subtitle: "Twoja neuralna ścieżka czeka. Zaloguj się, aby kontynuować misję i odblokować kolejne poziomy.",
+      features: {
+        levels: "80+ Poziomów",
+        levelsDesc: "Python, SQL, Data Engineering",
+        feedback: "Natychmiastowy Feedback",
+        feedbackDesc: "Sprawdzanie kodu w czasie rzeczywistym",
+        progress: "Twoje Postępy",
+        progressDesc: "Zapisane bezpiecznie w chmurze"
+      },
+      signIn: "Zaloguj się",
+      secure: "Bezpieczna Autoryzacja"
+    }
   },
   vi: {
     headline: {
@@ -146,12 +181,14 @@ export const translations = {
         completed: "Hoàn thành",
         briefing: "Chỉ đạo",
         logicMap: "Bản đồ Logic",
-        liveOutput: "Kết quả trực tiếp",      },
+        liveOutput: "Kết quả trực tiếp",
+      },
       blockRunner: {
         variables: "Hộp Dữ Liệu",
         loops: "Máy Lặp Lại",
         sqlSelect: "Kính Hiển Vi",
-        sqlInsert: "Thêm vào Kho"      },
+        sqlInsert: "Thêm vào Kho"
+      },
       career: {
          unlock: "Mở Khóa Sự Nghiệp!",
          continue: "Tiếp Tục Nhiệm Vụ",
@@ -159,5 +196,22 @@ export const translations = {
          sqlBadge: "Thám Tử Dữ Liệu"
       }
     },
+    auth: {
+      back: "Quay Lại",
+      backToHome: "Quay lại trang chủ",
+      welcome: "Chào mừng Trở lại",
+      agent: "Đặc vụ",
+      subtitle: "Con đường thần kinh của bạn đang chờ. Đăng nhập để tiếp tục nhiệm vụ và mở khóa cấp độ tiếp theo.",
+      features: {
+        levels: "80+ Cấp độ",
+        levelsDesc: "Python, SQL, Kỹ thuật Dữ liệu",
+        feedback: "Phản hồi Tức thì",
+        feedbackDesc: "Kiểm tra mã trong thời gian thực",
+        progress: "Tiến độ của Bạn",
+        progressDesc: "Lưu trữ an toàn trên đám mây"
+      },
+      signIn: "Đăng nhập",
+      secure: "Xác thực An toàn"
+    }
   },
 };

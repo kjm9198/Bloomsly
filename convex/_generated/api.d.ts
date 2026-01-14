@@ -8,9 +8,11 @@
  * @module
  */
 
+import type * as admin from "../admin.js";
 import type * as adminSetup from "../adminSetup.js";
 import type * as auth from "../auth.js";
 import type * as functions from "../functions.js";
+import type * as game from "../game.js";
 import type * as http from "../http.js";
 import type * as internal_ from "../internal.js";
 import type * as seedContent from "../seedContent.js";
@@ -25,9 +27,11 @@ import type {
 } from "convex/server";
 
 declare const fullApi: ApiFromModules<{
+  admin: typeof admin;
   adminSetup: typeof adminSetup;
   auth: typeof auth;
   functions: typeof functions;
+  game: typeof game;
   http: typeof http;
   internal: typeof internal_;
   seedContent: typeof seedContent;

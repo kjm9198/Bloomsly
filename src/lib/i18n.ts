@@ -47,6 +47,25 @@ export interface Translations {
     learningTrack: string;
     interfaceLanguage: string;
   };
+
+  // Auth
+  auth: {
+    back: string;
+    backToHome: string;
+    welcome: string;
+    agent: string;
+    subtitle: string;
+    features: {
+      levels: string;
+      levelsDesc: string;
+      feedback: string;
+      feedbackDesc: string;
+      progress: string;
+      progressDesc: string;
+    };
+    signIn: string;
+    secure: string;
+  };
   
   // Dashboard/Learn page
   dashboard: {
@@ -457,6 +476,23 @@ export const en: Translations = {
     learningTrack: 'Learning Track',
     interfaceLanguage: 'Language',
   },
+  auth: {
+    back: "Back",
+    backToHome: "Back to Home",
+    welcome: "Welcome Back",
+    agent: "Agent",
+    subtitle: "Your neural path awaits. Sign in to continue your mission and unlock the next levels.",
+    features: {
+      levels: "80+ Levels",
+      levelsDesc: "Python, SQL, Data Engineering",
+      feedback: "Instant Feedback",
+      feedbackDesc: "Real-time Code Verification",
+      progress: "Your Progress",
+      progressDesc: "Securely Saved in Cloud"
+    },
+    signIn: "Sign In",
+    secure: "Secure Auth"
+  },
   dashboard: {
     title: 'Learn',
     subtitle: 'Continue your learning journey',
@@ -836,6 +872,23 @@ export const vi: Translations = {
     learningTrack: 'Lộ trình học',
     interfaceLanguage: 'Ngôn ngữ',
   },
+  auth: {
+    back: "Quay Lại",
+    backToHome: "Quay lại trang chủ",
+    welcome: "Chào mừng Trở lại",
+    agent: "Đặc vụ",
+    subtitle: "Con đường thần kinh của bạn đang chờ. Đăng nhập để tiếp tục nhiệm vụ và mở khóa cấp độ tiếp theo.",
+    features: {
+      levels: "80+ Cấp độ",
+      levelsDesc: "Python, SQL, Kỹ thuật Dữ liệu",
+      feedback: "Phản hồi Tức thì",
+      feedbackDesc: "Kiểm tra mã trong thời gian thực",
+      progress: "Tiến độ của Bạn",
+      progressDesc: "Lưu trữ an toàn trên đám mây"
+    },
+    signIn: "Đăng nhập",
+    secure: "Xác thực An toàn"
+  },
   dashboard: {
     title: 'Học',
     subtitle: 'Tiếp tục hành trình học tập của bạn',
@@ -1214,6 +1267,23 @@ export const pl: Translations = {
     signOut: 'Wyloguj się',
     learningTrack: 'Ścieżka nauki',
     interfaceLanguage: 'Język',
+  },
+  auth: {
+    back: "Powrót",
+    backToHome: "Powrót do strony głównej",
+    welcome: "Witaj z Powrotem",
+    agent: "Agent",
+    subtitle: "Twoja neuralna ścieżka czeka. Zaloguj się, aby kontynuować misję i odblokować kolejne poziomy.",
+    features: {
+      levels: "80+ Poziomów",
+      levelsDesc: "Python, SQL, Data Engineering",
+      feedback: "Natychmiastowy Feedback",
+      feedbackDesc: "Sprawdzanie kodu w czasie rzeczywistym",
+      progress: "Twoje Postępy",
+      progressDesc: "Zapisane bezpiecznie w chmurze"
+    },
+    signIn: "Zaloguj się",
+    secure: "Bezpieczna Autoryzacja"
   },
   dashboard: {
     title: 'Nauka',

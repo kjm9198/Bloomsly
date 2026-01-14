@@ -66,6 +66,12 @@ export default defineSchema({
     }),
     
     achievements: v.array(v.string()),
+
+    // Game System Integrity (Lives & Cooldowns)
+    gameState: v.optional(v.object({
+      lives: v.number(),              // 0-3
+      cooldownExpiresAt: v.optional(v.number()), // Unix timestamp
+    })),
     
     // DEPRECATED: Dojo classes (hidden, kept for future use)
     dojoClasses: v.array(v.id("dojoClasses")),
