@@ -153,6 +153,18 @@ export const updateInterfaceLanguage = mutation({
   },
 });
 
+// Upgrade current user to admin (use carefully!)
+export const upgradeToAdmin = mutation({
+  args: {},
+  async handler(ctx) {
+    const user = await getCurrentAuthUser(ctx);
+    await ctx.db.patch(user._id, {
+      role: "admin",
+    });
+    return { success: true, message: "User upgraded to admin" };
+  },
+});
+
 // ============================================
 // Levels Queries
 // ============================================
