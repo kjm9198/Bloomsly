@@ -17,12 +17,12 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Sproutly - Master CS & IT Skills",
+  title: "Sproutsly - Master CS & IT Skills",
   description:
     "Web-based learning platform for Computer Science and IT skills with AI-powered exercises and progressive learning paths.",
   keywords:
     "coding, programming, computer science, IT skills, interactive lessons, learn to code",
-  authors: [{ name: "Sproutly Team" }],
+  authors: [{ name: "Koda Team" }],
 };
 
 export default function RootLayout({

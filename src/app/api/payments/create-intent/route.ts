@@ -51,13 +51,13 @@ export async function POST(request: NextRequest) {
         customer_name: customerName,
         customer_email: customerEmail,
         product_name: productName,
-        platform: 'sproutly',
+        platform: 'sproutsly',
         tax_year: new Date().getFullYear().toString(),
         ...metadata,
       },
       receipt_email: customerEmail,
-      description: `Sproutly - ${productName}`,
-      statement_descriptor_suffix: 'SPROUTLY',
+      description: `Sproutsly - ${productName}`,
+      statement_descriptor_suffix: 'SPROUTSLY',
     });
 
     return NextResponse.json({

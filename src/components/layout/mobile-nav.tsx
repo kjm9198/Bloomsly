@@ -54,7 +54,7 @@ export function MobileNav() {
           <div className="w-9 h-9 rounded-sm bg-linear-to-br from-indigo-500 to-purple-600 flex items-center justify-center shadow-lg">
             <SproutlyLogo className="w-5 h-5 text-white" />
           </div>
-          <span className="text-xl font-bold text-foreground">Sproutly</span>
+          <span className="text-xl font-bold text-foreground">Sproutsly</span>
         </Link>
         
         {/* Right side: User Info & Streak */}

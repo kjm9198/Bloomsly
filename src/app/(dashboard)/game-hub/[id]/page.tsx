@@ -56,7 +56,7 @@ const UNIT_TITLES = [
 
 // Theme configuration for Sproutly (single CS track)
 const config = {
-  name: 'Sproutly',
+  name: 'Sproutsly',
   gradient: 'from-emerald-600 to-teal-500',
   accent: 'text-emerald-400',
   accentBg: 'bg-emerald-500',

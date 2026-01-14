@@ -26,7 +26,7 @@ export default function SubscribePage() {
 
   // Contact info - update these with your real details!
   const phoneNumber = "+48 123 456 789"; // Your phone number
-  const facebookUrl = "https://facebook.com/sproutly"; // Your Facebook page
+  const facebookUrl = "https://facebook.com/sproutsly"; // Your Facebook page
 
   if (userLoading) {
     return (

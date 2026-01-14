@@ -59,11 +59,10 @@ export function MissionMasteryView({ mission, onBack, onComplete }: MissionMaste
   const handleStageComplete = (currentStage: MasteryStage, data?: any) => {
     if (data) setLogicState(prev => ({ ...prev, ...data }));
     
-    setIsScanning(true);
-    setTimeout(() => {
-      if (currentStage === "discovery") setStage("logic");
-      if (currentStage === "logic") setStage("project");
-      if (currentStage === "project") {
+    // Immediate transition without scanner
+    if (currentStage === "discovery") setStage("logic");
+    if (currentStage === "logic") setStage("project");
+    if (currentStage === "project") {
         // Clear progress so next playthrough is fresh
         localStorage.removeItem(progressKey);
 
@@ -76,9 +75,7 @@ export function MissionMasteryView({ mission, onBack, onComplete }: MissionMaste
             });
         }
         onComplete();
-      }
-      setIsScanning(false);
-    }, 1500); // Scan duration
+    }
   };
 
   const handleReset = () => {
@@ -149,31 +146,7 @@ export function MissionMasteryView({ mission, onBack, onComplete }: MissionMaste
 
             {/* Content Container - SQUARED & PADDED */}
             <div className="flex-1 rounded-none overflow-hidden shadow-2xl bg-slate-900/40 backdrop-blur-xl border border-white/10 relative transition-all flex flex-col">
-                 {/* Scanner Overlay */}
-                 <AnimatePresence>
-                    {isScanning && (
-                    <motion.div 
-                        initial={{ opacity: 0 }}
-                        animate={{ opacity: 1 }}
-                        exit={{ opacity: 0 }}
-                        className="absolute inset-0 z-50 bg-slate-950 flex flex-col items-center justify-center cursor-wait backdrop-blur-xl"
-                    >
-                         <motion.div 
-                            initial={{ height: "0%" }}
-                            animate={{ height: "100%" }}
-                            transition={{ duration: 1.2, ease: "easeInOut" }}
-                            className="w-full absolute top-0 bg-indigo-500/10 border-b border-indigo-500/50 shadow-[0_0_50px_rgba(99,102,241,0.5)]"
-                         />
-                        <div className="relative z-10 flex flex-col items-center gap-4">
-                            <Scan className="w-16 h-16 text-indigo-400 animate-pulse" />
-                            <div className="text-indigo-400 font-mono text-sm uppercase tracking-[0.2em] animate-pulse">
-                                System Integrating...
-                            </div>
-                        </div>
-                    </motion.div>
-                    )}
-                 </AnimatePresence>
-
+                 
                  <main className="flex-1 relative overflow-y-auto">
                     <AnimatePresence mode="wait">
                     {stage === "discovery" && (

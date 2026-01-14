@@ -67,7 +67,7 @@ export default function SignInPage() {
 
         {/* Footer */}
         <div className="text-[10px] font-mono text-slate-600 uppercase tracking-widest">
-          © 2026 Sproutly // Secure_Auth_v2
+          © 2026 Sproutsly // Secure_Auth_v2
         </div>
       </div>
 

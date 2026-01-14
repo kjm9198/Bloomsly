@@ -1,51 +1,76 @@
 @import "tailwindcss";
-@import "tw-animate-css";
+@plugin "daisyui";
 
 @custom-variant dark (&:is(.dark *));
 
 :root {
-  /* Sproutly Dark - Permanent */
+  /* Sproutly 2026 - Nature Distilled / Matte Dark */
   color-scheme: dark;
-  --background: #020617;
-  --foreground: #f1f5f9;
-  --card: #0f172a;
-  --card-foreground: #f1f5f9;
-  --popover: #1e293b;
-  --popover-foreground: #f1f5f9;
-  --primary: #818cf8;
-  --primary-foreground: #1e1b4b;
-  --secondary: #334155;
-  --secondary-foreground: #f1f5f9;
-  --muted: #334155;
-  --muted-foreground: #94a3b8;
-  --accent: #3730a3;
-  --accent-foreground: #e0e7ff;
-  --destructive: #f87171;
-  --destructive-foreground: #ffffff;
-  --border: #1e293b;
-  --input: #1e293b;
-  --ring: #818cf8;
+  
+  /* Backgrounds: Matte Dark Grays (No Pure Colors) */
+  --background: #1C1C1E; /* Apple-style dark gray */
+  --foreground: #E5E5EA; /* Soft white */
+  
+  /* Cards: Slightly lighter matte */
+  --card: #2C2C2E;
+  --card-foreground: #E5E5EA;
+  
+  --popover: #2C2C2E;
+  --popover-foreground: #E5E5EA;
+  
+  /* Primary: Muted/Nature Indigo */
+  --primary: #6366F1; /* Indigo-500 */
+  --primary-foreground: #FFFFFF;
+  
+  --secondary: #3A3A3C;
+  --secondary-foreground: #E5E5EA;
+  
+  --muted: #3A3A3C;
+  --muted-foreground: #AEAEB2;
+  
+  --accent: #48484A;
+  --accent-foreground: #FFFFFF;
+  
+  --destructive: #FF453A;
+  --destructive-foreground: #FFFFFF;
+
+  --border: #3A3A3C;
+  --input: #3A3A3C;
+  --ring: #6366F1;
+  
   --radius: 0.75rem;
-  
-  /* Sidebar - Dark Void */
-  --sidebar: #0f172a;
-  --sidebar-foreground: #f1f5f9;
-  --sidebar-border: #1e293b;
-  --sidebar-primary: #818cf8;
-  --sidebar-primary-foreground: #ffffff;
-  --sidebar-accent: #1e293b;
-  --sidebar-accent-foreground: #f1f5f9;
-  --sidebar-ring: #818cf8;
-  
+
+  /* Sidebar - Sproutly 2026 Matte */
+  --sidebar: #1C1C1E;
+  --sidebar-foreground: #E5E5EA;
+  --sidebar-border: #3A3A3C;
+  --sidebar-primary: #6366F1;
+  --sidebar-primary-foreground: #FFFFFF;
+  --sidebar-accent: #2C2C2E;
+  --sidebar-accent-foreground: #FFFFFF;
+  --sidebar-ring: #6366F1;
+
   /* Charts */
-  --chart-1: #6366f1;
-  --chart-2: #10b981;
-  --chart-3: #f59e0b;
-  --chart-4: #ec4899;
-  --chart-5: #8b5cf6;
+  --chart-1: #6366F1;
+  --chart-2: #10B981;
+  --chart-3: #F59E0B;
+  --chart-4: #EC4899;
+  --chart-5: #8B5CF6;
   
-  /* Space / Custom Colors */
-  --space-900: #0f172a; 
+  /* SF Pro / System Fonts override */
+  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol";
+}
+
+@theme {
+  --font-sans: var(--font-sans);
+}
+
+/* Base Styles for 2026 Minimalist Feel */
+@layer base {
+  body {
+    @apply bg-background text-foreground antialiased;
+    font-feature-settings: "ss01", "ss02", "cv01", "cv02";
+  }
 }
 
 @theme inline {

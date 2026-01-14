@@ -662,7 +662,7 @@ export const en: Translations = {
     tryAgainLater: 'Please try again later',
   },
   subscribe: {
-    pro: 'Sproutly Pro',
+    pro: 'Sproutsly Pro',
     unlockPotential: 'Unlock Your Full Potential',
     unlimitedAccess: 'Get unlimited access to all courses, challenges, and new content.',
     allCourses: 'All Courses',
@@ -1041,7 +1041,7 @@ export const vi: Translations = {
     tryAgainLater: 'Vui lòng thử lại sau',
   },
   subscribe: {
-    pro: 'Sproutly Pro',
+    pro: 'Sproutsly Pro',
     unlockPotential: 'Mở Khóa Tiềm Năng Của Bạn',
     unlimitedAccess: 'Truy cập không giới hạn tất cả khóa học, thử thách và nội dung mới.',
     allCourses: 'Tất Cả Khóa Học',
@@ -1420,7 +1420,7 @@ export const pl: Translations = {
     tryAgainLater: 'Spróbuj ponownie później',
   },
   subscribe: {
-    pro: 'Sproutly Pro',
+    pro: 'Sproutsly Pro',
     unlockPotential: 'Odblokuj Swój Pełny Potencjał',
     unlimitedAccess: 'Uzyskaj nieograniczony dostęp do wszystkich kursów, wyzwań i nowych treści.',
     allCourses: 'Wszystkie Kursy',

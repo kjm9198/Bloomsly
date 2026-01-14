@@ -128,6 +128,7 @@ interface CodePlaygroundGameProps {
   xpReward: number;
   language: "en" | "vi" | "pl";
   characterSprite?: "robot" | "astronaut" | "wizard" | "explorer";
+  isEmbedded?: boolean;
   theme?: "forest" | "space" | "dungeon" | "ocean" | "galaxy" | "crystal";
   levelNumber?: number;
   unitName?: string;
@@ -305,6 +306,7 @@ export function CodePlaygroundGame({
   onNextLevel,
   onReplay,
   onBack,
+  isEmbedded = false
 }: CodePlaygroundGameProps) {
   const [currentStep, setCurrentStep] = useState(0);
   const [code, setCode] = useState(steps[0]?.starterCode || "# Write your code here!\n");
@@ -594,7 +596,7 @@ export function CodePlaygroundGame({
       } else if (trimmedLine.includes("turn_right()")) {
         turnRight();
         states.push({ ...currentState, collected: [...currentState.collected] });
-      } else if (trimmedLine.includes("pick_up()")) {
+      } else if (trimmedLine.includes("pick_up()") || trimmedLine.includes("collect()")) {
         pickUp();
         states.push({ ...currentState, collected: [...currentState.collected] });
       } else if (trimmedLine.includes("print(")) {
@@ -951,6 +953,7 @@ export function CodePlaygroundGame({
       </AnimatePresence>
 
       {/* Consolidated Header - Glassmorphism Mission HUD (No Blue Stripe) */}
+      {!isEmbedded && (
       <header className="shrink-0 bg-slate-900/90 backdrop-blur-xl border-b border-white/10">
         <div className="flex items-center justify-between px-4 sm:px-6 py-3 sm:py-4">
           {/* Left: Back Button + Bot Icon + Level Info */}
@@ -1043,6 +1046,7 @@ export function CodePlaygroundGame({
           )}
         </AnimatePresence>
       </header>
+      )}
 
       {/* Main Content - True Full-Screen Layout */}
       <div className="flex-1 grid grid-cols-1 lg:grid-cols-2 gap-0 min-h-0 overflow-hidden">

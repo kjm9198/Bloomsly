@@ -16,7 +16,7 @@ export default function GhostSidebar() {
         className="fixed left-0 top-0 bottom-0 w-64 z-[70] bg-slate-950/80 backdrop-blur-2xl border-r border-white/10 p-6 flex flex-col shadow-[20px_0_50px_rgba(0,0,0,0.5)]"
       >
         <div className="mb-10 px-2">
-          <h2 className="text-xl font-black tracking-tighter text-white italic">SPROUTLY</h2>
+          <h2 className="text-xl font-black tracking-tighter text-white italic">SPROUTSLY</h2>
         </div>
 
         <nav className="flex-1 space-y-4">

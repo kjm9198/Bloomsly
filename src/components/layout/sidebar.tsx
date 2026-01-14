@@ -89,7 +89,7 @@ export default function Sidebar() {
       >
         {/* Brand & Pin Toggle */}
         <div className="flex items-center justify-between h-20 px-6 border-b border-white/5 shrink-0">
-           <h2 className="text-xl font-black italic tracking-tighter text-white">SPROUTLY</h2>
+           <h2 className="text-xl font-black italic tracking-tighter text-white">SPROUTSLY</h2>
           
            <button 
                 onClick={() => setIsPinned(!isPinned)}

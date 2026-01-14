@@ -136,7 +136,7 @@ export default function SignUpPage() {
 
         {/* Footer */}
         <div className="text-[10px] font-mono text-slate-600 uppercase tracking-widest text-right">
-          © 2026 Sproutly // New_Agent_Protocol
+          © 2026 Sproutsly // New_Agent_Protocol
         </div>
       </div>
     </div>

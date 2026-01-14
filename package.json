@@ -1,5 +1,5 @@
 {
-  "name": "sproutly",
+  "name": "sproutsly",
   "version": "0.1.0",
   "private": true,
   "scripts": {
@@ -46,6 +46,7 @@
     "@types/react-dom": "^19",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
+    "daisyui": "^5.5.14",
     "eslint": "^9",
     "eslint-config-next": "16.0.8",
     "tailwind-merge": "^3.4.0",

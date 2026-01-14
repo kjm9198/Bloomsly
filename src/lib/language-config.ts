@@ -53,5 +53,5 @@ export const PLATFORM_THEME = {
   accent: 'from-green-500 to-teal-600',
   primaryColor: 'emerald',
   icon: '🌱',
-  name: 'Sproutly',
+  name: 'Sproutsly',
 };

@@ -24,7 +24,7 @@ export default function GlitchBrandLogo() {
     }),
   };
 
-  const text = "SPROUTLY".split("");
+  const text = "SPROUTSLY".split("");
 
   return (
     <motion.div
