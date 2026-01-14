@@ -7,7 +7,7 @@ import { motion } from 'framer-motion';
 import { Terminal, Zap, Shield, ArrowLeft } from 'lucide-react';
 import { useI18n } from '@/providers/i18n-provider';
 import { LANGUAGES } from '@/lib/language-config';
-import { Locale } from '@/lib/translations';
+import { Locale } from '@/lib/i18n';
 
 export default function SignInPage() {
   const { t, locale, setLocale } = useI18n();
