@@ -53,6 +53,17 @@ export function I18nProvider({ children, defaultLocale }: I18nProviderProps) {
     localStorage.setItem('preferredLocale', locale);
   }, [locale]);
 
+  // Auto-detect browser language on first load if no saved preference
+  useEffect(() => {
+    const saved = localStorage.getItem('preferredLocale') as Locale | null;
+    if (!saved && typeof navigator !== 'undefined') {
+      const browserLang = navigator.language.split('-')[0] as Locale;
+      if (['en', 'vi', 'pl'].includes(browserLang)) {
+        setLocaleState(browserLang);
+      }
+    }
+  }, []);
+
   const setLocale = (newLocale: Locale) => {
     setLocaleState(newLocale);
   };

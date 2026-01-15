@@ -5,6 +5,7 @@ import "./globals.css";
 import { ConvexClientProvider } from "@/providers/convex-clerk-provider";
 import { ThemeProvider } from "next-themes";
 import { I18nProvider } from "@/providers/i18n-provider";
+import { LocaleSwitcher } from "@/components/ui/LocaleSwitcher";
 import { ProactiveSproutE } from "@/components/game/ProactiveSproutE";
 
 const inter = Inter({
@@ -52,6 +53,9 @@ export default function RootLayout({
             <I18nProvider>
               {children}
               <ProactiveSproutE />
+              <div className="fixed top-5 right-5 z-[120]">
+                <LocaleSwitcher />
+              </div>
             </I18nProvider>
           </ConvexClientProvider>
         </ThemeProvider>

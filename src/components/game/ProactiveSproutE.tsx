@@ -5,19 +5,46 @@ import { motion, AnimatePresence } from "framer-motion";
 import { SproutEIcon } from "./SproutEIcon";
 import { X, Sparkles } from "lucide-react";
 import { usePathname, useRouter } from "next/navigation";
+import { useI18n } from "@/providers/i18n-provider";
 
-const ENCOURAGEMENTS = [
-  "Cadet, the Neural Link is stable. Shall we start a mission?",
-  "I've calculated a 98% success rate if you practice Loops today!",
-  "XP levels in Sector B are currently peaking. Ready to farm?",
-  "System idle... My circuits are getting bored. Let's code!",
-  "Did you know? Pro users complete missions 40% faster. Just saying!",
-];
+const ENCOURAGEMENTS: Record<"en" | "pl" | "vi", string[]> = {
+  en: [
+    "Cadet, the Neural Link is stable. Shall we start a mission?",
+    "I've calculated a 98% success rate if you practice Loops today!",
+    "XP levels in Sector B are currently peaking. Ready to farm?",
+    "System idle... My circuits are getting bored. Let's code!",
+    "Did you know? Pro users complete missions 40% faster. Just saying!",
+  ],
+  pl: [
+    "Kadecie, łącze neuralne stabilne. Zaczynamy misję?",
+    "Obliczyłem 98% skuteczności, jeśli dziś poćwiczysz pętle!",
+    "Poziomy XP w Sektorze B są teraz najwyższe. Farma?",
+    "System bezczynny... Moje obwody się nudzą. Kodujmy!",
+    "Ciekawostka: Użytkownicy PRO kończą misje 40% szybciej.",
+  ],
+  vi: [
+    "Cadet, liên kết neural ổn định. Bắt đầu nhiệm vụ chứ?",
+    "Tôi tính ra 98% thành công nếu bạn luyện vòng lặp hôm nay!",
+    "XP ở Khu B đang cao. Sẵn sàng farm?",
+    "Hệ thống đang rảnh... Mạch của tôi đang chán. Hãy code!",
+    "Bạn biết không? PRO hoàn thành nhiệm vụ nhanh hơn 40%.",
+  ],
+};
 
-const DASHBOARD_NUDGES = [
-  "Command Center standing by. Launch a mission from the Game Hub.",
-  "You have momentum. Run one mission to keep your streak alive.",
-];
+const DASHBOARD_NUDGES: Record<"en" | "pl" | "vi", string[]> = {
+  en: [
+    "Command Center standing by. Launch a mission from the Game Hub.",
+    "You have momentum. Run one mission to keep your streak alive.",
+  ],
+  pl: [
+    "Centrum dowodzenia gotowe. Uruchom misję z Game Hub.",
+    "Masz tempo. Zagraj jedną misję, by utrzymać serię.",
+  ],
+  vi: [
+    "Trung tâm chỉ huy sẵn sàng. Khởi động nhiệm vụ từ Game Hub.",
+    "Bạn đang có đà. Chơi một nhiệm vụ để giữ chuỗi.",
+  ],
+};
 
 const IDLE_TIMEOUT_MS = 60_000;
 const INITIAL_NUDGE_MS = 5_000;
@@ -28,13 +55,14 @@ export const ProactiveSproutE = () => {
   const [isVisible, setIsVisible] = useState(false);
   const router = useRouter();
   const pathname = usePathname();
+  const { locale } = useI18n();
   const idleTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const autoHideTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const suggestions = useMemo(() => {
-    if (pathname?.startsWith("/dashboard")) return DASHBOARD_NUDGES;
-    return ENCOURAGEMENTS;
-  }, [pathname]);
+    if (pathname?.startsWith("/dashboard")) return DASHBOARD_NUDGES[locale];
+    return ENCOURAGEMENTS[locale];
+  }, [pathname, locale]);
 
   const triggerNudge = () => {
     const randomMsg = suggestions[Math.floor(Math.random() * suggestions.length)];
