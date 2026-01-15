@@ -2,6 +2,9 @@
 
 import { useState, useCallback, useEffect, useRef } from "react";
 import { motion, AnimatePresence, useMotionValue, useTransform } from "framer-motion";
+import { Canvas, useFrame } from "@react-three/fiber";
+import { RoundedBox, PerspectiveCamera, OrbitControls } from "@react-three/drei";
+import * as THREE from "three";
 import { Button } from "@/components/ui/button";
 import {
   Play,
@@ -228,6 +231,136 @@ const NeuralWall = ({ className = "" }: { className?: string }) => (
     </circle>
   </svg>
 );
+
+// ============================================
+// 3D Sprout-E + Isometric Grid
+// ============================================
+
+const TILE_SIZE = 1;
+
+const directionToRotation = (direction: Direction) => {
+  switch (direction) {
+    case "up":
+      return Math.PI;
+    case "down":
+      return 0;
+    case "left":
+      return Math.PI / 2;
+    case "right":
+    default:
+      return -Math.PI / 2;
+  }
+};
+
+const gridToWorld = (x: number, y: number, grid: GridConfig) => {
+  const centerX = (grid.width - 1) / 2;
+  const centerZ = (grid.height - 1) / 2;
+  const worldX = (x - centerX) * TILE_SIZE;
+  const worldZ = ((grid.height - 1 - y) - centerZ) * TILE_SIZE;
+  return [worldX, 0, worldZ] as [number, number, number];
+};
+
+const SproutE3D = ({ position, direction, crashed }: { position: [number, number, number]; direction: Direction; crashed: boolean }) => {
+  const meshRef = useRef<THREE.Group>(null);
+
+  useFrame((state) => {
+    if (meshRef.current) {
+      meshRef.current.position.y = position[1] + Math.sin(state.clock.getElapsedTime() * 2) * 0.08;
+    }
+  });
+
+  return (
+    <group ref={meshRef} position={position} rotation={[0, directionToRotation(direction), 0]}>
+      <RoundedBox args={[0.8, 0.8, 0.8]} radius={0.08} smoothness={4}>
+        <meshStandardMaterial color={crashed ? "#ef4444" : "#4f46e5"} emissive={crashed ? "#7f1d1d" : "#4338ca"} emissiveIntensity={0.25} />
+      </RoundedBox>
+      <mesh position={[0, 0, 0.41]}>
+        <planeGeometry args={[0.6, 0.6]} />
+        <meshStandardMaterial color="#020617" />
+      </mesh>
+      <mesh position={[-0.16, 0, 0.42]}>
+        <sphereGeometry args={[0.07, 16, 16]} />
+        <meshStandardMaterial color="#10b981" emissive="#10b981" emissiveIntensity={2} />
+      </mesh>
+      <mesh position={[0.16, 0, 0.42]}>
+        <sphereGeometry args={[0.07, 16, 16]} />
+        <meshStandardMaterial color="#10b981" emissive="#10b981" emissiveIntensity={2} />
+      </mesh>
+    </group>
+  );
+};
+
+const GridTile3D = ({ position, isEven }: { position: [number, number, number]; isEven: boolean }) => (
+  <mesh position={[position[0], -0.05, position[2]]}>
+    <boxGeometry args={[TILE_SIZE, 0.1, TILE_SIZE]} />
+    <meshStandardMaterial color={isEven ? "#111827" : "#0f172a"} />
+  </mesh>
+);
+
+const Obstacle3D = ({ position }: { position: [number, number, number] }) => (
+  <mesh position={[position[0], 0.35, position[2]]}>
+    <boxGeometry args={[0.9, 0.7, 0.9]} />
+    <meshStandardMaterial color="#1e1b4b" emissive="#4338ca" emissiveIntensity={0.35} />
+  </mesh>
+);
+
+const GoalNode3D = ({ position }: { position: [number, number, number] }) => (
+  <mesh position={[position[0], 0.05, position[2]]}>
+    <cylinderGeometry args={[0.35, 0.35, 0.1, 24]} />
+    <meshStandardMaterial color="#fbbf24" emissive="#f59e0b" emissiveIntensity={0.8} />
+  </mesh>
+);
+
+const Collectible3D = ({ position }: { position: [number, number, number] }) => (
+  <mesh position={[position[0], 0.2, position[2]]}>
+    <sphereGeometry args={[0.18, 16, 16]} />
+    <meshStandardMaterial color="#22d3ee" emissive="#06b6d4" emissiveIntensity={1.2} />
+  </mesh>
+);
+
+const GameStage3D = ({ grid, characterState }: { grid: GridConfig; characterState: CharacterState }) => {
+  const robotWorld = gridToWorld(characterState.position.x, characterState.position.y, grid);
+
+  return (
+    <div className="w-full h-[300px] sm:h-[420px]">
+      <Canvas>
+        <PerspectiveCamera makeDefault position={[6, 7, 6]} fov={45} />
+        <OrbitControls enableZoom={false} enablePan={false} maxPolarAngle={Math.PI / 2.2} minPolarAngle={Math.PI / 3} />
+        <ambientLight intensity={0.6} />
+        <directionalLight position={[6, 10, 6]} intensity={0.9} castShadow={false} />
+
+        {/* Grid */}
+        {Array.from({ length: grid.height }, (_, y) =>
+          Array.from({ length: grid.width }, (_, x) => {
+            const position = gridToWorld(x, y, grid);
+            return <GridTile3D key={`tile-${x}-${y}`} position={position} isEven={(x + y) % 2 === 0} />;
+          })
+        )}
+
+        {/* Obstacles */}
+        {grid.obstacles.map((obstacle, index) => {
+          const position = gridToWorld(obstacle.x, obstacle.y, grid);
+          return <Obstacle3D key={`obstacle-${index}`} position={position} />;
+        })}
+
+        {/* Goals */}
+        {grid.goals.map((goal, index) => {
+          const position = gridToWorld(goal.x, goal.y, grid);
+          return <GoalNode3D key={`goal-${index}`} position={position} />;
+        })}
+
+        {/* Collectibles */}
+        {grid.collectibles?.map((collectible, index) => {
+          const position = gridToWorld(collectible.x, collectible.y, grid);
+          return <Collectible3D key={`collectible-${index}`} position={position} />;
+        })}
+
+        {/* Sprout-E */}
+        <SproutE3D position={[robotWorld[0], 0.45, robotWorld[2]]} direction={characterState.direction} crashed={characterState.crashed} />
+      </Canvas>
+    </div>
+  );
+};
 
 // Data Shard (Collectible) - 3D Diamond
 const DataShard = ({ className = "" }: { className?: string }) => (
@@ -1343,16 +1476,7 @@ export function CodePlaygroundGame({
             )}
 
             <GameBoardSpatial>
-              <div
-                className="relative grid gap-0 p-0 w-full"
-                style={{
-                  gridTemplateColumns: `repeat(${grid.width}, minmax(0, 1fr))`,
-                }}
-              >
-                {Array.from({ length: grid.height }, (_, y) =>
-                  Array.from({ length: grid.width }, (_, x) => renderCell(x, y))
-                )}
-              </div>
+              <GameStage3D grid={grid} characterState={characterState} />
             </GameBoardSpatial>
           </div>
 

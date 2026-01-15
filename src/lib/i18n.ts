@@ -424,6 +424,8 @@ export interface Translations {
     commandCenter: string;
     missionHub: string;
     gameHub: string;
+    playground: string;
+    profile: string;
     neuralData: string;
     archives: string;
     skillMatrix: string;
@@ -820,6 +822,8 @@ export const en: Translations = {
     commandCenter: "Command Center",
     missionHub: "Mission Hub",
     gameHub: "Game Hub",
+    playground: "Playground",
+    profile: "Profile",
     neuralData: "Neural Data",
     archives: "Archives",
     skillMatrix: "Skill Matrix",
@@ -1222,6 +1226,8 @@ export const vi: Translations = {
     neuralNetwork: "Mạng Lưới Thần Kinh",
     system: "Hệ Thống",
     settings: "Cài Đặt",
+    profile: "Hồ Sơ",
+    playground: "Sân Thử",
     adminConsole: "Bảng Quản Trị",
     disconnect: "Ngắt Kết Nối",
     sectorProgress: "Khu Vực Alpha",
@@ -1618,6 +1624,8 @@ export const pl: Translations = {
     neuralNetwork: "Sieć Neuronowa",
     system: "System",
     settings: "Ustawienia",
+    profile: "Profil",
+    playground: "Plac Ćwiczeń",
     adminConsole: "Konsola Admina",
     disconnect: "Rozłącz",
     sectorProgress: "Sektor Alpha",
