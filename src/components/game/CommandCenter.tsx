@@ -4,7 +4,7 @@ import React, { useState, useEffect, useCallback, useRef } from "react";
 import { motion } from "framer-motion";
 import { 
   Activity, Terminal, Code, Target, Shield,
-  Cpu, Server
+  Cpu, Server, type LucideIcon
 } from "lucide-react";
 import { useQuery, useMutation } from "convex/react";
 import { api } from "../../../convex/_generated/api";
@@ -322,7 +322,7 @@ export default function CommandCenter({ levelId, onLifeLoss }: CommandCenterProp
 // ============================================
 
 interface BadgeProps {
-  icon: React.ElementType;
+  icon: LucideIcon;
   label: string;
   color: string;
 }
