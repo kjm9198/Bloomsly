@@ -168,6 +168,41 @@ export const upgradeToAdmin = mutation({
   },
 });
 
+// Upgrade any user to admin by email (for manual admin assignment)
+export const upgradeUserByEmail = mutation({
+  args: {
+    email: v.string(),
+  },
+  async handler(ctx, args) {
+    // First verify the caller is admin
+    const caller = await getCurrentAuthUser(ctx);
+    if (caller.role !== "admin") {
+      throw new Error("Forbidden: Only admins can assign admin roles");
+    }
+
+    // Find user by email
+    const user = await ctx.db
+      .query("users")
+      .filter((q) => q.eq(q.field("email"), args.email))
+      .first();
+
+    if (!user) {
+      throw new Error(`User with email ${args.email} not found`);
+    }
+
+    // Update to admin
+    await ctx.db.patch(user._id, {
+      role: "admin",
+    });
+
+    return { 
+      success: true, 
+      message: `User ${args.email} has been upgraded to admin`,
+      userId: user._id,
+    };
+  },
+});
+
 // ============================================
 // Levels Queries
 // ============================================
