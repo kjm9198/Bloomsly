@@ -10,6 +10,7 @@ import { useCurrentUser } from "@/hooks/use-current-user";
 import { useQuery } from "convex/react";
 import { api } from "@/../convex/_generated/api";
 import { useI18n } from "@/providers/i18n-provider";
+import { SproutEIcon } from "@/components/game/SproutEIcon";
 
 // Group Component for Hierarchy
 const SidebarGroup = ({ label, children }: { label: string; children: React.ReactNode }) => (
@@ -22,12 +23,12 @@ const SidebarGroup = ({ label, children }: { label: string; children: React.Reac
 );
 
 // Individual Link Component
-const SidebarLink = ({ icon: Icon, label, href, active }: { icon: React.ElementType, label: string, href: string, active: boolean }) => {
+const SidebarLink = ({ icon: Icon, label, href, active, sm = false }: { icon: React.ElementType, label: string, href: string, active: boolean, sm?: boolean }) => {
   return (
     <Link 
       href={href} 
       className={`
-        relative flex items-center gap-4 px-4 py-3 mx-2 rounded-xl transition-all group
+        relative flex items-center gap-4 px-4 ${sm ? "py-1.5" : "py-3"} mx-2 rounded-xl transition-all group
         ${active ? 'bg-purple-500/10 text-white' : 'text-slate-400 hover:text-white hover:bg-white/5'}
       `}
     >
@@ -39,9 +40,13 @@ const SidebarLink = ({ icon: Icon, label, href, active }: { icon: React.ElementT
           />
       )}
       
-      <Icon size={18} className={`transition-all ${active ? 'text-purple-400 drop-shadow-[0_0_8px_rgba(168,85,247,0.5)]' : 'group-hover:scale-110'}`} />
+      {active && (
+        <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse" />
+      )}
+
+      <Icon size={sm ? 14 : 18} className={`transition-all ${active ? 'text-purple-400 drop-shadow-[0_0_8px_rgba(168,85,247,0.5)]' : 'group-hover:scale-110'}`} />
       
-      <span className={`text-xs font-bold uppercase tracking-widest transition-colors ${active ? 'text-white' : 'text-slate-400 group-hover:text-white'}`}>
+      <span className={`${sm ? "text-[10px]" : "text-xs font-bold"} uppercase tracking-widest transition-colors ${active ? 'text-white' : 'text-slate-400 group-hover:text-white'}`}>
         {label}
       </span>
     </Link>
@@ -62,6 +67,12 @@ export default function Sidebar() {
   // Calculate real sector progress (same as dashboard)
   const completedLevels = gameStats?.stats?.completedLevels ?? 0;
   const sectorProgress = Math.min(Math.round((completedLevels / 30) * 100), 100);
+
+  const isAdmin = user?.role === "admin";
+
+  const logicProgress = Math.min(100, 35 + completedLevels * 2);
+  const syntaxProgress = Math.min(100, 20 + completedLevels * 1.5);
+  const loopsProgress = Math.min(100, 10 + completedLevels * 1.2);
 
   // The sidebar is "active" (visible) if it's either hovered OR pinned
   const isVisible = isHovered || isPinned;
@@ -100,7 +111,7 @@ export default function Sidebar() {
         </div>
 
         {/* Navigation Content */}
-        <div className="flex-1 overflow-y-auto py-8 px-3 space-y-8 scrollbar-thin scrollbar-track-transparent scrollbar-thumb-white/10 flex flex-col justify-start">
+        <div className="flex-1 overflow-y-auto py-6 px-3 space-y-6 scrollbar-thin scrollbar-track-transparent scrollbar-thumb-white/10 flex flex-col">
             
             {/* Operation Hubs */}
             <SidebarGroup label={t.sidebar.operations}>
@@ -109,17 +120,50 @@ export default function Sidebar() {
                 <SidebarLink active={pathname === "/game-hub"} icon={Gamepad2} label={t.sidebar.gameHub} href="/game-hub" />
             </SidebarGroup>
 
-            {/* Scale spacing to fill middle */}
-            <div className="flex-1 flex flex-col justify-center gap-8">
-              {/* Personal Systems */}
-              <SidebarGroup label={t.sidebar.neuralData}>
-                  <SidebarLink active={pathname === "/profile"} icon={Activity} label={t.sidebar.skillMatrix} href="/profile" />
-              </SidebarGroup>
+            {/* Live Diagnostics */}
+            <div className="px-3">
+              <div className="p-4 bg-indigo-500/5 border border-indigo-500/20 space-y-4 relative overflow-hidden group">
+                <div className="absolute inset-0 bg-[url('/grid.svg')] opacity-5 pointer-events-none" />
 
-              {/* System Configuration */}
+                <div className="flex justify-between items-end">
+                  <p className="text-[10px] font-mono text-indigo-400">NEURAL_SYNC</p>
+                  <p className="text-lg font-black text-white">{Math.max(72, sectorProgress)}%</p>
+                </div>
+
+                <div className="space-y-2">
+                  <SkillBar label="LOGIC" progress={logicProgress} color="bg-emerald-500" />
+                  <SkillBar label="SYNTAX" progress={syntaxProgress} color="bg-indigo-500" />
+                  <SkillBar label="LOOPS" progress={loopsProgress} color="bg-amber-500" />
+                </div>
+
+                <div className="pt-2 border-t border-white/5 flex gap-4">
+                  <div className="text-center">
+                    <p className="text-[8px] text-slate-500">STREAK</p>
+                    <p className="text-xs font-bold text-orange-400">{user?.progress?.currentStreak ?? 0}D</p>
+                  </div>
+                  <div className="text-center">
+                    <p className="text-[8px] text-slate-500">RANK</p>
+                    <p className="text-xs font-bold text-blue-400">#42</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* Sprout-E Home Base */}
+            <div className="px-3 space-y-3">
+              <div className="flex items-center gap-3 p-3 bg-white/5 border border-white/10 group hover:border-indigo-500/50 transition-colors cursor-help">
+                <SproutEIcon size="sm" isThinking={false} />
+                <div>
+                  <p className="text-[10px] font-black text-indigo-400 uppercase">Sprout-e v1.0</p>
+                  <p className="text-[9px] text-slate-400 leading-tight">"Ready for mission deployment, Cadet."</p>
+                </div>
+              </div>
+
               <SidebarGroup label={t.sidebar.system}>
-                  <SidebarLink active={pathname === "/settings"} icon={Settings} label={t.sidebar.settings} href="/settings" />
-                  <SidebarLink active={pathname === "/admin"} icon={ShieldAlert} label={t.sidebar.adminConsole} href="/admin" />
+                <SidebarLink active={pathname === "/settings"} icon={Settings} label={t.sidebar.settings} href="/settings" sm />
+                {isAdmin && (
+                  <SidebarLink active={pathname === "/admin"} icon={ShieldAlert} label={t.sidebar.adminConsole} href="/admin" sm />
+                )}
               </SidebarGroup>
             </div>
         </div>
@@ -139,7 +183,7 @@ export default function Sidebar() {
                </div>
            )}
 
-           <div className="p-4">
+             <div className="p-4">
                <button 
                     onClick={() => signOut()}
                     className="flex items-center gap-3 w-full rounded-xl transition-all hover:bg-red-500/10 hover:text-red-400 group p-2 px-3"
@@ -177,3 +221,15 @@ export default function Sidebar() {
     </>
   );
 }
+
+const SkillBar = ({ label, progress, color }: { label: string; progress: number; color: string }) => (
+  <div className="space-y-1">
+    <div className="flex justify-between text-[8px] font-mono text-slate-500 uppercase">
+      <span>{label}</span>
+      <span>{progress}%</span>
+    </div>
+    <div className="h-1 w-full bg-white/5 overflow-hidden">
+      <div className={`h-full ${color} transition-all duration-1000`} style={{ width: `${progress}%` }} />
+    </div>
+  </div>
+);
