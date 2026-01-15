@@ -144,7 +144,7 @@ export default function SignInPage() {
                 alertText: 'text-red-400 text-xs',
               }
             }}
-            redirectUrl="/dashboard"
+            forceRedirectUrl="/dashboard"
           />
 
           {/* Mobile Back Link */}

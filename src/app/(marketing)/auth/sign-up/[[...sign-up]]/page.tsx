@@ -65,7 +65,7 @@ export default function SignUpPage() {
                 alertText: 'text-red-400 text-xs',
               }
             }}
-            redirectUrl="/dashboard"
+            forceRedirectUrl="/dashboard"
           />
 
           {/* Mobile Back Link */}
