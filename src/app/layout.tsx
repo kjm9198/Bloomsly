@@ -5,6 +5,7 @@ import "./globals.css";
 import { ConvexClientProvider } from "@/providers/convex-clerk-provider";
 import { ThemeProvider } from "next-themes";
 import { I18nProvider } from "@/providers/i18n-provider";
+import { ProactiveSproutE } from "@/components/game/ProactiveSproutE";
 
 const inter = Inter({
   variable: "--font-inter",
@@ -50,9 +51,20 @@ export default function RootLayout({
           <ConvexClientProvider>
             <I18nProvider>
               {children}
+              <ProactiveSproutE />
             </I18nProvider>
           </ConvexClientProvider>
         </ThemeProvider>
+        <div className="fixed bottom-0 left-0 right-0 h-8 bg-black/80 border-t border-white/10 backdrop-blur-md flex items-center px-4 overflow-hidden z-[100] pointer-events-none">
+          <div className="flex items-center gap-2 whitespace-nowrap animate-marquee">
+            <span className="flex h-2 w-2 rounded-full bg-emerald-500 animate-pulse" />
+            <span className="text-[10px] font-mono text-emerald-500/70 uppercase">Sprout-E Neural Link: NOMINAL</span>
+            <span className="mx-4 text-white/10">|</span>
+            <span className="text-[10px] font-mono text-slate-500 uppercase">Global XP Distributed: 1,240,500</span>
+            <span className="mx-4 text-white/10">|</span>
+            <span className="text-[10px] font-mono text-indigo-400 uppercase tracking-widest">New Mission available in Sector 7</span>
+          </div>
+        </div>
       </body>
     </html>
   );
