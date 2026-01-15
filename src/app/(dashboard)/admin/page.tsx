@@ -57,6 +57,12 @@ export default function AdminPage() {
           animate="visible"
           className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-12"
         >
+          {stats?.error && (
+            <div className="col-span-full p-4 bg-red-500/10 border border-red-500/30 rounded-lg text-red-300 text-sm">
+              ⚠️ {stats.error}
+            </div>
+          )}
+          
           {/* Card 1: Total Users */}
           <motion.div 
             variants={itemVariants}
