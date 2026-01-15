@@ -22,8 +22,10 @@ const SidebarGroup = ({ label, children }: { label: string; children: React.Reac
   </div>
 );
 
+type SidebarIcon = React.ComponentType<{ size?: number; className?: string }>;
+
 // Individual Link Component
-const SidebarLink = ({ icon: Icon, label, href, active, sm = false }: { icon: React.ElementType, label: string, href: string, active: boolean, sm?: boolean }) => {
+const SidebarLink = ({ icon: Icon, label, href, active, sm = false }: { icon: SidebarIcon; label: string; href: string; active: boolean; sm?: boolean }) => {
   return (
     <Link 
       href={href} 

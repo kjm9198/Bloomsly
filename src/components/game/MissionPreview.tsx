@@ -278,7 +278,9 @@ export default function MissionPreview({ missionData, onStart }: MissionPreviewP
 // SUB-COMPONENTS
 // ============================================
 
-function StatItem({ label, value, icon: Icon, color }: { label: string; value: string; icon: React.ElementType; color: string }) {
+type IconComponent = React.ComponentType<{ className?: string }>;
+
+function StatItem({ label, value, icon: Icon, color }: { label: string; value: string; icon: IconComponent; color: string }) {
   return (
     <div className="flex items-center gap-3">
       <Icon className={`w-4 h-4 ${color}`} />

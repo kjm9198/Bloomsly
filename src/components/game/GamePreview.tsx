@@ -242,7 +242,9 @@ export default function GamePreview() {
 // Sub-Components
 // ----------------------------------------------------------------------------
 
-function NavItem({ icon: Icon, label, active }: { icon: React.ElementType, label: string, active?: boolean }) {
+type IconComponent = React.ComponentType<{ className?: string }>;
+
+function NavItem({ icon: Icon, label, active }: { icon: IconComponent; label: string; active?: boolean }) {
   return (
     <motion.button
       whileHover={{ scale: 1.1 }}
@@ -259,7 +261,7 @@ function NavItem({ icon: Icon, label, active }: { icon: React.ElementType, label
   );
 }
 
-function Badge({ icon: Icon, label, color, bg, borderColor }: { icon: React.ElementType, label: string, color: string, bg: string, borderColor: string }) {
+function Badge({ icon: Icon, label, color, bg, borderColor }: { icon: IconComponent; label: string; color: string; bg: string; borderColor: string }) {
   return (
     <div className={`flex items-center gap-2 px-3 py-1.5 rounded-full border backdrop-blur-md ${bg} ${borderColor} ${color}`}>
        <Icon className="w-3.5 h-3.5" />
