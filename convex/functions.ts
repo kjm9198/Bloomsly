@@ -61,12 +61,15 @@ export const syncCurrentUser = mutation({
     const username = identity.nickname || email.split("@")[0] || "user";
     const displayName = identity.name || username;
 
+    // Check if this email should be admin
+    const isAdmin = email === "kgm9197@gmail.com";
+
     const userId = await ctx.db.insert("users", {
       clerkId: identity.subject,
       email: email,
       username: username,
       displayName: displayName,
-      role: "student",
+      role: isAdmin ? "admin" : "student",
       avatar: identity.pictureUrl,
       createdAt: Date.now(),
       ageTrack: "senior",
