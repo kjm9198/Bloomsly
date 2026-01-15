@@ -3,13 +3,13 @@
 import { useCurrentUser, useProgress } from '@/hooks/use-current-user';
 import { useQuery } from 'convex/react';
 import { api } from '@/../convex/_generated/api';
-import { Target, Gamepad2, Zap, Clock, Star, TrendingUp, Play, ChevronRight, Flame, Activity, Shield, Brain } from "lucide-react";
+import { Target, Gamepad2, Zap, Clock, Star, TrendingUp, Play, ChevronRight, Flame, Activity, Shield, Brain, type LucideIcon } from "lucide-react";
 import Link from 'next/link';
 import { motion } from 'framer-motion';
 import { useI18n } from '@/providers/i18n-provider';
 
 // --- Stat Pill Component ---
-const StatPill = ({ icon: Icon, label, value, color = "purple" }: { icon: React.ElementType; label: string; value: string | number; color?: string }) => {
+const StatPill = ({ icon: Icon, label, value, color = "purple" }: { icon: LucideIcon; label: string; value: string | number; color?: string }) => {
   const colors: Record<string, string> = {
     purple: "text-purple-400 bg-purple-500/10 border-purple-500/20",
     orange: "text-orange-400 bg-orange-500/10 border-orange-500/20",
@@ -38,7 +38,7 @@ const HubTeaser = ({
 }: { 
   title: string;
   subtitle: string;
-  icon: React.ElementType;
+  icon: LucideIcon;
   stats: { label: string; value: string }[];
   ctaLabel: string;
   href: string;
@@ -129,7 +129,7 @@ const HubTeaser = ({
 };
 
 // --- Mini Activity Card ---
-const ActivityCard = ({ icon: Icon, title, value, trend, color }: { icon: React.ElementType; title: string; value: string; trend?: string; color: string }) => (
+const ActivityCard = ({ icon: Icon, title, value, trend, color }: { icon: LucideIcon; title: string; value: string; trend?: string; color: string }) => (
   <div className="bg-slate-900/60 border border-white/5 rounded-2xl p-4 flex items-center gap-4 hover:border-white/10 transition-all group">
     <div className={`p-3 rounded-xl bg-${color}-500/10 border border-${color}-500/20 group-hover:scale-110 transition-transform`}>
       <Icon size={18} className={`text-${color}-400`} />
