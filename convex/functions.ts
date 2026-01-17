@@ -157,6 +157,66 @@ export const updateInterfaceLanguage = mutation({
 });
 
 // ============================================
+// AI Usage Limits (Daily Quota)
+// ============================================
+
+const AI_DAILY_LIMIT = 3;
+
+export const checkAndIncrementAiUsage = mutation({
+  args: {
+    route: v.optional(v.string()),
+  },
+  async handler(ctx, args) {
+    const user = await getCurrentAuthUser(ctx);
+    const date = new Date().toISOString().split("T")[0];
+
+    const existing = await ctx.db
+      .query("aiUsage")
+      .withIndex("by_clerkId_date", (q) =>
+        q.eq("clerkId", user.clerkId).eq("date", date)
+      )
+      .first();
+
+    if (!existing) {
+      await ctx.db.insert("aiUsage", {
+        clerkId: user.clerkId,
+        date,
+        count: 1,
+        lastUsedAt: Date.now(),
+        route: args.route,
+      });
+
+      return {
+        allowed: true,
+        remaining: AI_DAILY_LIMIT - 1,
+        limit: AI_DAILY_LIMIT,
+      };
+    }
+
+    if (existing.count >= AI_DAILY_LIMIT) {
+      return {
+        allowed: false,
+        remaining: 0,
+        limit: AI_DAILY_LIMIT,
+      };
+    }
+
+    const newCount = existing.count + 1;
+    await ctx.db.patch(existing._id, {
+      count: newCount,
+      lastUsedAt: Date.now(),
+      route: args.route,
+    });
+
+    return {
+      allowed: true,
+      remaining: Math.max(AI_DAILY_LIMIT - newCount, 0),
+      limit: AI_DAILY_LIMIT,
+    };
+  },
+});
+
+// ============================================
 // Levels Queries
 // ============================================
 

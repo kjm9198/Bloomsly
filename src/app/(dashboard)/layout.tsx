@@ -9,8 +9,18 @@ function DashboardContent({ children }: { children: React.ReactNode }) {
   const { isPinned } = useUI();
   const pathname = usePathname();
 
-  // Show SproutBot ONLY on individual mission/game pages (not hub pages)
-  const showBot = pathname?.startsWith('/missions/') || pathname?.startsWith('/game-hub/');
+  // Show SproutBot ONLY on hub pages for now
+  const showBot = pathname === '/missions' || pathname === '/game-hub';
+  const missionId = pathname === '/missions'
+    ? 'missions-hub'
+    : pathname === '/game-hub'
+      ? 'game-hub'
+      : undefined;
+  const context = pathname === '/missions'
+    ? 'User is on the Mission Hub. Explain how to pick a track and start a mission.'
+    : pathname === '/game-hub'
+      ? 'User is on the Game Hub. Explain how to pick a sector and start a level.'
+      : undefined;
 
   return (
     <div className="flex min-h-screen w-full bg-slate-950">
@@ -20,7 +30,9 @@ function DashboardContent({ children }: { children: React.ReactNode }) {
         style={{ paddingLeft: isPinned ? "280px" : "0px" }}
       >
         {children}
-        {showBot && <SproutBot />}
+        {showBot && (
+          <SproutBot missionId={missionId || 'general'} context={context} />
+        )}
       </main>
     </div>
   );

@@ -781,8 +781,20 @@ function AIHelperButton({ missionUrl, onHintReceived }: { missionUrl: string; on
         body: JSON.stringify({ missionUrl })
       });
 
-      const data = await response.json();
-      const hintText = data.hint || "Try matching the data types correctly!";
+            const data = await response.json();
+
+            if (response.status === 401) {
+                setHint("Please sign in to use Sprout-E.");
+                return;
+            }
+
+            if (response.status === 429) {
+                const limit = typeof data.limit === "number" ? data.limit : 3;
+                setHint(`Daily limit reached (${limit}/${limit}). Try again tomorrow!`);
+                return;
+            }
+
+            const hintText = data.hint || "Try matching the data types correctly!";
       setHint(hintText);
       onHintReceived(hintText);
 

@@ -1,11 +1,12 @@
 "use client";
 
 import React, { useState, useEffect, useCallback, useRef } from "react";
-import { motion } from "framer-motion";
+import { motion, AnimatePresence } from "framer-motion";
 import { 
   Activity, Terminal, Code, Target, Shield,
   Cpu, Server, type LucideIcon
 } from "lucide-react";
+import { SproutEIcon } from "@/components/game/SproutEIcon";
 import { useQuery, useMutation } from "convex/react";
 import { api } from "../../../convex/_generated/api";
 
@@ -25,6 +26,55 @@ interface LogMessage {
   timestamp: string;
 }
 
+type Direction = "N" | "E" | "S" | "W";
+
+interface LevelConfig {
+  gridSize: number;
+  start: { x: number; y: number; dir: Direction };
+  target: { x: number; y: number };
+  hazards: Array<{ x: number; y: number }>;
+  stars?: Array<{ x: number; y: number }>;
+  allowedCommands: string[];
+  starterCode: string;
+}
+
+const LEVEL_CONFIGS: Record<string, LevelConfig> = {
+  "a-1": {
+    gridSize: 3,
+    start: { x: 0, y: 1, dir: "E" },
+    target: { x: 2, y: 1 },
+    hazards: [],
+    allowedCommands: ["move_forward"],
+    starterCode: `# TODO: Reach the flag\nmove_forward()\n`,
+  },
+  "a-2": {
+    gridSize: 5,
+    start: { x: 0, y: 4, dir: "E" },
+    target: { x: 4, y: 2 },
+    hazards: [{ x: 2, y: 3 }],
+    stars: [{ x: 2, y: 2 }],
+    allowedCommands: ["move_forward", "turn_right", "turn_left"],
+    starterCode: `# TODO: Reach the flag\nmove_forward()\nturn_right()\nmove_forward()\n`,
+  },
+  "a-3": {
+    gridSize: 5,
+    start: { x: 0, y: 4, dir: "E" },
+    target: { x: 4, y: 0 },
+    hazards: [{ x: 2, y: 2 }],
+    allowedCommands: ["move_forward", "turn_right", "turn_left", "jump", "detect_hazard"],
+    starterCode: `# TODO: Reach the flag\nmove_forward()\nif detect_hazard():\n    jump()\n`,
+  },
+};
+
+const DEFAULT_LEVEL_CONFIG: LevelConfig = {
+  gridSize: 5,
+  start: { x: 0, y: 4, dir: "E" },
+  target: { x: 4, y: 0 },
+  hazards: [],
+  allowedCommands: ["move_forward", "turn_right", "turn_left"],
+  starterCode: `def main():\n    # TODO: Reach the flag\n    robot.move_forward()\n`,
+};
+
 // ============================================
 // MAIN COMPONENT
 // ============================================
@@ -35,13 +85,69 @@ export default function CommandCenter({ levelId, onLifeLoss }: CommandCenterProp
   const reportFailure = useMutation(api.game.reportFailure);
   const checkIntegrity = useMutation(api.game.checkIntegrity);
 
-  // levelId can be used for level-specific game logic in the future
-  console.log("Current Level:", levelId);
+  const levelConfig = LEVEL_CONFIGS[levelId] ?? DEFAULT_LEVEL_CONFIG;
+  const levelNumber = Number.parseInt(levelId.split("-")[1] || "1", 10) || 1;
 
   // -- Local State --
   const [logs, setLogs] = useState<LogMessage[]>([]);
   const [isShaking, setIsShaking] = useState(false);
   const logsEndRef = useRef<HTMLDivElement>(null);
+  const [robot, setRobot] = useState(levelConfig.start);
+  const [collectedStars, setCollectedStars] = useState<number>(0);
+  const [code, setCode] = useState(levelConfig.starterCode);
+  const [showVictory, setShowVictory] = useState(false);
+  const [showShutdown, setShowShutdown] = useState(false);
+  const [isGlitching, setIsGlitching] = useState(false);
+  const [lastExecution, setLastExecution] = useState<{ moves: number; success: boolean } | null>(null);
+  const [ping, setPing] = useState<number>(24);
+  const textareaRef = useRef<HTMLTextAreaElement>(null);
+
+  // -- Dynamic Ping Logic --
+  useEffect(() => {
+    const measurePing = async () => {
+      const start = performance.now();
+      try {
+        await fetch("/api/ai/sprout-tip", { method: "HEAD" });
+        const end = performance.now();
+        setPing(Math.round(end - start));
+      } catch {
+        // Fallback to random realistic ping if fetch fails/blocked
+        setPing(20 + Math.floor(Math.random() * 15));
+      }
+    };
+    measurePing();
+    const interval = setInterval(measurePing, 10000);
+    return () => clearInterval(interval);
+  }, []);
+
+  useEffect(() => {
+    setRobot(levelConfig.start);
+    setCollectedStars(0);
+    setCode(levelConfig.starterCode);
+    setShowVictory(false);
+  }, [levelId, levelConfig]);
+
+  const insertCommand = (cmd: string) => {
+    const textarea = textareaRef.current;
+    if (!textarea) return;
+
+    const start = textarea.selectionStart;
+    const end = textarea.selectionEnd;
+    
+    // Add newline before command if we're not at the very start
+    const prefix = start === 0 ? "" : "\n";
+    const fullCmd = `${prefix}${cmd}()`;
+    
+    const newCode = code.substring(0, start) + fullCmd + code.substring(end);
+    
+    setCode(newCode);
+    
+    // Set cursor position after the command
+    setTimeout(() => {
+        textarea.focus();
+        textarea.setSelectionRange(start + fullCmd.length, start + fullCmd.length);
+    }, 0);
+  };
 
   // -- Helpers --
   const addLog = useCallback((text: string, type: LogMessage["type"] = "info") => {
@@ -52,6 +158,19 @@ export default function CommandCenter({ levelId, onLifeLoss }: CommandCenterProp
       timestamp: new Date().toLocaleTimeString([], { hour12: false, hour: "2-digit", minute:"2-digit", second:"2-digit" })
     }]);
   }, []);
+
+  // -- Check for Star Collection --
+  useEffect(() => {
+    if (levelConfig.stars) {
+      const starIndex = levelConfig.stars.findIndex(s => s.x === robot.x && s.y === robot.y);
+      if (starIndex !== -1) {
+        // This is a simplified check - in a real game we'd track which specific stars are gone
+        // But for now let's just increment if we're on a star tile
+        setCollectedStars(prev => Math.min(prev + 1, levelConfig.stars?.length || 0));
+        addLog("Neural Node Synchronized.", "success");
+      }
+    }
+  }, [robot.x, robot.y, levelConfig.stars, addLog]);
 
   // -- Mount Logic (Focus Mode & Integrity Check) --
   useEffect(() => {
@@ -100,7 +219,15 @@ export default function CommandCenter({ levelId, onLifeLoss }: CommandCenterProp
   const handleFailAttempt = async () => {
     // Visual Feedback
     setIsShaking(true);
-    setTimeout(() => setIsShaking(false), 500);
+    setIsGlitching(true);
+    addLog("CRITICAL SYNC FAILURE: Unit Integrity Compromised", "error");
+    
+    setTimeout(() => {
+        setIsShaking(false);
+        setIsGlitching(false);
+        setRobot(levelConfig.start); // Reset to start
+        addLog("Unit Reset to initial coordinates.", "system");
+    }, 1000);
 
     try {
       const result = await reportFailure();
@@ -108,14 +235,13 @@ export default function CommandCenter({ levelId, onLifeLoss }: CommandCenterProp
       if (!result.success && result.message) {
          addLog(`CRITICAL: ${result.message}`, "error");
       } else {
-         addLog("Execution Failed. System Integrity Compromised.", "error");
          addLog(`Lives Remaining: ${result.lives}`, "system");
       }
       
-      // If out of lives, trigger callback to return to preview
+      // If out of lives, trigger shutdown
       if (result.lives === 0) {
-          addLog("ALL LIVES LOST. RETURNING TO BRIEFING.", "error");
-          setTimeout(() => onLifeLoss(), 1500);
+          addLog("TOTAL SYSTEM SHUTDOWN.", "error");
+          setTimeout(() => setShowShutdown(true), 1200);
       }
 
     } catch (err) {
@@ -124,9 +250,159 @@ export default function CommandCenter({ levelId, onLifeLoss }: CommandCenterProp
     }
   };
 
-  // Determine current stats (fallback to safe defaults)
-  const lives = user?.gameState?.lives ?? 3;
-  const isPro = user?.subscription?.status === "active" || user?.role === "admin";
+  const maxLives = 3;
+  const lives = Math.min(user?.gameState?.lives ?? maxLives, maxLives);
+
+  const directionDelta: Record<Direction, { dx: number; dy: number }> = {
+    N: { dx: 0, dy: -1 },
+    E: { dx: 1, dy: 0 },
+    S: { dx: 0, dy: 1 },
+    W: { dx: -1, dy: 0 },
+  };
+
+  const rotateRight: Record<Direction, Direction> = { N: "E", E: "S", S: "W", W: "N" };
+  const rotateLeft: Record<Direction, Direction> = { N: "W", W: "S", S: "E", E: "N" };
+
+  const isHazard = (x: number, y: number) =>
+    levelConfig.hazards.some((hazard) => hazard.x === x && hazard.y === y);
+
+  const inBounds = (x: number, y: number) =>
+    x >= 0 && y >= 0 && x < levelConfig.gridSize && y < levelConfig.gridSize;
+
+  const detectHazardAhead = (state = robot) => {
+    const { dx, dy } = directionDelta[state.dir];
+    const nx = state.x + dx;
+    const ny = state.y + dy;
+    return inBounds(nx, ny) && isHazard(nx, ny);
+  };
+
+  const runCommand = async (command: string, state: typeof robot) => {
+    if (!levelConfig.allowedCommands.includes(command)) {
+      addLog(`Protocol Violation: ${command} is not available for this level.`, "error");
+      return state;
+    }
+
+    if (command === "turn_right") {
+      return { ...state, dir: rotateRight[state.dir] };
+    }
+
+    if (command === "turn_left") {
+      return { ...state, dir: rotateLeft[state.dir] };
+    }
+
+    const step = command === "jump" ? 2 : 1;
+    if (command === "move_forward" || command === "jump") {
+      const { dx, dy } = directionDelta[state.dir];
+      const nx = state.x + dx * step;
+      const ny = state.y + dy * step;
+
+      if (!inBounds(nx, ny)) {
+        addLog("Execution Failed: Out of bounds.", "error");
+        await handleFailAttempt();
+        return state;
+      }
+
+      if (isHazard(nx, ny)) {
+        addLog("Execution Failed: Hazard detected.", "error");
+        await handleFailAttempt();
+        return state;
+      }
+
+      return { ...state, x: nx, y: ny };
+    }
+
+    return state;
+  };
+
+  const handleExecute = async () => {
+    addLog("Compiling script...", "system");
+
+    const lines = code.split("\n");
+    let state = { ...robot };
+    let executed = 0;
+    let skipIndent = -1;
+
+    for (let i = 0; i < lines.length; i += 1) {
+      const rawLine = lines[i];
+      const line = rawLine.trim();
+      const indent = rawLine.length - rawLine.trimStart().length;
+
+      if (!line || line.startsWith("#")) {
+        continue;
+      }
+
+      if (skipIndent >= 0) {
+        if (indent > skipIndent) {
+          if (detectHazardAhead(state)) {
+            const command = line.split("(")[0];
+            state = await runCommand(command.replace("robot.", ""), state);
+            executed += 1;
+            setRobot(state);
+            await new Promise(r => setTimeout(r, 600));
+          }
+          continue;
+        }
+        skipIndent = -1;
+      }
+
+      if (line.startsWith("if detect_hazard")) {
+        if (!levelConfig.allowedCommands.includes("detect_hazard")) {
+          addLog("Protocol Violation: detect_hazard is not available for this level.", "error");
+          break;
+        }
+        skipIndent = indent;
+        continue;
+      }
+
+      if (line.startsWith("for ") || line.startsWith("while ")) {
+        addLog("Sandbox Safe: loops are disabled in this level.", "error");
+        break;
+      }
+
+      const command = line.split("(")[0];
+      state = await runCommand(command.replace("robot.", ""), state);
+      executed += 1;
+      setRobot(state);
+      await new Promise(r => setTimeout(r, 600));
+
+      if (executed > 100) {
+        addLog("Sandbox Safe: too many commands executed.", "error");
+        break;
+      }
+
+      if (state.x === levelConfig.target.x && state.y === levelConfig.target.y) {
+        break;
+      }
+    }
+
+    const success = state.x === levelConfig.target.x && state.y === levelConfig.target.y;
+    setLastExecution({ moves: executed, success });
+
+    if (success) {
+      addLog("Mission Complete: Target reached.", "success");
+      setTimeout(() => setShowVictory(true), 800);
+    } else {
+      addLog("Execution Complete: Target not reached.", "error");
+      // Instant reset to beginning if target not reached
+      setTimeout(() => {
+          setRobot(levelConfig.start);
+          addLog("Unit Reset to starting coordinates.", "system");
+      }, 1200);
+    }
+  };
+
+  const gridCells = Array.from({ length: levelConfig.gridSize * levelConfig.gridSize }, (_, index) => {
+    const x = index % levelConfig.gridSize;
+    const y = Math.floor(index / levelConfig.gridSize);
+    return { x, y, key: `${x}-${y}` };
+  });
+
+  const rotationByDir: Record<Direction, number> = {
+    N: 0,
+    E: 90,
+    S: 180,
+    W: 270,
+  };
 
   return (
     // Game Container (Relative to Dashboard Main Area)
@@ -150,27 +426,170 @@ export default function CommandCenter({ levelId, onLifeLoss }: CommandCenterProp
             <div className="h-[60%] relative overflow-hidden border-b-[0.5px] border-white/10 group">
                 {/* HUD Overlay */}
                 <div className="absolute top-6 left-6 z-10 flex gap-4">
-                    <Badge icon={Target} label={`Level 04`} color="text-indigo-400" />
-                    <Badge icon={Cpu} label={`Pos: 4, 2`} color="text-blue-400" />
+                    <Badge icon={Target} label={`Level ${String(levelNumber).padStart(2, "0")}`} color="text-indigo-400" />
+                    <Badge icon={Cpu} label={`Pos: ${robot.x + 1}, ${robot.y + 1}`} color="text-blue-400" />
                 </div>
 
-                {/* Isometric Canvas */}
-                <div className="absolute inset-0 flex items-center justify-center perspective-1000 bg-[url('/grid.svg')] opacity-20">
-                    <div className="relative w-[400px] h-[400px] transform rotate-x-60 rotate-z-45 transition-transform duration-700 ease-out group-hover:scale-105">
-                         {/* Grid Floor */}
-                        <div className="absolute inset-0 border-2 border-indigo-500/20 grid grid-cols-5 grid-rows-5 bg-indigo-500/5 backdrop-blur-sm">
-                            {Array.from({ length: 25 }).map((_, i) => (
-                                <div key={i} className="border border-indigo-500/10 hover:bg-indigo-500/20 transition-colors duration-300" />
-                            ))}
-                        </div>
-                        {/* Robot Entity */}
-                        <div className="absolute top-[40%] left-[20%] w-[20%] h-[20%] shadow-2xl transform -translate-y-4 transition-all duration-500">
-                            <div className="absolute bottom-0 w-full h-full bg-indigo-600 border border-indigo-400" />
-                            <div className="absolute -top-4 left-0 w-full h-4 bg-indigo-500 transform origin-bottom skew-x-[45deg] border border-indigo-400" /> 
-                            <div className="absolute top-0 -right-4 w-4 h-full bg-indigo-700 transform origin-left skew-y-[45deg] border border-indigo-400" />
-                        </div>
+                {/* 2D Grid */}
+                <div className="absolute inset-0 flex items-center justify-center bg-[url('/grid.svg')] bg-repeat opacity-100">
+                    <div
+                      className="relative grid gap-[1px] border-2 border-indigo-500/40 bg-slate-950 shadow-[0_0_50px_rgba(2,6,23,0.8)]"
+                      style={{
+                        gridTemplateColumns: `repeat(${levelConfig.gridSize}, minmax(0, 1fr))`,
+                        gridTemplateRows: `repeat(${levelConfig.gridSize}, minmax(0, 1fr))`,
+                        width: levelConfig.gridSize === 3 ? "240px" : "380px",
+                        height: levelConfig.gridSize === 3 ? "240px" : "380px",
+                      }}
+                    >
+                      {gridCells.map((cell) => {
+                        const isRobot = cell.x === robot.x && cell.y === robot.y;
+                        const isTarget = cell.x === levelConfig.target.x && cell.y === levelConfig.target.y;
+                        const hazard = isHazard(cell.x, cell.y);
+
+                        return (
+                          <div
+                            key={cell.key}
+                            className="relative border border-indigo-500/30 bg-[#081131]/90 flex items-center justify-center"
+                          >
+                            {isTarget && (
+                              <div className="relative flex items-center justify-center w-8 h-8 bg-emerald-500/20 rounded-full border border-emerald-500/80 shadow-[0_0_15px_rgba(16,185,129,0.3)]">
+                                <div className="sonar-pulse" />
+                                <div className="sonar-pulse [animation-delay:0.5s]" />
+                                <Target className="text-emerald-400 z-10" size={16} />
+                              </div>
+                            )}
+
+                            {/* Neural Node (Star) on Grid */}
+                            {!isRobot && levelConfig.stars?.some(s => s.x === cell.x && s.y === cell.y) && (
+                                <motion.div 
+                                  animate={{ scale: [1, 1.2, 1], rotate: [45, 225, 405] }}
+                                  transition={{ duration: 3, repeat: Infinity }}
+                                  className="w-4 h-4 border border-blue-400 bg-blue-500/20 flex items-center justify-center shadow-[0_0_10px_rgba(96,165,250,0.5)]"
+                                >
+                                   <div className="w-1.5 h-1.5 bg-blue-400 blur-[1px]" />
+                                </motion.div>
+                            )}
+
+                            {hazard && (
+                              <div className="w-5 h-5 rounded-full bg-red-500/80 shadow-[0_0_15px_rgba(239,68,68,0.7)]" />
+                            )}
+                            {isRobot && (
+                              <motion.div
+                                animate={{ y: [0, -4, 0] }}
+                                transition={{ duration: 2, repeat: Infinity, ease: "easeInOut" }}
+                                className={`transition-all duration-300 ease-out z-20 ${isGlitching ? 'bot-glitch' : ''}`}
+                                style={{ transform: `rotate(${rotationByDir[robot.dir]}deg)` }}
+                              >
+                                <div className="p-1 drop-shadow-[0_0_8px_rgba(99,102,241,0.8)]">
+                                  <SproutEIcon size="sm" />
+                                </div>
+                              </motion.div>
+                            )}
+                          </div>
+                        );
+                      })}
                     </div>
                 </div>
+
+                {/* Victory Overlay */}
+                <AnimatePresence>
+                    {showVictory && (
+                        <motion.div 
+                            initial={{ opacity: 0 }}
+                            animate={{ opacity: 1 }}
+                            exit={{ opacity: 0 }}
+                            className="absolute inset-0 z-50 flex items-center justify-center bg-slate-950/80 backdrop-blur-sm p-6"
+                        >
+                        <motion.div 
+                            initial={{ scale: 0.9, y: 20 }}
+                            animate={{ scale: 1, y: 0 }}
+                            className="max-w-2xl w-full bg-[#0a0f20] border border-indigo-500/40 p-12 text-center shadow-[0_0_50px_rgba(79,70,229,0.3)] relative overflow-hidden"
+                        >
+                            <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-emerald-500 to-indigo-500" />
+                            
+                            <div className="mb-8 flex justify-center">
+                                <div className="p-6 bg-emerald-500/20 rounded-full border border-emerald-500/40">
+                                    <Shield className="w-16 h-16 text-emerald-400" />
+                                </div>
+                            </div>
+
+                            <h2 className="text-4xl font-black uppercase tracking-tighter mb-4 text-white">Neural Sync Complete</h2>
+                            <p className="text-slate-400 text-lg mb-12">Simulation objectives met with 100% precision. Sprout-E unit optimized.</p>
+                            
+                            <div className="flex justify-center gap-12 mb-12">
+                                {[1, 2, 3].map(i => {
+                                    const earned = levelId === "a-1" ? true : collectedStars >= i;
+                                    return (
+                                        <div key={i} className={`w-20 h-20 rotate-45 border-2 flex items-center justify-center transition-all duration-700 ${earned ? 'border-blue-400 bg-blue-500/20 shadow-[0_0_20px_rgba(96,165,250,0.3)]' : 'border-slate-800'}`}>
+                                            <div className={`w-8 h-8 rotate-[-45deg] ${earned ? 'bg-blue-400 shadow-[0_0_30px_rgba(96,165,250,0.8)]' : 'bg-slate-800'}`} />
+                                        </div>
+                                    );
+                                })}
+                            </div>
+
+                            <div className="grid grid-cols-2 gap-6">
+                                    <button 
+                                        onClick={() => {
+                                            setRobot(levelConfig.start);
+                                            setCollectedStars(0);
+                                            setShowVictory(false);
+                                        }}
+                                        className="py-3 bg-white/5 border border-white/10 hover:bg-white/10 text-white font-bold uppercase tracking-widest text-[10px] transition-all rounded-sm"
+                                    >
+                                        Try Again
+                                    </button>
+                                    <button 
+                                        onClick={() => {
+                                            // Here you would navigate to next level
+                                            setShowVictory(false);
+                                        }}
+                                        className="py-3 bg-indigo-600 hover:bg-indigo-500 text-white font-bold uppercase tracking-widest text-[10px] shadow-[0_0_20px_rgba(79,70,229,0.4)] transition-all rounded-sm"
+                                    >
+                                        Next Mission
+                                    </button>
+                                </div>
+                            </motion.div>
+                        </motion.div>
+                    )}
+                </AnimatePresence>
+
+                {/* Shutdown Overlay */}
+                <AnimatePresence>
+                    {showShutdown && (
+                        <motion.div 
+                            initial={{ opacity: 0 }}
+                            animate={{ opacity: 1 }}
+                            exit={{ opacity: 0 }}
+                            className="absolute inset-0 z-[60] flex items-center justify-center bg-red-950/90 backdrop-blur-md p-6"
+                        >
+                            <motion.div 
+                                initial={{ scale: 0.8 }}
+                                animate={{ scale: 1 }}
+                                className="max-w-md w-full bg-black border-2 border-red-500 p-10 text-center shadow-[0_0_100px_rgba(239,68,68,0.5)]"
+                            >
+                                <div className="mb-6 flex justify-center">
+                                    <Activity className="w-16 h-16 text-red-500 animate-pulse" />
+                                </div>
+
+                                <h2 className="text-3xl font-black uppercase tracking-[0.2em] mb-4 text-red-500">System Shutdown</h2>
+                                <p className="text-red-400/80 text-sm font-mono mb-10 leading-relaxed">
+                                    CRITICAL INTEGRITY FAILURE. ALL NEURAL LINKS SEVERED. UNIT REBOOT REQUIRED.
+                                </p>
+                                
+                                <button 
+                                    onClick={() => {
+                                        setShowShutdown(false);
+                                        // Reset state and call onLifeLoss or just checkIntegrity
+                                        onLifeLoss(); 
+                                    }}
+                                    className="w-full py-4 bg-red-600 hover:bg-red-500 text-white font-black uppercase tracking-[0.3em] text-xs transition-all shadow-[0_0_30px_rgba(239,68,68,0.4)]"
+                                >
+                                    Initiate Reboot
+                                </button>
+                            </motion.div>
+                        </motion.div>
+                    )}
+                </AnimatePresence>
             </div>
 
             {/* BOTTOM: Workstation (40% Height) */}
@@ -182,26 +601,16 @@ export default function CommandCenter({ levelId, onLifeLoss }: CommandCenterProp
                              <Code className="w-4 h-4 text-emerald-400" />
                              <span className="text-xs font-mono text-slate-400">script_v1.py</span>
                         </div>
-                        <div className="flex gap-2">
-                             <button onClick={handleFailAttempt} className="text-xs px-2 py-1 bg-red-500/10 text-red-400 hover:text-red-300 transition-colors border border-red-500/20 rounded-sm">Fail</button>
-                             <button onClick={() => addLog("Script executed.", "success")} className="text-xs px-2 py-1 bg-indigo-500/10 text-indigo-400 hover:text-indigo-300 transition-colors border border-indigo-500/20 rounded-sm">Excecute</button>
-                        </div>
                      </div>
-                     <div className="flex-1 p-6 font-mono text-xs md:text-sm text-indigo-100/90 leading-relaxed overflow-y-auto">
-                        <div className="flex gap-4">
-                             <div className="flex flex-col text-slate-700 select-none text-right min-w-[1.5rem] border-r border-white/5 pr-4">
-                                {Array.from({length: 12}).map((_, i) => <span key={i}>{i+1}</span>)}
-                             </div>
-                             <div>
-                                 <span className="text-purple-400">def</span> <span className="text-yellow-300">main</span>():<br/>
-                                 &nbsp;&nbsp;<span className="text-slate-500"># TODO: Reach the flag</span><br/>
-                                 &nbsp;&nbsp;<span className="text-blue-400">robot</span>.<span className="text-yellow-300">move_forward</span>()<br/>
-                                 &nbsp;&nbsp;<span className="text-blue-400">robot</span>.<span className="text-yellow-300">turn_right</span>()<br/>
-                                 &nbsp;&nbsp;<span className="text-purple-400">if</span> <span className="text-blue-400">detect_hazard</span>():<br/>
-                                 &nbsp;&nbsp;&nbsp;&nbsp;<span className="text-blue-400">robot</span>.<span className="text-yellow-300">jump</span>()<br/>
-                             </div>
-                        </div>
-                     </div>
+                      <div className="flex-1 p-6 font-mono text-xs md:text-sm text-indigo-100/90 leading-relaxed overflow-y-auto">
+                        <textarea
+                          ref={textareaRef}
+                          value={code}
+                          onChange={(event) => setCode(event.target.value)}
+                          spellCheck={false}
+                          className="w-full h-full bg-transparent outline-none resize-none"
+                        />
+                      </div>
                 </div>
                 
                 {/* Terminal Area - Reduced Width */}
@@ -255,21 +664,32 @@ export default function CommandCenter({ levelId, onLifeLoss }: CommandCenterProp
             <div className="space-y-3">
                  <div className="text-[10px] uppercase tracking-widest text-slate-500 font-bold">Health</div>
                  <div className="flex justify-between px-2">
-                    {isPro ? (
-                         <div className="w-full py-2 border border-emerald-500/30 bg-emerald-500/10 text-emerald-400 text-center text-xs font-bold tracking-widest">
-                             UNLIMITED ACCESS
-                         </div>
-                    ) : (
-                        [1, 2, 3].map(i => (
-                            <div key={i} className={`relative `}>
-                                <Shield 
-                                    className={`w-8 h-8 transition-all duration-500 ${lives >= i ? 'text-indigo-500 fill-indigo-500/10' : 'text-slate-800 fill-transparent'}`} 
-                                    strokeWidth={1.5}
-                                />
-                                {lives >= i && <div className="absolute inset-0 bg-indigo-500/20 blur-md rounded-full" />}
-                            </div>
-                        ))
-                    )}
+                    {[1, 2, 3].map(i => (
+                      <div key={i} className="relative">
+                        <Shield 
+                          className={`w-8 h-8 transition-all duration-500 ${lives >= i ? 'text-indigo-500 fill-indigo-500/10' : 'text-slate-800 fill-transparent'}`} 
+                          strokeWidth={1.5}
+                        />
+                        {lives >= i && <div className="absolute inset-0 bg-indigo-500/20 blur-md rounded-full" />}
+                      </div>
+                    ))}
+                 </div>
+            </div>
+
+            {/* Neural Nodes (Stars) */}
+            <div className="space-y-3">
+                 <div className="text-[10px] uppercase tracking-widest text-slate-500 font-bold">Neural Nodes</div>
+                 <div className="flex justify-between px-1">
+                    {[1, 2, 3].map(i => {
+                      const earned = levelId === "a-1" ? lastExecution?.success && i <= 3 : collectedStars >= i;
+                      return (
+                        <div key={i} className="relative group scale-75">
+                          <div className={`w-8 h-8 rotate-45 border transition-all duration-500 flex items-center justify-center ${earned ? 'border-blue-400 bg-blue-900/40 shadow-[0_0_10px_rgba(96,165,250,0.4)]' : 'border-slate-800 bg-transparent'}`}>
+                             <div className={`w-3 h-3 rotate-[-45deg] ${earned ? 'bg-blue-400' : 'bg-slate-800'}`} />
+                          </div>
+                        </div>
+                      );
+                    })}
                  </div>
             </div>
 
@@ -279,11 +699,35 @@ export default function CommandCenter({ levelId, onLifeLoss }: CommandCenterProp
                      <span className="text-[10px] uppercase tracking-widest text-slate-500 font-bold">Fleet Activity</span>
                  </div>
                  <div className="flex-1 p-3 space-y-3 overflow-hidden">
-                     <ActivityItem user="Cadet_01" action="Completed Lvl 3" time="2m ago" />
-                     <ActivityItem user="Neon_Dev" action="Earned 'Logic'" time="5m ago" />
-                     <ActivityItem user="System" action="Server Sync" time="10m ago" />
-                     <ActivityItem user="Guest_99" action="Failed Mission" time="12m ago" />
+                     {levelConfig.allowedCommands.map((command) => (
+                       <button
+                         key={command}
+                         onClick={() => insertCommand(command)}
+                         className="w-full text-left transition-colors"
+                       >
+                         <ActivityItem user="Command" action={`${command}()`} time="ADD" />
+                       </button>
+                     ))}
                  </div>
+                 
+                 {/* Action Buttons Area */}
+                 <div className="p-3 bg-white/5 border-t-[0.5px] border-white/10 space-y-3 z-20">
+                    <button 
+                        onClick={handleFailAttempt} 
+                        disabled={showShutdown}
+                        className="w-full py-3 bg-red-500/10 text-red-500 hover:bg-red-500/20 hover:text-red-400 transition-all font-bold uppercase tracking-widest text-[10px] border border-red-500/30 rounded-sm disabled:opacity-30 disabled:cursor-not-allowed"
+                    >
+                        Emergency Reset
+                    </button>
+                    <button 
+                        onClick={handleExecute} 
+                        disabled={showShutdown}
+                        className="w-full py-4 bg-indigo-600 text-white hover:bg-indigo-500 hover:shadow-[0_0_20px_rgba(79,70,229,0.4)] transition-all font-bold uppercase tracking-widest text-[11px] border border-indigo-400/50 rounded-sm disabled:opacity-30 disabled:cursor-not-allowed"
+                    >
+                        Execute Protocol
+                    </button>
+                 </div>
+
                  {/* Scanline overlay */}
                  <div className="absolute inset-0 bg-[linear-gradient(rgba(18,16,16,0)_50%,rgba(0,0,0,0.25)_50%),linear-gradient(90deg,rgba(255,0,0,0.06),rgba(0,255,0,0.02),rgba(0,0,255,0.06))] z-10 bg-[length:100%_2px,3px_100%] pointer-events-none opacity-20" />
             </div>
@@ -302,11 +746,11 @@ export default function CommandCenter({ levelId, onLifeLoss }: CommandCenterProp
           </div>
           <div className="flex items-center gap-2">
                <Server className="w-3 h-3" />
-               <span>US-EAST-1</span>
+               <span>{typeof window !== 'undefined' ? (window.location.hostname === 'localhost' ? 'LOCAL_NODE' : 'REMOTE_NODE') : 'SEARCHING'}</span>
           </div>
           <div className="flex items-center gap-2">
                <Cpu className="w-3 h-3" />
-               <span>Latency: 24ms</span>
+               <span>Latency: {ping}ms</span>
           </div>
           <div className="flex-1 text-right text-indigo-500/50">
                SPROUTSLY_OS v2.4.0 // BUILD 2026.01.14

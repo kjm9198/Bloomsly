@@ -26,14 +26,19 @@ export function AppShell({
 }: AppShellProps) {
   const pathname = usePathname();
   
-  // Show SproutBot ONLY on individual mission/game pages (not hub pages)
-  const showBot = pathname?.startsWith('/missions/') || pathname?.startsWith('/game-hub/');
-  
-  // Extract missionId from pathname for AI context
-  const missionId = pathname?.startsWith('/missions/') 
-    ? pathname.split('/')[2] 
-    : pathname?.startsWith('/game-hub/') 
-      ? pathname.split('/')[2]
+  // Show SproutBot ONLY on hub pages for now
+  const showBot = pathname === '/missions' || pathname === '/game-hub';
+
+  const missionId = pathname === '/missions'
+    ? 'missions-hub'
+    : pathname === '/game-hub'
+      ? 'game-hub'
+      : undefined;
+
+  const context = pathname === '/missions'
+    ? 'User is on the Mission Hub. Explain how to pick a track and start a mission.'
+    : pathname === '/game-hub'
+      ? 'User is on the Game Hub. Explain how to pick a sector and start a level.'
       : undefined;
 
   return (
@@ -54,7 +59,8 @@ export function AppShell({
       
       {showBot && (
         <SproutBot 
-          missionId={missionId || "general"} 
+          missionId={missionId || "general"}
+          context={context}
         />
       )}
     </div>

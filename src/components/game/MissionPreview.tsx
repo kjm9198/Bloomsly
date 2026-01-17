@@ -5,7 +5,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { 
   ChevronLeft, ChevronRight, Play, 
   Target, Zap, Shield, Info,
-  Terminal, Layout, Cpu, Flag, Star
+  Terminal, Layout, Cpu, Flag
 } from "lucide-react";
 import { SproutEIcon } from "./SproutEIcon";
 
@@ -160,19 +160,6 @@ export default function MissionPreview({ missionData, onStart }: MissionPreviewP
               )}
             </button>
           ))}
-
-          {/* ELITE CHALLENGE BOX */}
-          <div className="mt-auto p-4 bg-amber-950/20 border border-amber-500/20 relative overflow-hidden">
-             <div className="absolute top-0 left-0 w-full h-0.5 bg-gradient-to-r from-amber-500/50 to-transparent" />
-             <div className="flex items-center gap-2 mb-2">
-                <Star className="w-4 h-4 text-amber-400" />
-                <span className="text-[10px] font-bold text-amber-400 uppercase tracking-widest">Elite Challenge</span>
-             </div>
-             <p className="text-xs text-slate-400 mb-1">
-               Optimal: <span className="text-amber-300 font-mono font-bold">{mission.optimalMoves}</span> moves
-             </p>
-             <p className="text-[10px] text-slate-500">Complete with 3 stars for bonus XP!</p>
-          </div>
 
           {/* SPROUT-E COMMENTARY BOX */}
           <div className="p-4 bg-indigo-950/20 border border-indigo-500/20 flex items-start gap-3">

@@ -530,4 +530,16 @@ export default defineSchema({
   })
     .index("by_user", ["userId"])
     .index("by_user_achievement", ["userId", "achievementId"]),
+
+  // ============================================
+  // AI Usage Tracking (Daily Quota)
+  // ============================================
+  aiUsage: defineTable({
+    clerkId: v.string(),
+    date: v.string(), // YYYY-MM-DD (UTC)
+    count: v.number(),
+    lastUsedAt: v.number(),
+    route: v.optional(v.string()),
+  })
+    .index("by_clerkId_date", ["clerkId", "date"]),
 });

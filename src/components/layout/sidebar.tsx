@@ -2,7 +2,7 @@
 import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useUI } from "@/context/UIContext";
-import { LayoutDashboard, Target, Settings, Pin, PinOff, LogOut, Gamepad2, ShieldAlert, Activity, Terminal } from "lucide-react";
+import { LayoutDashboard, Target, Settings, Pin, PinOff, LogOut, Gamepad2, ShieldAlert, Terminal } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useClerk } from "@clerk/nextjs";
@@ -10,14 +10,15 @@ import { useCurrentUser } from "@/hooks/use-current-user";
 import { useQuery } from "convex/react";
 import { api } from "@/../convex/_generated/api";
 import { useI18n } from "@/providers/i18n-provider";
-import { SproutEIcon } from "@/components/game/SproutEIcon";
 
 // Group Component for Hierarchy
-const SidebarGroup = ({ label, children }: { label: string; children: React.ReactNode }) => (
+const SidebarGroup = ({ label, children }: { label?: string; children: React.ReactNode }) => (
   <div className="space-y-2 pt-6 first:pt-2 flex flex-col gap-1">
-    <p className="px-4 text-[10px] font-mono font-bold text-slate-600 tracking-[0.3em] uppercase mb-2">
-      {label}
-    </p>
+    {label && (
+      <p className="px-4 text-xs font-bold uppercase tracking-widest text-slate-500 mb-2">
+        {label}
+      </p>
+    )}
     <div>{children}</div>
   </div>
 );
@@ -46,9 +47,9 @@ const SidebarLink = ({ icon: Icon, label, href, active, sm = false }: { icon: Si
         <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse" />
       )}
 
-      <Icon size={sm ? 14 : 18} className={`transition-all ${active ? 'text-purple-400 drop-shadow-[0_0_8px_rgba(168,85,247,0.5)]' : 'group-hover:scale-110'}`} />
+      <Icon size={18} className={`transition-all ${active ? 'text-purple-400 drop-shadow-[0_0_8px_rgba(168,85,247,0.5)]' : 'group-hover:scale-110'}`} />
       
-      <span className={`${sm ? "text-[10px]" : "text-xs font-bold"} uppercase tracking-widest transition-colors ${active ? 'text-white' : 'text-slate-400 group-hover:text-white'}`}>
+      <span className={`text-xs font-bold uppercase tracking-widest transition-colors ${active ? 'text-white' : 'text-slate-400 group-hover:text-white'}`}>
         {label}
       </span>
     </Link>
@@ -65,16 +66,24 @@ export default function Sidebar() {
   
   // Fetch real game stats for sector progress
   const gameStats = useQuery(api.functions.getUserGameStats, { gameId: "code-playground" });
+  const leaderboard = useQuery(api.functions.getLeaderboard, { limit: 10000 });
 
   // Calculate real sector progress (same as dashboard)
   const completedLevels = gameStats?.stats?.completedLevels ?? 0;
-  const sectorProgress = Math.min(Math.round((completedLevels / 30) * 100), 100);
+  const totalLevels = 30;
+  const sectorProgress = totalLevels > 0 ? Math.min(Math.round((completedLevels / totalLevels) * 100), 100) : 0;
 
   const isAdmin = user?.role === "admin";
 
-  const logicProgress = Math.min(100, 35 + completedLevels * 2);
-  const syntaxProgress = Math.min(100, 20 + completedLevels * 1.5);
-  const loopsProgress = Math.min(100, 10 + completedLevels * 1.2);
+  const logicProgress = sectorProgress;
+  const syntaxProgress = Math.min(100, gameStats?.stats?.avgScore ?? 0);
+  const loopsProgress = completedLevels > 0
+    ? Math.min(100, Math.round(((gameStats?.stats?.optimalLevels ?? 0) / completedLevels) * 100))
+    : 0;
+  const neuralSync = Math.min(100, gameStats?.stats?.avgScore ?? 0);
+
+  const userRank = leaderboard?.findIndex(p => p.userId === user?._id) ?? -1;
+  const globalRank = userRank >= 0 ? `#${userRank + 1}` : "#-";
 
   // The sidebar is "active" (visible) if it's either hovered OR pinned
   const isVisible = isHovered || isPinned;
@@ -121,20 +130,10 @@ export default function Sidebar() {
                 <SidebarLink active={pathname === "/missions"} icon={Target} label={t.sidebar.missionHub} href="/missions" />
                 <SidebarLink active={pathname === "/game-hub"} icon={Gamepad2} label={t.sidebar.gameHub} href="/game-hub" />
               <SidebarLink active={pathname === "/playground"} icon={Terminal} label={t.sidebar.playground} href="/playground" sm />
-                <SidebarLink active={pathname === "/profile"} icon={Activity} label={t.sidebar.profile} href="/profile" />
             </SidebarGroup>
 
-            {/* Sprout-E Home Base */}
             <div className="px-3 space-y-3">
-              <div className="flex items-center gap-3 p-3 bg-white/5 border border-white/10 group hover:border-indigo-500/50 transition-colors cursor-help">
-                <SproutEIcon size="sm" isThinking={false} />
-                <div>
-                  <p className="text-[10px] font-black text-indigo-400 uppercase">Sprout-e v1.0</p>
-                  <p className="text-[9px] text-slate-400 leading-tight">"Ready for mission deployment, Cadet."</p>
-                </div>
-              </div>
-
-              <SidebarGroup label={t.sidebar.system}>
+              <SidebarGroup>
                 <SidebarLink active={pathname === "/settings"} icon={Settings} label={t.sidebar.settings} href="/settings" sm />
                 {isAdmin && (
                   <SidebarLink active={pathname === "/admin"} icon={ShieldAlert} label={t.sidebar.adminConsole} href="/admin" sm />
@@ -148,7 +147,7 @@ export default function Sidebar() {
            {/* Mini Progress HUD */}
            {user && (
                <div className="px-6 pt-4 pb-2">
-                   <div className="flex justify-between text-[10px] font-bold uppercase mb-1 text-slate-500">
+                   <div className="flex justify-between text-xs font-bold uppercase tracking-widest mb-1 text-slate-500">
                       <span>{t.sidebar.sectorProgress}</span>
                       <span className="text-purple-400">{sectorProgress}%</span>
                    </div>
@@ -164,8 +163,8 @@ export default function Sidebar() {
                  <div className="absolute inset-0 bg-[url('/grid.svg')] opacity-5 pointer-events-none" />
 
                  <div className="flex justify-between items-end">
-                   <p className="text-[10px] font-mono text-indigo-400">NEURAL_SYNC</p>
-                   <p className="text-lg font-black text-white">{Math.max(72, sectorProgress)}%</p>
+                   <p className="text-xs font-bold uppercase tracking-widest text-indigo-400">Neural Sync</p>
+                   <p className="text-lg font-black text-white">{neuralSync}%</p>
                  </div>
 
                  <div className="space-y-2">
@@ -176,12 +175,12 @@ export default function Sidebar() {
 
                  <div className="pt-2 border-t border-white/5 flex gap-4">
                    <div className="text-center">
-                     <p className="text-[8px] text-slate-500">STREAK</p>
+                     <p className="text-[9px] font-bold uppercase tracking-widest text-slate-500">Streak</p>
                      <p className="text-xs font-bold text-orange-400">{user?.progress?.currentStreak ?? 0}D</p>
                    </div>
                    <div className="text-center">
-                     <p className="text-[8px] text-slate-500">RANK</p>
-                     <p className="text-xs font-bold text-blue-400">#42</p>
+                     <p className="text-[9px] font-bold uppercase tracking-widest text-slate-500">Rank</p>
+                     <p className="text-xs font-bold text-blue-400">{globalRank}</p>
                    </div>
                  </div>
                </div>
@@ -200,8 +199,8 @@ export default function Sidebar() {
                      </div>
                    )}
                    <div>
-                     <p className="text-xs font-bold text-white uppercase">{user?.displayName || "User"}</p>
-                     <p className="text-[9px] text-emerald-500 font-mono italic">VIEW CADET FILE</p>
+                     <p className="text-xs font-bold uppercase tracking-widest text-white">{user?.displayName || "User"}</p>
+                     <p className="text-[9px] font-bold uppercase tracking-widest text-emerald-500 italic">View Cadet File</p>
                    </div>
                  </div>
                </Link>
@@ -216,8 +215,8 @@ export default function Sidebar() {
                  </div>
                
                  <div className="flex-1 text-left overflow-hidden">
-                   <div className="text-[10px] font-bold text-white uppercase truncate">{t.sidebar.disconnect.toUpperCase()}</div>
-                   <div className="text-[9px] font-mono text-slate-500">SESSION_END</div>
+                   <div className="text-[10px] font-bold uppercase tracking-widest text-white truncate">{t.sidebar.disconnect.toUpperCase()}</div>
+                   <div className="text-[9px] font-bold uppercase tracking-widest text-slate-500">Session End</div>
                  </div>
                </button>
              </div>
@@ -241,7 +240,7 @@ export default function Sidebar() {
 
 const SkillBar = ({ label, progress, color }: { label: string; progress: number; color: string }) => (
   <div className="space-y-1">
-    <div className="flex justify-between text-[8px] font-mono text-slate-500 uppercase">
+    <div className="flex justify-between text-[9px] font-bold uppercase tracking-widest text-slate-500">
       <span>{label}</span>
       <span>{progress}%</span>
     </div>

@@ -90,6 +90,19 @@ export function BlockRunner({ missionId, track, initialBlocks, onSuccess }: Bloc
          });
          
          const data = await res.json();
+
+         if (res.status === 401) {
+             setConsoleOutput(">> Error: Unauthorized");
+             setFeedback("Please sign in to use Sprout-E.");
+             return;
+         }
+
+         if (res.status === 429) {
+             setConsoleOutput(">> Error: Rate limited");
+             const limit = typeof data.limit === "number" ? data.limit : 3;
+             setFeedback(`Daily limit reached (${limit}/${limit}). Try again tomorrow!`);
+             return;
+         }
          
          // Mock Validation (replace with AI response in real logic if needed)
          const isValid = validateLogic(executionSlot, track);

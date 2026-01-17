@@ -7,7 +7,15 @@ import { cn } from "@/lib/utils";
 
 const POSITION_KEY = "sproutbot-position";
 
-export function SproutBot({ message, missionId }: { message?: string, missionId?: string | null }) {
+export function SproutBot({
+  message,
+  missionId,
+  context,
+}: {
+  message?: string;
+  missionId?: string | null;
+  context?: string;
+}) {
   const [isBlinking, setIsBlinking] = useState(false);
   const [tip, setTip] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
@@ -77,11 +85,23 @@ export function SproutBot({ message, missionId }: { message?: string, missionId?
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ 
           missionId,
-          context: `User is on mission ${missionId}. Provide a brief, encouraging hint.`,
+          context: context || `User is on mission ${missionId}. Provide a brief, encouraging hint.`,
           language: 'en'
         })
       });
       const data = await res.json();
+
+      if (res.status === 401) {
+        setTip("Please sign in to use Sprout-E.");
+        return;
+      }
+
+      if (res.status === 429) {
+        const limit = typeof data.limit === "number" ? data.limit : 3;
+        setTip(`Daily limit reached (${limit}/${limit}). Try again tomorrow!`);
+        return;
+      }
+
       if (data.tip) {
         setTip(data.tip);
         // Cooldown for 15 seconds (reduced for free tier usage)
