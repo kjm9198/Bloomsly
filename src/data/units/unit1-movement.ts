@@ -1,16 +1,9 @@
-/**
- * Unit 1: Basic Movement
- * 20 levels with progressive difficulty and i18n support
- * 
- * Difficulty Curve:
- * - Levels 1-5: Intro (single commands)
- * - Levels 6-12: Mid (obstacles, turns)
- * - Levels 13-20: Advanced (loops, optimization, collection)
- */
-
 import { Locale } from '@/lib/i18n';
 
-// Types for level configuration
+// ==========================================
+// TYPES (Keep these as they are)
+// ==========================================
+
 export interface LevelConfig {
   width: number;
   height: number;
@@ -49,6 +42,7 @@ export interface UnitLevel {
     maxSteps?: number;
     maxLines?: number;
   };
+  showPreview: boolean; // Flag to indicate if a preview should be shown for this level
 }
 
 export interface UnitData {
@@ -59,87 +53,62 @@ export interface UnitData {
   i18n: Record<Locale, Record<string, { title: string; description: string; goal: string }>>;
 }
 
-// i18n translations for Unit 1
+// ==========================================
+// I18N TRANSLATIONS (Updated for Levels 1-10)
+// ==========================================
 const UNIT1_I18N: UnitData['i18n'] = {
   en: {
-    unit_title: { title: 'Basic Movement', description: 'Learn the fundamentals of robot control', goal: '' },
-    m_01: { title: 'Ignition', description: 'Your very first command!', goal: 'Move 1 step forward to the flag.' },
-    m_02: { title: 'Walking Straight', description: 'Practice moving multiple times.', goal: 'Move 3 steps forward to reach the flag.' },
-    m_03: { title: 'A Bit Further', description: 'Keep practicing forward movement.', goal: 'Move 5 steps to reach the portal.' },
-    m_04: { title: 'First Turn', description: 'Learn to change direction!', goal: 'Turn right, then move forward.' },
-    m_05: { title: 'Left & Right', description: 'Master both turning directions.', goal: 'Use both turn_left() and turn_right().' },
-    m_06: { title: 'The Corner', description: 'Navigate around a simple corner.', goal: 'Go right, then down to the flag.' },
-    m_07: { title: 'Avoid the Wall', description: 'Your first obstacle!', goal: 'Go around the wall to reach the goal.' },
-    m_08: { title: 'Tight Squeeze', description: 'Navigate a narrow path.', goal: 'Find the safe path through obstacles.' },
-    m_09: { title: 'The Maze Begins', description: 'Simple maze navigation.', goal: 'Navigate through the mini maze.' },
-    m_10: { title: 'The Glass Wall', description: 'Multiple obstacles ahead!', goal: 'Navigate around the neural obstruction.' },
-    m_11: { title: 'Coin Hunter', description: 'Collect items along the way!', goal: 'Collect the coin, then reach the flag.' },
-    m_12: { title: 'Double Treasure', description: 'Collect multiple items.', goal: 'Collect both coins before finishing.' },
-    m_13: { title: 'Loop Introduction', description: 'Learn the magic of loops!', goal: 'Use for loop to move 4 times.' },
-    m_14: { title: 'Loop & Turn', description: 'Combine loops with turns.', goal: 'Use a loop, then turn and continue.' },
-    m_15: { title: 'The L-Shape', description: 'Master L-shaped paths with loops.', goal: 'Navigate the L using efficient loops.' },
-    m_16: { title: 'Zigzag Pattern', description: 'Create a zigzag movement!', goal: 'Complete the zigzag pattern.' },
-    m_17: { title: 'The Square', description: 'Move in a perfect square.', goal: 'Complete a full square loop.' },
-    m_18: { title: 'Collect & Loop', description: 'Loops + collection challenge.', goal: 'Use loops to collect all stars.' },
-    m_19: { title: 'Optimization', description: 'Find the shortest solution!', goal: 'Reach the goal in under 5 lines of code.' },
-    m_20: { title: 'The Gauntlet', description: 'Ultimate movement mastery test!', goal: 'Use all skills to complete the challenge.' },
+    unit_title: { title: 'Sector Alpha: Logic Core', description: 'Initialize navigation protocols', goal: '' },
+    m_01: { title: 'System Ignition', description: 'Initialize movement protocols.', goal: 'Move 1 step forward.' },
+    m_02: { title: 'Neural Data Stream', description: 'Data Node detected ahead.', goal: 'Collect the Node and reach the portal.' },
+    m_03: { title: 'Orientation Protocol', description: 'The robot has a "face".', goal: 'Turn Left to face the flag.' },
+    m_04: { title: 'Vector Alignment', description: 'Combine turning and moving.', goal: 'Turn Right and move to the target.' },
+    m_05: { title: 'The Firewall', description: 'Obstacle detected.', goal: 'Navigate around the single wall block.' },
+    m_06: { title: 'Route Calculation', description: 'Complex obstruction ahead.', goal: 'Plan a path around the corner.' },
+    m_07: { title: 'The Zig-Zag', description: 'Tight maneuvering required.', goal: 'Navigate the narrow corridor.' },
+    m_08: { title: 'Branching Paths', description: 'Multiple options detected.', goal: 'Choose the path with the Star.' },
+    m_09: { title: 'Logic Optimization', description: 'Efficiency test.', goal: 'Collect 3 Nodes using the shortest path.' },
+    m_10: { title: 'Sector Gatekeeper', description: 'BOSS: Alpha Core Maze.', goal: 'Navigate the Crystal Maze to unlock Section B.' },
   },
   vi: {
-    unit_title: { title: 'Di Chuyển Cơ Bản', description: 'Học cách điều khiển robot', goal: '' },
-    m_01: { title: 'Khởi Động', description: 'Lệnh đầu tiên của bạn!', goal: 'Di chuyển 1 bước về phía trước đến cờ.' },
-    m_02: { title: 'Đi Thẳng', description: 'Luyện tập di chuyển nhiều lần.', goal: 'Di chuyển 3 bước về phía trước để đến cờ.' },
-    m_03: { title: 'Xa Hơn Một Chút', description: 'Tiếp tục luyện tập di chuyển.', goal: 'Di chuyển 5 bước để đến cổng.' },
-    m_04: { title: 'Quay Đầu Tiên', description: 'Học cách đổi hướng!', goal: 'Quay phải, rồi di chuyển về phía trước.' },
-    m_05: { title: 'Trái & Phải', description: 'Làm chủ cả hai hướng quay.', goal: 'Sử dụng cả turn_left() và turn_right().' },
-    m_06: { title: 'Góc Cua', description: 'Điều hướng qua góc đơn giản.', goal: 'Đi phải, sau đó xuống đến cờ.' },
-    m_07: { title: 'Tránh Tường', description: 'Chướng ngại vật đầu tiên!', goal: 'Đi vòng qua tường để đến đích.' },
-    m_08: { title: 'Khe Hẹp', description: 'Điều hướng con đường hẹp.', goal: 'Tìm đường an toàn qua chướng ngại vật.' },
-    m_09: { title: 'Mê Cung Bắt Đầu', description: 'Điều hướng mê cung đơn giản.', goal: 'Điều hướng qua mê cung nhỏ.' },
-    m_10: { title: 'Bức Tường Thủy Tinh', description: 'Nhiều chướng ngại vật phía trước!', goal: 'Điều hướng quanh vật cản.' },
-    m_11: { title: 'Thợ Săn Xu', description: 'Thu thập vật phẩm dọc đường!', goal: 'Thu thập xu, rồi đến cờ.' },
-    m_12: { title: 'Kho Báu Đôi', description: 'Thu thập nhiều vật phẩm.', goal: 'Thu thập cả hai xu trước khi hoàn thành.' },
-    m_13: { title: 'Giới Thiệu Vòng Lặp', description: 'Học phép thuật vòng lặp!', goal: 'Dùng vòng for để di chuyển 4 lần.' },
-    m_14: { title: 'Lặp & Quay', description: 'Kết hợp vòng lặp với quay.', goal: 'Dùng vòng lặp, quay và tiếp tục.' },
-    m_15: { title: 'Hình Chữ L', description: 'Làm chủ đường chữ L với vòng lặp.', goal: 'Điều hướng chữ L với vòng lặp hiệu quả.' },
-    m_16: { title: 'Mẫu Zigzag', description: 'Tạo chuyển động zigzag!', goal: 'Hoàn thành mẫu zigzag.' },
-    m_17: { title: 'Hình Vuông', description: 'Di chuyển theo hình vuông hoàn hảo.', goal: 'Hoàn thành vòng lặp hình vuông.' },
-    m_18: { title: 'Thu Thập & Lặp', description: 'Thử thách vòng lặp + thu thập.', goal: 'Dùng vòng lặp để thu thập tất cả sao.' },
-    m_19: { title: 'Tối Ưu Hóa', description: 'Tìm giải pháp ngắn nhất!', goal: 'Đến đích trong dưới 5 dòng code.' },
-    m_20: { title: 'Thử Thách Cuối', description: 'Bài kiểm tra kỹ năng tổng hợp!', goal: 'Dùng tất cả kỹ năng để hoàn thành.' },
+    unit_title: { title: 'Khu Vực Alpha: Lõi Logic', description: 'Khởi tạo giao thức điều hướng', goal: '' },
+    m_01: { title: 'Khởi Động Hệ Thống', description: 'Khởi tạo giao thức di chuyển.', goal: 'Tiến 1 bước.' },
+    m_02: { title: 'Luồng Dữ Liệu Neural', description: 'Phát hiện Node dữ liệu phía trước.', goal: 'Thu thập Node và đến cổng.' },
+    m_03: { title: 'Giao Thức Định Hướng', description: 'Robot có "hướng mặt".', goal: 'Quay Trái để hướng về cờ.' },
+    m_04: { title: 'Căn Chỉnh Vector', description: 'Kết hợp quay và di chuyển.', goal: 'Quay Phải và đi đến mục tiêu.' },
+    m_05: { title: 'Tường Lửa', description: 'Phát hiện vật cản.', goal: 'Điều hướng vòng qua khối tường.' },
+    m_06: { title: 'Tính Toán Lộ Trình', description: 'Vật cản phức tạp phía trước.', goal: 'Lập kế hoạch đi vòng qua góc.' },
+    m_07: { title: 'Đường Zig-Zag', description: 'Yêu cầu di chuyển khéo léo.', goal: 'Điều hướng qua hành lang hẹp.' },
+    m_08: { title: 'Đường Phân Nhánh', description: 'Phát hiện nhiều lựa chọn.', goal: 'Chọn đường có Ngôi Sao.' },
+    m_09: { title: 'Tối Ưu Hóa Logic', description: 'Kiểm tra hiệu suất.', goal: 'Thu thập 3 Node bằng đường ngắn nhất.' },
+    m_10: { title: 'Người Giữ Cổng', description: 'BOSS: Mê Cung Lõi Alpha.', goal: 'Vượt qua Mê Cung Pha Lê để mở Khối B.' },
   },
   pl: {
-    unit_title: { title: 'Podstawowy Ruch', description: 'Naucz się podstaw sterowania robotem', goal: '' },
-    m_01: { title: 'Zapłon', description: 'Twoja pierwsza komenda!', goal: 'Przesuń się o 1 krok do flagi.' },
-    m_02: { title: 'Idź Prosto', description: 'Ćwicz wielokrotne ruchy.', goal: 'Przesuń się o 3 kroki do flagi.' },
-    m_03: { title: 'Trochę Dalej', description: 'Kontynuuj ćwiczenie ruchu.', goal: 'Przesuń się o 5 kroków do portalu.' },
-    m_04: { title: 'Pierwszy Skręt', description: 'Naucz się zmieniać kierunek!', goal: 'Skręć w prawo, potem idź naprzód.' },
-    m_05: { title: 'Lewo i Prawo', description: 'Opanuj oba kierunki skrętu.', goal: 'Użyj turn_left() i turn_right().' },
-    m_06: { title: 'Róg', description: 'Nawiguj prosty róg.', goal: 'Idź w prawo, potem w dół do flagi.' },
-    m_07: { title: 'Omiń Ścianę', description: 'Twoja pierwsza przeszkoda!', goal: 'Omiń ścianę, aby dotrzeć do celu.' },
-    m_08: { title: 'Ciasny Przejazd', description: 'Nawiguj wąską ścieżką.', goal: 'Znajdź bezpieczną ścieżkę przez przeszkody.' },
-    m_09: { title: 'Labirynt Początek', description: 'Prosta nawigacja w labiryncie.', goal: 'Nawiguj przez mini labirynt.' },
-    m_10: { title: 'Szklana Ściana', description: 'Wiele przeszkód przed tobą!', goal: 'Nawiguj wokół neuralnej blokady.' },
-    m_11: { title: 'Łowca Monet', description: 'Zbieraj przedmioty po drodze!', goal: 'Zbierz monetę, potem dotrzeć do flagi.' },
-    m_12: { title: 'Podwójny Skarb', description: 'Zbierz wiele przedmiotów.', goal: 'Zbierz obie monety przed końcem.' },
-    m_13: { title: 'Wprowadzenie Pętli', description: 'Poznaj magię pętli!', goal: 'Użyj pętli for, aby ruszyć 4 razy.' },
-    m_14: { title: 'Pętla i Skręt', description: 'Połącz pętle ze skrętami.', goal: 'Użyj pętli, skręć i kontynuuj.' },
-    m_15: { title: 'Kształt L', description: 'Opanuj ścieżki L z pętlami.', goal: 'Nawiguj L efektywnymi pętlami.' },
-    m_16: { title: 'Wzór Zygzak', description: 'Stwórz ruch zygzakowaty!', goal: 'Ukończ wzór zygzaka.' },
-    m_17: { title: 'Kwadrat', description: 'Ruszaj w idealnym kwadracie.', goal: 'Ukończ pełną pętlę kwadratową.' },
-    m_18: { title: 'Zbierz i Pętla', description: 'Wyzwanie pętli + zbierania.', goal: 'Użyj pętli, aby zebrać gwiazdy.' },
-    m_19: { title: 'Optymalizacja', description: 'Znajdź najkrótsze rozwiązanie!', goal: 'Dotrzeć do celu w mniej niż 5 linii.' },
-    m_20: { title: 'Rękawica', description: 'Ostateczny test umiejętności!', goal: 'Użyj wszystkich umiejętności.' },
+    unit_title: { title: 'Sektor Alpha: Rdzeń Logiki', description: 'Inicjalizacja protokołów nawigacji', goal: '' },
+    m_01: { title: 'Zapłon Systemu', description: 'Zainicjuj protokoły ruchu.', goal: 'Rusz się 1 krok naprzód.' },
+    m_02: { title: 'Strumień Danych', description: 'Wykryto Node Danych.', goal: 'Zbierz Node i dotrzyj do portalu.' },
+    m_03: { title: 'Protokół Orientacji', description: 'Robot ma "twarz".', goal: 'Skręć w Lewo, by patrzeć na flagę.' },
+    m_04: { title: 'Wyrównanie Wektora', description: 'Połącz skręcanie i ruch.', goal: 'Skręć w Prawo i idź do celu.' },
+    m_05: { title: 'Firewall', description: 'Wykryto przeszkodę.', goal: 'Omiń pojedynczy blok ściany.' },
+    m_06: { title: 'Kalkulacja Trasy', description: 'Złożona blokada przed Tobą.', goal: 'Zaplanuj trasę wokół rogu.' },
+    m_07: { title: 'Zygzak', description: 'Wymagane precyzyjne manewry.', goal: 'Przejdź przez wąski korytarz.' },
+    m_08: { title: 'Rozwidlenie', description: 'Wykryto wiele opcji.', goal: 'Wybierz ścieżkę z Gwiazdą.' },
+    m_09: { title: 'Optymalizacja Logiki', description: 'Test wydajności.', goal: 'Zbierz 3 Nody najkrótszą drogą.' },
+    m_10: { title: 'Strażnik Sektora', description: 'BOSS: Labirynt Alpha.', goal: 'Przejdź Labirynt, by odblokować Sekcję B.' },
   },
 };
 
-// Level configurations for Unit 1
+// ==========================================
+// LEVEL CONFIGURATIONS (1-10 ONLY)
+// ==========================================
+
 export const UNIT1_MOVEMENT: UnitData = {
   unitId: 'unit_01_movement',
   unitKey: 'basic-movement',
-  totalLevels: 20,
+  totalLevels: 10, // Updated to reflect current set
   i18n: UNIT1_I18N,
   levels: [
-    // LEVEL 1: Ignition - Single step forward
+    // LEVEL 1: Ignition (The First Step)
     {
       id: 'u1-m01',
       levelNumber: 1,
@@ -148,7 +117,7 @@ export const UNIT1_MOVEMENT: UnitData = {
       baseXP: 50,
       maxStars: 3,
       difficulty: 'intro',
-      theme: 'forest',
+      theme: 'space', // Theme updated to match "Sektor Alpha"
       characterSprite: 'robot',
       grid: {
         width: 3,
@@ -162,20 +131,21 @@ export const UNIT1_MOVEMENT: UnitData = {
       steps: [{
         order: 1,
         instruction: {
-          en: 'Welcome! Use move_forward() to make the robot take one step toward the flag.',
-          vi: 'Chào mừng! Dùng move_forward() để robot tiến một bước đến cờ.',
-          pl: 'Witaj! Użyj move_forward() aby robot zrobił krok do flagi.',
+          en: 'Initialize Sprout-E. Use move_forward() to reach the Sync Point.',
+          vi: 'Khởi động Sprout-E. Dùng move_forward() để đến Điểm Đồng Bộ.',
+          pl: 'Zainicjuj Sprout-E. Użyj move_forward(), aby dotrzeć do Punktu Sync.',
         },
         expectedPattern: 'move_forward',
         hints: [{ en: '💡 Type: move_forward()', vi: '💡 Gõ: move_forward()', pl: '💡 Wpisz: move_forward()' }],
-        starterCode: '# Your first command!\n',
+        starterCode: '# Initialize Movement\n',
       }],
       solution: 'move_forward()',
       availableCommands: ['move_forward()'],
       successConditions: { reachGoal: true },
+      showPreview: true, // Tutorial on move_forward()
     },
-    
-    // LEVEL 2: Walking Straight - 3 steps
+
+    // LEVEL 2: Neural Data Stream (Rhythm & Collection)
     {
       id: 'u1-m02',
       levelNumber: 2,
@@ -184,151 +154,155 @@ export const UNIT1_MOVEMENT: UnitData = {
       baseXP: 30,
       maxStars: 3,
       difficulty: 'intro',
-      theme: 'forest',
+      theme: 'space',
       characterSprite: 'robot',
       grid: {
         width: 5,
         height: 3,
         characterStart: { x: 0, y: 1 },
         characterDirection: 'right',
-        goals: [{ x: 3, y: 1, type: 'flag' }],
+        goals: [{ x: 4, y: 1, type: 'portal' }],
         obstacles: [],
-        collectibles: [],
+        collectibles: [{ x: 2, y: 1, type: 'star' }], // The "Neural Node"
       },
       steps: [{
         order: 1,
         instruction: {
-          en: 'The flag is 3 steps away. Call move_forward() three times!',
-          vi: 'Cờ cách 3 bước. Gọi move_forward() ba lần!',
-          pl: 'Flaga jest 3 kroki dalej. Wywołaj move_forward() trzy razy!',
+          en: 'A Neural Node is emitting signals at (2, 1). Move Sprout-E forward 4 times to collect the node and synchronize with the Alpha Portal.',
+          pl: 'Neural Node emituje sygnały na (2, 1). Przesuń Sprout-E do przodu 4 razy, aby zebrać węzeł i zsynchronizować się z Portalem Alpha.',
+          vi: 'Một Node Neural đang phát tín hiệu tại (2, 1). Di chuyển Sprout-E về phía trước 4 lần để thu thập node và đồng bộ hóa với Cổng Alpha.',
         },
         expectedPattern: 'move_forward',
-        hints: [{ en: '💡 Write move_forward() on 3 separate lines', vi: '💡 Viết move_forward() trên 3 dòng riêng', pl: '💡 Napisz move_forward() na 3 osobnych liniach' }],
-        starterCode: '# Move 3 times\n',
+        hints: [{ en: '💡 move_forward() 4 times', pl: '💡 4 razy move_forward()', vi: '💡 move_forward() 4 lần' }],
+        starterCode: '# Data Acquisition Protocol\n',
       }],
-      solution: 'move_forward()\nmove_forward()\nmove_forward()',
+      solution: 'move_forward()\nmove_forward()\nmove_forward()\nmove_forward()',
       availableCommands: ['move_forward()'],
-      successConditions: { reachGoal: true },
+      successConditions: { reachGoal: true, collectAll: true },
+      showPreview: true, // Tutorial on collecting Stars
     },
-    
-    // LEVEL 3: A Bit Further - 5 steps
+
+    // LEVEL 3: Orientation Protocol (Intro to Turning)
     {
       id: 'u1-m03',
       levelNumber: 3,
       key: 'm_03',
       requiredLevelId: 'u1-m02',
-      baseXP: 35,
+      baseXP: 40,
       maxStars: 3,
       difficulty: 'intro',
-      theme: 'forest',
+      theme: 'space',
       characterSprite: 'robot',
       grid: {
-        width: 7,
-        height: 3,
-        characterStart: { x: 0, y: 1 },
-        characterDirection: 'right',
-        goals: [{ x: 5, y: 1, type: 'portal' }],
+        width: 4,
+        height: 4,
+        characterStart: { x: 2, y: 2 },
+        characterDirection: 'down', // Facing down
+        goals: [{ x: 3, y: 2, type: 'flag' }], // Goal is to the RIGHT
         obstacles: [],
         collectibles: [],
       },
       steps: [{
         order: 1,
         instruction: {
-          en: 'The portal is 5 steps away. This is getting repetitive... soon you\'ll learn a better way!',
-          vi: 'Cổng cách 5 bước. Bắt đầu lặp lại rồi... sắp học cách tốt hơn!',
-          pl: 'Portal jest 5 kroków dalej. To się powtarza... wkrótce poznasz lepszy sposób!',
+          en: 'Warning: Wrong direction. Sprout-E is facing DOWN. Turn LEFT to face the flag.',
+          pl: 'Uwaga: Zły kierunek. Sprout-E patrzy w DÓŁ. Skręć w LEWO, by patrzeć na flagę.',
+          vi: 'Cảnh báo: Sai hướng. Sprout-E đang nhìn XUỐNG. Quay TRÁI để nhìn về cờ.',
         },
-        expectedPattern: 'move_forward',
-        hints: [{ en: '💡 5 move_forward() commands needed', vi: '💡 Cần 5 lệnh move_forward()', pl: '💡 Potrzebujesz 5 poleceń move_forward()' }],
-        starterCode: '# Move 5 times to the portal\n',
+        expectedPattern: 'turn_left|move_forward',
+        hints: [{ en: '💡 turn_left() then move_forward()', pl: '💡 turn_left() potem move_forward()', vi: '💡 turn_left() rồi move_forward()' }],
+        starterCode: '# Fix orientation\n',
       }],
-      solution: 'move_forward()\nmove_forward()\nmove_forward()\nmove_forward()\nmove_forward()',
-      availableCommands: ['move_forward()'],
+      solution: 'turn_left()\nmove_forward()',
+      availableCommands: ['move_forward()', 'turn_left()'],
       successConditions: { reachGoal: true },
+      showPreview: true, // Explaining the robot's "Face"
     },
-    
-    // LEVEL 4: First Turn
+
+    // LEVEL 4: Vector Alignment (Turning & Moving)
     {
       id: 'u1-m04',
       levelNumber: 4,
       key: 'm_04',
       requiredLevelId: 'u1-m03',
-      baseXP: 40,
+      baseXP: 50,
       maxStars: 3,
-      difficulty: 'intro',
-      theme: 'forest',
-      characterSprite: 'robot',
-      grid: {
-        width: 3,
-        height: 3,
-        characterStart: { x: 0, y: 0 },
-        characterDirection: 'down',
-        goals: [{ x: 2, y: 0, type: 'flag' }],
-        obstacles: [],
-        collectibles: [],
-      },
-      steps: [{
-        order: 1,
-        instruction: {
-          en: 'The robot is facing down, but the flag is to the right! Use turn_left() to face right, then move.',
-          vi: 'Robot đang quay xuống, nhưng cờ ở bên phải! Dùng turn_left() để quay phải, rồi di chuyển.',
-          pl: 'Robot patrzy w dół, ale flaga jest po prawej! Użyj turn_left() aby patrzeć w prawo.',
-        },
-        expectedPattern: 'turn_left|move_forward',
-        hints: [{ en: '💡 turn_left() then move_forward() twice', vi: '💡 turn_left() rồi move_forward() hai lần', pl: '💡 turn_left() potem move_forward() dwa razy' }],
-        starterCode: '# Turn to face the flag, then move\n',
-      }],
-      solution: 'turn_left()\nmove_forward()\nmove_forward()',
-      availableCommands: ['move_forward()', 'turn_left()'],
-      successConditions: { reachGoal: true },
-    },
-    
-    // LEVEL 5: Left & Right
-    {
-      id: 'u1-m05',
-      levelNumber: 5,
-      key: 'm_05',
-      requiredLevelId: 'u1-m04',
-      baseXP: 45,
-      maxStars: 3,
-      difficulty: 'intro',
-      theme: 'forest',
+      difficulty: 'beginner',
+      theme: 'space',
       characterSprite: 'robot',
       grid: {
         width: 4,
         height: 4,
         characterStart: { x: 1, y: 1 },
-        characterDirection: 'right',
-        goals: [{ x: 1, y: 3, type: 'flag' }],
+        characterDirection: 'up', // Facing Up
+        goals: [{ x: 3, y: 1, type: 'flag' }], // Goal is to the Right
         obstacles: [],
         collectibles: [],
       },
       steps: [{
         order: 1,
         instruction: {
-          en: 'Practice using both turn_left() and turn_right() to navigate to the flag below you.',
-          vi: 'Luyện tập dùng cả turn_left() và turn_right() để đến cờ phía dưới.',
-          pl: 'Ćwicz używanie turn_left() i turn_right() aby dotrzeć do flagi poniżej.',
+          en: 'Target is to your RIGHT. Use turn_right() to align your vector.',
+          pl: 'Cel jest po PRAWEJ. Użyj turn_right(), aby wyrównać wektor.',
+          vi: 'Mục tiêu bên PHẢI. Dùng turn_right() để căn chỉnh.',
         },
-        expectedPattern: 'turn_right|turn_left|move_forward',
-        hints: [{ en: '💡 Turn right to face down, then move twice', vi: '💡 Quay phải để quay xuống, rồi di chuyển hai lần', pl: '💡 Skręć w prawo aby patrzeć w dół, potem rusz dwa razy' }],
-        starterCode: '# Use turns to reach the flag\n',
+        expectedPattern: 'turn_right|move_forward',
+        hints: [{ en: '💡 Turn right, then move 2 steps', pl: '💡 Skręć w prawo, potem 2 kroki', vi: '💡 Quay phải, rồi đi 2 bước' }],
+        starterCode: '# Align and Move\n',
       }],
       solution: 'turn_right()\nmove_forward()\nmove_forward()',
       availableCommands: ['move_forward()', 'turn_left()', 'turn_right()'],
       successConditions: { reachGoal: true },
+      showPreview: false, // Just a variation of Level 3
     },
-    
-    // LEVEL 6: The Corner
+
+    // LEVEL 5: The Firewall (First Obstacle)
+    {
+      id: 'u1-m05',
+      levelNumber: 5,
+      key: 'm_05',
+      requiredLevelId: 'u1-m04',
+      baseXP: 60,
+      maxStars: 3,
+      difficulty: 'mid',
+      theme: 'dungeon', // Darker theme for obstacles
+      characterSprite: 'robot',
+      grid: {
+        width: 5,
+        height: 3,
+        characterStart: { x: 0, y: 1 },
+        characterDirection: 'right',
+        goals: [{ x: 4, y: 1, type: 'flag' }],
+        obstacles: [{ x: 2, y: 1, type: 'wall' }], // One block in the middle
+        collectibles: [],
+      },
+      steps: [{
+        order: 1,
+        instruction: {
+          en: 'Obstacle detected! You cannot move through walls. Navigate AROUND it.',
+          pl: 'Wykryto przeszkodę! Nie możesz przenikać ścian. Omiń ją.',
+          vi: 'Phát hiện vật cản! Không thể đi xuyên tường. Hãy đi VÒNG qua nó.',
+        },
+        expectedPattern: 'turn',
+        hints: [{ en: '💡 Go up, over, and back down', pl: '💡 Idź w górę, nad, i w dół', vi: '💡 Đi lên, qua, rồi xuống lại' }],
+        starterCode: '# Bypass the firewall\n',
+      }],
+      solution: 'move_forward()\nturn_left()\nmove_forward()\nturn_right()\nmove_forward()\nmove_forward()\nturn_right()\nmove_forward()\nturn_left()\nmove_forward()',
+      availableCommands: ['move_forward()', 'turn_left()', 'turn_right()'],
+      successConditions: { reachGoal: true },
+      showPreview: true, // Explaining that walls block movement
+    },
+
+    // LEVEL 6: Route Calculation (The Corner)
     {
       id: 'u1-m06',
       levelNumber: 6,
       key: 'm_06',
       requiredLevelId: 'u1-m05',
-      baseXP: 60,
+      baseXP: 70,
       maxStars: 3,
-      difficulty: 'beginner',
-      theme: 'forest',
+      difficulty: 'mid',
+      theme: 'dungeon',
       characterSprite: 'robot',
       grid: {
         width: 4,
@@ -336,26 +310,30 @@ export const UNIT1_MOVEMENT: UnitData = {
         characterStart: { x: 0, y: 0 },
         characterDirection: 'right',
         goals: [{ x: 3, y: 3, type: 'flag' }],
-        obstacles: [],
+        obstacles: [
+            { x: 1, y: 1, type: 'wall' }, { x: 2, y: 1, type: 'wall' }, 
+            { x: 1, y: 2, type: 'wall' }, { x: 2, y: 2, type: 'wall' }
+        ], // A block in the middle
         collectibles: [],
       },
       steps: [{
         order: 1,
         instruction: {
-          en: 'Navigate to the bottom-right corner. Go right, then turn and go down!',
-          vi: 'Điều hướng đến góc dưới bên phải. Đi phải, rồi quay và đi xuống!',
-          pl: 'Nawiguj do prawego dolnego rogu. Idź w prawo, potem skręć i idź w dół!',
+          en: 'Complex structure ahead. Follow the perimeter to reach the target.',
+          pl: 'Złożona struktura. Podążaj po obwodzie, by dotrzeć do celu.',
+          vi: 'Cấu trúc phức tạp. Đi theo viền để đến đích.',
         },
-        expectedPattern: 'move_forward|turn_right',
-        hints: [{ en: '💡 3 steps right, turn_right(), 3 steps forward', vi: '💡 3 bước phải, turn_right(), 3 bước tiến', pl: '💡 3 kroki w prawo, turn_right(), 3 kroki naprzód' }],
-        starterCode: '# Go to the corner\n',
+        expectedPattern: 'move_forward|turn',
+        hints: [{ en: '💡 Go all the way right, then down', pl: '💡 Idź do końca w prawo, potem w dół', vi: '💡 Đi hết sang phải, rồi xuống' }],
+        starterCode: '# Trace the perimeter\n',
       }],
       solution: 'move_forward()\nmove_forward()\nmove_forward()\nturn_right()\nmove_forward()\nmove_forward()\nmove_forward()',
       availableCommands: ['move_forward()', 'turn_left()', 'turn_right()'],
       successConditions: { reachGoal: true },
+      showPreview: false, // Increasing complexity only
     },
-    
-    // LEVEL 7: Avoid the Wall
+
+    // LEVEL 7: The Zig-Zag (Tight Maneuvering)
     {
       id: 'u1-m07',
       levelNumber: 7,
@@ -363,43 +341,7 @@ export const UNIT1_MOVEMENT: UnitData = {
       requiredLevelId: 'u1-m06',
       baseXP: 80,
       maxStars: 3,
-      difficulty: 'beginner',
-      theme: 'dungeon',
-      characterSprite: 'robot',
-      grid: {
-        width: 5,
-        height: 3,
-        characterStart: { x: 0, y: 1 },
-        characterDirection: 'right',
-        goals: [{ x: 4, y: 1, type: 'flag' }],
-        obstacles: [{ x: 2, y: 1, type: 'wall' }],
-        collectibles: [],
-      },
-      steps: [{
-        order: 1,
-        instruction: {
-          en: 'A wall blocks the direct path! Go around it - up or down, your choice.',
-          vi: 'Tường chặn đường trực tiếp! Đi vòng qua - lên hoặc xuống, tùy bạn.',
-          pl: 'Ściana blokuje bezpośrednią ścieżkę! Omiń ją - góra lub dół, twój wybór.',
-        },
-        expectedPattern: 'move_forward|turn',
-        hints: [{ en: '💡 Go up/down around the wall, then continue right', vi: '💡 Đi lên/xuống vòng qua tường, rồi tiếp tục sang phải', pl: '💡 Idź góra/dół wokół ściany, potem kontynuuj w prawo' }],
-        starterCode: '# Navigate around the obstacle\n',
-      }],
-      solution: 'move_forward()\nmove_forward()\nturn_left()\nmove_forward()\nturn_right()\nmove_forward()\nturn_right()\nmove_forward()\nturn_left()\nmove_forward()',
-      availableCommands: ['move_forward()', 'turn_left()', 'turn_right()'],
-      successConditions: { reachGoal: true },
-    },
-    
-    // LEVEL 8: Tight Squeeze
-    {
-      id: 'u1-m08',
-      levelNumber: 8,
-      key: 'm_08',
-      requiredLevelId: 'u1-m07',
-      baseXP: 100,
-      maxStars: 3,
-      difficulty: 'beginner',
+      difficulty: 'mid',
       theme: 'dungeon',
       characterSprite: 'robot',
       grid: {
@@ -409,28 +351,66 @@ export const UNIT1_MOVEMENT: UnitData = {
         characterDirection: 'right',
         goals: [{ x: 4, y: 2, type: 'flag' }],
         obstacles: [
-          { x: 1, y: 1, type: 'wall' }, { x: 2, y: 1, type: 'wall' }, { x: 3, y: 1, type: 'wall' },
-          { x: 1, y: 3, type: 'wall' }, { x: 2, y: 3, type: 'wall' }, { x: 3, y: 3, type: 'wall' },
+          { x: 1, y: 1, type: 'wall' }, { x: 1, y: 3, type: 'wall' },
+          { x: 3, y: 1, type: 'wall' }, { x: 3, y: 3, type: 'wall' }
         ],
         collectibles: [],
       },
       steps: [{
         order: 1,
         instruction: {
-          en: 'A narrow corridor! Navigate carefully through the gap in the walls.',
-          vi: 'Hành lang hẹp! Điều hướng cẩn thận qua khe hở trong tường.',
-          pl: 'Wąski korytarz! Nawiguj ostrożnie przez szczelinę w ścianach.',
+          en: 'Narrow corridor detected. Precision steering required.',
+          pl: 'Wykryto wąski korytarz. Wymagane precyzyjne sterowanie.',
+          vi: 'Hành lang hẹp. Cần lái chính xác.',
         },
         expectedPattern: 'move_forward',
-        hints: [{ en: '💡 The path through the middle is clear!', vi: '💡 Đường giữa thông thoáng!', pl: '💡 Ścieżka przez środek jest wolna!' }],
-        starterCode: '# Find the safe path\n',
+        hints: [{ en: '💡 Stay in the middle lane', pl: '💡 Trzymaj się środkowego pasa', vi: '💡 Đi làn giữa' }],
+        starterCode: '# Navigate the corridor\n',
       }],
       solution: 'move_forward()\nmove_forward()\nmove_forward()\nmove_forward()',
       availableCommands: ['move_forward()', 'turn_left()', 'turn_right()'],
       successConditions: { reachGoal: true },
+      showPreview: false, // Increasing complexity only
     },
-    
-    // LEVEL 9: The Maze Begins
+
+    // LEVEL 8: Branching Paths (Choice)
+    {
+      id: 'u1-m08',
+      levelNumber: 8,
+      key: 'm_08',
+      requiredLevelId: 'u1-m07',
+      baseXP: 90,
+      maxStars: 3,
+      difficulty: 'advanced',
+      theme: 'galaxy',
+      characterSprite: 'robot',
+      grid: {
+        width: 5,
+        height: 4,
+        characterStart: { x: 0, y: 1 },
+        characterDirection: 'right',
+        goals: [{ x: 4, y: 2, type: 'flag' }],
+        obstacles: [{ x: 2, y: 1, type: 'wall' }, { x: 2, y: 2, type: 'wall' }], // Split path
+        collectibles: [{ x: 2, y: 0, type: 'star' }], // Path A has a star
+      },
+      steps: [{
+        order: 1,
+        instruction: {
+          en: 'Two paths detected. The upper path contains a Neural Node. Choose wisely.',
+          pl: 'Dwie ścieżki. Górna zawiera Node. Wybierz mądrze.',
+          vi: 'Hai đường. Đường trên có Node. Chọn khôn ngoan.',
+        },
+        expectedPattern: 'turn',
+        hints: [{ en: '💡 Go UP to get the star, then down to flag', pl: '💡 Idź W GÓRĘ po gwiazdę, potem w dół do flagi', vi: '💡 Đi LÊN lấy sao, rồi xuống cờ' }],
+        starterCode: '# Choose the Star Path\n',
+      }],
+      solution: 'turn_left()\nmove_forward()\nturn_right()\nmove_forward()\nmove_forward()\nturn_right()\nmove_forward()\nmove_forward()',
+      availableCommands: ['move_forward()', 'turn_left()', 'turn_right()'],
+      successConditions: { reachGoal: true, collectAll: true },
+      showPreview: false, // Increasing complexity only
+    },
+
+    // LEVEL 9: Logic Optimization (Efficiency)
     {
       id: 'u1-m09',
       levelNumber: 9,
@@ -438,462 +418,84 @@ export const UNIT1_MOVEMENT: UnitData = {
       requiredLevelId: 'u1-m08',
       baseXP: 120,
       maxStars: 3,
-      difficulty: 'mid',
-      theme: 'dungeon',
+      difficulty: 'advanced',
+      theme: 'galaxy',
       characterSprite: 'robot',
       grid: {
         width: 5,
         height: 5,
-        characterStart: { x: 0, y: 0 },
-        characterDirection: 'right',
-        goals: [{ x: 4, y: 4, type: 'flag' }],
-        obstacles: [
-          { x: 1, y: 0, type: 'wall' },
-          { x: 1, y: 2, type: 'wall' }, { x: 2, y: 2, type: 'wall' },
-          { x: 3, y: 2, type: 'wall' }, { x: 3, y: 3, type: 'wall' },
+        characterStart: { x: 2, y: 2 }, // Start in middle
+        characterDirection: 'up',
+        goals: [{ x: 2, y: 2, type: 'portal' }], // Return to start
+        obstacles: [],
+        collectibles: [
+            { x: 2, y: 0, type: 'star' }, // Top
+            { x: 4, y: 2, type: 'star' }, // Right
+            { x: 0, y: 2, type: 'star' }  // Left
         ],
-        collectibles: [],
       },
       steps: [{
         order: 1,
         instruction: {
-          en: 'Navigate the mini maze! Plan your route carefully.',
-          vi: 'Điều hướng mê cung nhỏ! Lên kế hoạch đường đi cẩn thận.',
-          pl: 'Nawiguj mini labirynt! Zaplanuj trasę ostrożnie.',
+          en: 'Data Cluster detected. Collect all 3 nodes and return to center. Efficiency check active.',
+          pl: 'Klaster Danych. Zbierz 3 nody i wróć na środek. Test wydajności.',
+          vi: 'Cụm Dữ Liệu. Thu thập 3 node và về giữa. Kiểm tra hiệu suất.',
         },
-        expectedPattern: 'move_forward|turn',
-        hints: [{ en: '💡 Go down first, then find a way right', vi: '💡 Đi xuống trước, rồi tìm đường sang phải', pl: '💡 Idź najpierw w dół, potem znajdź drogę w prawo' }],
-        starterCode: '# Solve the maze\n',
+        expectedPattern: 'move_forward',
+        hints: [{ en: '💡 Plan your turns to minimize steps', pl: '💡 Zaplanuj zwroty by zminimalizować kroki', vi: '💡 Lên kế hoạch quay để giảm bước đi' }],
+        starterCode: '# Collect All and Return\n',
       }],
-      solution: 'turn_right()\nmove_forward()\nmove_forward()\nmove_forward()\nmove_forward()\nturn_left()\nmove_forward()\nmove_forward()\nmove_forward()\nmove_forward()',
+      solution: 'move_forward()\nmove_forward()\nturn_right()\nturn_right()\nmove_forward()\nmove_forward()\nturn_left()\nmove_forward()\nmove_forward()\nturn_right()\nturn_right()\nmove_forward()\nmove_forward()\nmove_forward()\nmove_forward()', // Example solution
       availableCommands: ['move_forward()', 'turn_left()', 'turn_right()'],
-      successConditions: { reachGoal: true },
+      successConditions: { reachGoal: true, collectAll: true, maxLines: 20 },
+      showPreview: false, // Increasing complexity only
     },
-    
-    // LEVEL 10: The Glass Wall
+
+    // LEVEL 10: SECTOR GATEKEEPER (The Boss)
     {
       id: 'u1-m10',
       levelNumber: 10,
       key: 'm_10',
       requiredLevelId: 'u1-m09',
-      baseXP: 150,
+      baseXP: 250,
       maxStars: 3,
-      difficulty: 'mid',
-      theme: 'dungeon',
+      difficulty: 'expert',
+      theme: 'crystal', // Distinct BOSS theme
       characterSprite: 'robot',
       grid: {
         width: 7,
-        height: 5,
-        characterStart: { x: 0, y: 2 },
-        characterDirection: 'right',
-        goals: [{ x: 6, y: 2, type: 'flag' }],
-        obstacles: [
-          { x: 3, y: 0, type: 'wall' }, { x: 3, y: 1, type: 'wall' },
-          { x: 3, y: 2, type: 'wall' }, { x: 3, y: 3, type: 'wall' },
-        ],
-        collectibles: [],
-      },
-      steps: [{
-        order: 1,
-        instruction: {
-          en: 'The glass wall blocks your path! Navigate around the neural obstruction.',
-          vi: 'Bức tường thủy tinh chặn đường! Điều hướng quanh vật cản.',
-          pl: 'Szklana ściana blokuje ścieżkę! Nawiguj wokół przeszkody.',
-        },
-        expectedPattern: 'move_forward|turn',
-        hints: [{ en: '💡 Go up or down to go around the wall', vi: '💡 Đi lên hoặc xuống để vòng qua tường', pl: '💡 Idź góra lub dół aby ominąć ścianę' }],
-        starterCode: '# Navigate around the obstruction\n',
-      }],
-      solution: 'move_forward()\nmove_forward()\nmove_forward()\nturn_left()\nmove_forward()\nmove_forward()\nturn_right()\nmove_forward()\nmove_forward()\nmove_forward()\nturn_right()\nmove_forward()\nmove_forward()\nturn_left()',
-      availableCommands: ['move_forward()', 'turn_left()', 'turn_right()'],
-      successConditions: { reachGoal: true },
-    },
-    
-    // LEVEL 11: Coin Hunter
-    {
-      id: 'u1-m11',
-      levelNumber: 11,
-      key: 'm_11',
-      requiredLevelId: 'u1-m10',
-      baseXP: 130,
-      maxStars: 3,
-      difficulty: 'mid',
-      theme: 'forest',
-      characterSprite: 'robot',
-      grid: {
-        width: 5,
-        height: 3,
-        characterStart: { x: 0, y: 1 },
-        characterDirection: 'right',
-        goals: [{ x: 4, y: 1, type: 'flag' }],
-        obstacles: [],
-        collectibles: [{ x: 2, y: 0, type: 'coin' }],
-      },
-      steps: [{
-        order: 1,
-        instruction: {
-          en: 'There\'s a coin above! Collect it on your way to the flag for bonus stars.',
-          vi: 'Có xu phía trên! Thu thập nó trên đường đến cờ để được thêm sao.',
-          pl: 'Jest moneta powyżej! Zbierz ją po drodze do flagi dla dodatkowych gwiazdek.',
-        },
-        expectedPattern: 'move_forward|turn',
-        hints: [{ en: '💡 Go up to get the coin, then continue to the flag', vi: '💡 Đi lên lấy xu, rồi tiếp tục đến cờ', pl: '💡 Idź w górę po monetę, potem kontynuuj do flagi' }],
-        starterCode: '# Collect the coin!\n',
-      }],
-      solution: 'move_forward()\nmove_forward()\nturn_left()\nmove_forward()\nturn_right()\nmove_forward()\nturn_right()\nmove_forward()\nturn_left()\nmove_forward()',
-      availableCommands: ['move_forward()', 'turn_left()', 'turn_right()'],
-      successConditions: { reachGoal: true, collectAll: true },
-    },
-    
-    // LEVEL 12: Double Treasure
-    {
-      id: 'u1-m12',
-      levelNumber: 12,
-      key: 'm_12',
-      requiredLevelId: 'u1-m11',
-      baseXP: 160,
-      maxStars: 3,
-      difficulty: 'mid',
-      theme: 'forest',
-      characterSprite: 'robot',
-      grid: {
-        width: 5,
-        height: 5,
-        characterStart: { x: 0, y: 2 },
-        characterDirection: 'right',
-        goals: [{ x: 4, y: 2, type: 'flag' }],
-        obstacles: [],
-        collectibles: [
-          { x: 2, y: 0, type: 'coin' },
-          { x: 2, y: 4, type: 'coin' },
-        ],
-      },
-      steps: [{
-        order: 1,
-        instruction: {
-          en: 'Two coins to collect! Plan an efficient route to get both before reaching the flag.',
-          vi: 'Hai xu cần thu thập! Lên kế hoạch đường đi hiệu quả để lấy cả hai trước khi đến cờ.',
-          pl: 'Dwie monety do zebrania! Zaplanuj efektywną trasę, aby zebrać obie przed flagą.',
-        },
-        expectedPattern: 'move_forward|turn',
-        hints: [{ en: '💡 Get one coin, return to center, get the other, then finish', vi: '💡 Lấy một xu, quay lại giữa, lấy xu còn lại, rồi kết thúc', pl: '💡 Weź jedną monetę, wróć do środka, weź drugą, potem zakończ' }],
-        starterCode: '# Collect both coins!\n',
-      }],
-      solution: 'move_forward()\nmove_forward()\nturn_left()\nmove_forward()\nmove_forward()\nturn_right()\nturn_right()\nmove_forward()\nmove_forward()\nmove_forward()\nmove_forward()\nturn_right()\nturn_right()\nmove_forward()\nmove_forward()\nturn_left()\nmove_forward()\nmove_forward()',
-      availableCommands: ['move_forward()', 'turn_left()', 'turn_right()'],
-      successConditions: { reachGoal: true, collectAll: true },
-    },
-    
-    // LEVEL 13: Loop Introduction
-    {
-      id: 'u1-m13',
-      levelNumber: 13,
-      key: 'm_13',
-      requiredLevelId: 'u1-m12',
-      baseXP: 100,
-      maxStars: 3,
-      difficulty: 'advanced',
-      theme: 'space',
-      characterSprite: 'robot',
-      grid: {
-        width: 6,
-        height: 3,
-        characterStart: { x: 0, y: 1 },
-        characterDirection: 'right',
-        goals: [{ x: 4, y: 1, type: 'flag' }],
-        obstacles: [],
-        collectibles: [],
-      },
-      steps: [{
-        order: 1,
-        instruction: {
-          en: 'Instead of writing move_forward() 4 times, use a loop! Try: for i in range(4): then move_forward() indented below.',
-          vi: 'Thay vì viết move_forward() 4 lần, dùng vòng lặp! Thử: for i in range(4): rồi move_forward() thụt vào bên dưới.',
-          pl: 'Zamiast pisać move_forward() 4 razy, użyj pętli! Spróbuj: for i in range(4): potem move_forward() z wcięciem.',
-        },
-        expectedPattern: 'for.*range',
-        hints: [{ en: '💡 for i in range(4):\\n    move_forward()', vi: '💡 for i in range(4):\\n    move_forward()', pl: '💡 for i in range(4):\\n    move_forward()' }],
-        starterCode: '# Use a loop to move 4 times\n# for i in range(4):\n#     move_forward()\n\n',
-      }],
-      solution: 'for i in range(4):\n    move_forward()',
-      availableCommands: ['move_forward()', 'for i in range(n):'],
-      successConditions: { reachGoal: true, maxLines: 3 },
-    },
-    
-    // LEVEL 14: Loop & Turn
-    {
-      id: 'u1-m14',
-      levelNumber: 14,
-      key: 'm_14',
-      requiredLevelId: 'u1-m13',
-      baseXP: 120,
-      maxStars: 3,
-      difficulty: 'advanced',
-      theme: 'space',
-      characterSprite: 'robot',
-      grid: {
-        width: 5,
-        height: 5,
-        characterStart: { x: 0, y: 0 },
-        characterDirection: 'right',
-        goals: [{ x: 4, y: 4, type: 'flag' }],
-        obstacles: [],
-        collectibles: [],
-      },
-      steps: [{
-        order: 1,
-        instruction: {
-          en: 'Use a loop to go right, then turn and use another loop to go down!',
-          vi: 'Dùng vòng lặp để đi phải, rồi quay và dùng vòng lặp khác để đi xuống!',
-          pl: 'Użyj pętli aby iść w prawo, potem skręć i użyj kolejnej pętli aby iść w dół!',
-        },
-        expectedPattern: 'for.*range.*turn',
-        hints: [{ en: '💡 Two loops: one for right, one for down', vi: '💡 Hai vòng lặp: một cho phải, một cho xuống', pl: '💡 Dwie pętle: jedna w prawo, jedna w dół' }],
-        starterCode: '# Loop right, turn, loop down\n\n',
-      }],
-      solution: 'for i in range(4):\n    move_forward()\nturn_right()\nfor i in range(4):\n    move_forward()',
-      availableCommands: ['move_forward()', 'turn_left()', 'turn_right()', 'for i in range(n):'],
-      successConditions: { reachGoal: true },
-    },
-    
-    // LEVEL 15: The L-Shape
-    {
-      id: 'u1-m15',
-      levelNumber: 15,
-      key: 'm_15',
-      requiredLevelId: 'u1-m14',
-      baseXP: 140,
-      maxStars: 3,
-      difficulty: 'advanced',
-      theme: 'space',
-      characterSprite: 'robot',
-      grid: {
-        width: 6,
-        height: 6,
-        characterStart: { x: 0, y: 0 },
+        height: 7,
+        characterStart: { x: 3, y: 0 },
         characterDirection: 'down',
-        goals: [{ x: 5, y: 5, type: 'gem' }],
+        goals: [{ x: 3, y: 6, type: 'flag' }],
         obstacles: [
-          { x: 1, y: 1, type: 'fire' }, { x: 2, y: 1, type: 'fire' }, { x: 3, y: 1, type: 'fire' },
-          { x: 4, y: 1, type: 'fire' }, { x: 5, y: 1, type: 'fire' },
-          { x: 5, y: 2, type: 'fire' }, { x: 5, y: 3, type: 'fire' }, { x: 5, y: 4, type: 'fire' },
+          { x: 2, y: 2, type: 'wall' }, { x: 4, y: 2, type: 'wall' },
+          { x: 2, y: 4, type: 'wall' }, { x: 4, y: 4, type: 'wall' },
+          { x: 0, y: 3, type: 'wall' }, { x: 6, y: 3, type: 'wall' },
+          { x: 3, y: 3, type: 'wall' } // Center block
         ],
-        collectibles: [],
+        collectibles: [{ x: 1, y: 5, type: 'star' }, { x: 5, y: 1, type: 'star' }], // Hidden stars
       },
       steps: [{
         order: 1,
         instruction: {
-          en: 'Fire blocks most paths! Use two loops to make an L-shape: down 5, then right 5.',
-          vi: 'Lửa chặn hầu hết đường! Dùng hai vòng lặp để tạo hình chữ L: xuống 5, rồi phải 5.',
-          pl: 'Ogień blokuje większość ścieżek! Użyj dwóch pętli aby zrobić kształt L: dół 5, potem prawo 5.',
+          en: 'BOSS PROTOCOL: The Crystal Maze. Collect Core Nodes to unlock Section B.',
+          pl: 'PROTOKÓŁ BOSS: Kryształowy Labirynt. Zbierz Nody, by odblokować Sekcję B.',
+          vi: 'GIAO THỨC BOSS: Mê Cung Pha Lê. Thu thập Node để mở Khối B.',
         },
-        expectedPattern: 'for.*range',
-        hints: [{ en: '💡 L-shape: for down, turn_left, for right', vi: '💡 Hình L: for xuống, turn_left, for phải', pl: '💡 Kształt L: for dół, turn_left, for prawo' }],
-        starterCode: '# Make an L-shape path\n\n',
+        expectedPattern: '.*',
+        hints: [{ en: '💡 The direct path is blocked. Check the corners.', pl: '💡 Prosta droga zablokowana. Sprawdź rogi.', vi: '💡 Đường thẳng bị chặn. Kiểm tra các góc.' }],
+        starterCode: '# DEFEAT THE MAZE\n',
       }],
-      solution: 'for i in range(5):\n    move_forward()\nturn_left()\nfor i in range(5):\n    move_forward()',
-      availableCommands: ['move_forward()', 'turn_left()', 'turn_right()', 'for i in range(n):'],
-      successConditions: { reachGoal: true },
-    },
-    
-    // LEVEL 16: Zigzag Pattern
-    {
-      id: 'u1-m16',
-      levelNumber: 16,
-      key: 'm_16',
-      requiredLevelId: 'u1-m15',
-      baseXP: 180,
-      maxStars: 3,
-      difficulty: 'advanced',
-      theme: 'space',
-      characterSprite: 'robot',
-      grid: {
-        width: 6,
-        height: 5,
-        characterStart: { x: 0, y: 2 },
-        characterDirection: 'right',
-        goals: [{ x: 5, y: 2, type: 'gem' }],
-        obstacles: [
-          { x: 1, y: 0, type: 'wall' }, { x: 1, y: 1, type: 'wall' }, { x: 1, y: 2, type: 'wall' },
-          { x: 3, y: 2, type: 'wall' }, { x: 3, y: 3, type: 'wall' }, { x: 3, y: 4, type: 'wall' },
-        ],
-        collectibles: [],
-      },
-      steps: [{
-        order: 1,
-        instruction: {
-          en: 'Create a zigzag pattern to navigate around the walls!',
-          vi: 'Tạo mẫu zigzag để điều hướng quanh các bức tường!',
-          pl: 'Stwórz wzór zygzak aby nawigować wokół ścian!',
-        },
-        expectedPattern: 'move_forward|turn',
-        hints: [{ en: '💡 Down, right, up, right, down, right...', vi: '💡 Xuống, phải, lên, phải, xuống, phải...', pl: '💡 Dół, prawo, góra, prawo, dół, prawo...' }],
-        starterCode: '# Create a zigzag\n\n',
-      }],
-      solution: 'turn_right()\nmove_forward()\nmove_forward()\nturn_left()\nmove_forward()\nmove_forward()\nturn_left()\nmove_forward()\nmove_forward()\nturn_right()\nmove_forward()\nmove_forward()\nturn_right()\nmove_forward()\nmove_forward()\nturn_left()\nmove_forward()',
-      availableCommands: ['move_forward()', 'turn_left()', 'turn_right()', 'for i in range(n):'],
-      successConditions: { reachGoal: true },
-    },
-    
-    // LEVEL 17: The Square
-    {
-      id: 'u1-m17',
-      levelNumber: 17,
-      key: 'm_17',
-      requiredLevelId: 'u1-m16',
-      baseXP: 200,
-      maxStars: 3,
-      difficulty: 'advanced',
-      theme: 'space',
-      characterSprite: 'robot',
-      grid: {
-        width: 5,
-        height: 5,
-        characterStart: { x: 1, y: 1 },
-        characterDirection: 'right',
-        goals: [{ x: 1, y: 1, type: 'flag' }],
-        obstacles: [],
-        collectibles: [
-          { x: 3, y: 1, type: 'star' }, { x: 3, y: 3, type: 'star' },
-          { x: 1, y: 3, type: 'star' },
-        ],
-      },
-      steps: [{
-        order: 1,
-        instruction: {
-          en: 'Move in a perfect square to collect all stars and return to start!',
-          vi: 'Di chuyển theo hình vuông hoàn hảo để thu thập tất cả sao và quay lại điểm bắt đầu!',
-          pl: 'Ruszaj w idealnym kwadracie aby zebrać gwiazdy i wrócić na start!',
-        },
-        expectedPattern: 'for.*range|turn',
-        hints: [{ en: '💡 Think: for 4 sides, move + turn', vi: '💡 Nghĩ: cho 4 cạnh, di chuyển + quay', pl: '💡 Pomyśl: dla 4 boków, ruch + skręt' }],
-        starterCode: '# Make a square\n\n',
-      }],
-      solution: 'for i in range(4):\n    move_forward()\n    move_forward()\n    turn_right()',
-      availableCommands: ['move_forward()', 'turn_left()', 'turn_right()', 'for i in range(n):'],
+      solution: 'move_forward()...', // Intentionally left open-ended for the user
+      availableCommands: ['move_forward()', 'turn_left()', 'turn_right()'],
       successConditions: { reachGoal: true, collectAll: true },
-    },
-    
-    // LEVEL 18: Collect & Loop
-    {
-      id: 'u1-m18',
-      levelNumber: 18,
-      key: 'm_18',
-      requiredLevelId: 'u1-m17',
-      baseXP: 220,
-      maxStars: 3,
-      difficulty: 'expert',
-      theme: 'galaxy',
-      characterSprite: 'robot',
-      grid: {
-        width: 7,
-        height: 3,
-        characterStart: { x: 0, y: 1 },
-        characterDirection: 'right',
-        goals: [{ x: 6, y: 1, type: 'gem' }],
-        obstacles: [],
-        collectibles: [
-          { x: 2, y: 1, type: 'star' }, { x: 4, y: 1, type: 'star' },
-        ],
-      },
-      steps: [{
-        order: 1,
-        instruction: {
-          en: 'Use a loop efficiently to collect stars on your path to the gem!',
-          vi: 'Dùng vòng lặp hiệu quả để thu thập sao trên đường đến viên ngọc!',
-          pl: 'Użyj pętli efektywnie aby zebrać gwiazdy po drodze do klejnotu!',
-        },
-        expectedPattern: 'for.*range',
-        hints: [{ en: '💡 One loop of 6 steps collects everything!', vi: '💡 Một vòng lặp 6 bước thu thập tất cả!', pl: '💡 Jedna pętla 6 kroków zbiera wszystko!' }],
-        starterCode: '# Efficient collection\n\n',
-      }],
-      solution: 'for i in range(6):\n    move_forward()',
-      availableCommands: ['move_forward()', 'turn_left()', 'turn_right()', 'for i in range(n):'],
-      successConditions: { reachGoal: true, collectAll: true, maxLines: 3 },
-    },
-    
-    // LEVEL 19: Optimization
-    {
-      id: 'u1-m19',
-      levelNumber: 19,
-      key: 'm_19',
-      requiredLevelId: 'u1-m18',
-      baseXP: 300,
-      maxStars: 3,
-      difficulty: 'expert',
-      theme: 'galaxy',
-      characterSprite: 'robot',
-      grid: {
-        width: 8,
-        height: 6,
-        characterStart: { x: 0, y: 0 },
-        characterDirection: 'right',
-        goals: [{ x: 7, y: 5, type: 'gem' }],
-        obstacles: [],
-        collectibles: [],
-      },
-      steps: [{
-        order: 1,
-        instruction: {
-          en: 'Challenge: Reach the goal using ONLY 5 lines of code or less! Use loops wisely.',
-          vi: 'Thử thách: Đến đích CHỈ trong 5 dòng code hoặc ít hơn! Dùng vòng lặp thông minh.',
-          pl: 'Wyzwanie: Dotrzeć do celu używając TYLKO 5 linii kodu lub mniej! Używaj pętli mądrze.',
-        },
-        expectedPattern: 'for.*range',
-        hints: [{ en: '💡 Two loops: one for each direction', vi: '💡 Hai vòng lặp: một cho mỗi hướng', pl: '💡 Dwie pętle: jedna dla każdego kierunku' }],
-        starterCode: '# Can you do it in 5 lines?\n\n',
-      }],
-      solution: 'for i in range(7):\n    move_forward()\nturn_right()\nfor i in range(5):\n    move_forward()',
-      availableCommands: ['move_forward()', 'turn_left()', 'turn_right()', 'for i in range(n):'],
-      successConditions: { reachGoal: true, maxLines: 5 },
-    },
-    
-    // LEVEL 20: The Gauntlet
-    {
-      id: 'u1-m20',
-      levelNumber: 20,
-      key: 'm_20',
-      requiredLevelId: 'u1-m19',
-      baseXP: 500,
-      maxStars: 3,
-      difficulty: 'expert',
-      theme: 'galaxy',
-      characterSprite: 'robot',
-      grid: {
-        width: 9,
-        height: 9,
-        characterStart: { x: 0, y: 4 },
-        characterDirection: 'right',
-        goals: [{ x: 8, y: 4, type: 'gem' }],
-        obstacles: [
-          { x: 2, y: 3, type: 'wall' }, { x: 2, y: 4, type: 'wall' }, { x: 2, y: 5, type: 'wall' },
-          { x: 4, y: 4, type: 'fire' },
-          { x: 6, y: 3, type: 'wall' }, { x: 6, y: 4, type: 'wall' }, { x: 6, y: 5, type: 'wall' },
-        ],
-        collectibles: [
-          { x: 1, y: 2, type: 'gem' }, { x: 3, y: 2, type: 'gem' },
-          { x: 5, y: 2, type: 'gem' }, { x: 7, y: 2, type: 'gem' },
-        ],
-      },
-      steps: [{
-        order: 1,
-        instruction: {
-          en: 'The ultimate challenge! Navigate obstacles and collect gems using everything you\'ve learned. Good luck!',
-          vi: 'Thử thách cuối cùng! Điều hướng chướng ngại vật và thu thập ngọc bằng mọi thứ bạn đã học. Chúc may mắn!',
-          pl: 'Ostateczne wyzwanie! Nawiguj przeszkody i zbieraj klejnoty używając wszystkiego czego się nauczyłeś. Powodzenia!',
-        },
-        expectedPattern: 'for.*range|turn',
-        hints: [{ en: '💡 Go up to the gem row, collect them all, then down to finish', vi: '💡 Đi lên hàng ngọc, thu thập tất cả, rồi xuống để hoàn thành', pl: '💡 Idź w górę do rzędu klejnotów, zbierz wszystkie, potem w dół do mety' }],
-        starterCode: '# Show everything you\'ve learned!\n\n',
-      }],
-      solution: 'turn_left()\nfor i in range(2):\n    move_forward()\nturn_right()\nfor i in range(8):\n    move_forward()\nturn_right()\nfor i in range(2):\n    move_forward()',
-      availableCommands: ['move_forward()', 'turn_left()', 'turn_right()', 'for i in range(n):'],
-      successConditions: { reachGoal: true },
-    },
+      showPreview: true, // Highlighting the exit gate and Sector B
+    }
   ],
 };
 
-// Helper function to get localized level data
+// Helper functions (Keep unchanged)
 export function getLocalizedLevel(levelId: string, locale: Locale) {
   const level = UNIT1_MOVEMENT.levels.find(l => l.id === levelId);
   if (!level) return null;
@@ -908,7 +510,6 @@ export function getLocalizedLevel(levelId: string, locale: Locale) {
   };
 }
 
-// Helper to check if level is unlocked
 export function isLevelUnlocked(levelId: string, completedLevels: Set<string>): boolean {
   const level = UNIT1_MOVEMENT.levels.find(l => l.id === levelId);
   if (!level) return false;

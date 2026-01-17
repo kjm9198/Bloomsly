@@ -138,6 +138,19 @@ export default function GameDemoPage() {
     router.push('/game-hub');
   }, [router]);
 
+  // Trigger preview popup or enable code editor directly
+  useEffect(() => {
+    if (currentLevel?.showPreview) {
+      // Show the preview modal
+      console.log("Triggering preview for level:", currentLevel.levelNumber);
+      // Add logic to display the preview modal here
+    } else {
+      // Enable the code editor immediately
+      console.log("Skipping preview for level:", currentLevel.levelNumber);
+      // Add logic to enable the code editor here
+    }
+  }, [currentLevel]);
+
   // Get difficulty color classes (Tailwind needs full class names at build time)
   const getDifficultyClasses = (difficulty: string, isSelected: boolean, isCompleted: boolean) => {
     const colors: Record<string, { selected: string; completed: string }> = {

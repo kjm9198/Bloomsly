@@ -451,6 +451,7 @@ export function CodePlaygroundGame({
   const [animationSpeed, setAnimationSpeed] = useState<"slow" | "normal" | "fast">("normal");
   const [showSettings, setShowSettings] = useState(false);
   const [showVictoryModal, setShowVictoryModal] = useState(false);
+  const [isExecuting, setIsExecuting] = useState(false);
   
   const [characterState, setCharacterState] = useState<CharacterState>({
     position: { ...grid.characterStart },
@@ -555,6 +556,7 @@ export function CodePlaygroundGame({
     });
     setExecutionLog([]);
     setIsRunning(false);
+    setIsExecuting(false);
     setIsPaused(false);
     setShowCelebration(false);
     setStepValidation("idle");
@@ -566,8 +568,11 @@ export function CodePlaygroundGame({
 
   // Parse and execute code
   const executeCode = useCallback(async () => {
+    if (isExecuting) return;
+    
     resetCharacter();
     setIsRunning(true);
+    setIsExecuting(true);
     setExecutionLog([]);
 
     const states: CharacterState[] = [];
@@ -756,6 +761,7 @@ export function CodePlaygroundGame({
         animationRef.current = setTimeout(animate, ANIMATION_DELAYS[animationSpeed]);
       } else {
         setIsRunning(false);
+        setIsExecuting(false);
         
         // Check success
         const finalState = states[states.length - 1];
@@ -1344,20 +1350,20 @@ export function CodePlaygroundGame({
               </div>
 
               <motion.div
-                whileHover={{ scale: 1.05, boxShadow: "0 0 40px rgba(99, 102, 241, 0.6)" }}
-                whileTap={{ scale: 0.95 }}
-                className="rounded-xl sm:rounded-2xl overflow-hidden"
+                whileHover={!isExecuting ? { scale: 1.05, boxShadow: "0 0 40px rgba(99, 102, 241, 0.6)" } : {}}
+                whileTap={!isExecuting ? { scale: 0.95 } : {}}
+                className={`rounded-xl sm:rounded-2xl overflow-hidden transition-opacity duration-300 ${isExecuting ? 'opacity-50' : 'opacity-100'}`}
                 style={{ boxShadow: "0 0 20px rgba(99, 102, 241, 0.4)" }}
               >
                 <Button
                   onClick={executeCode}
-                  disabled={isRunning && !isPaused}
+                  disabled={isExecuting}
                   className="relative px-6 sm:px-8 py-3 sm:py-4 bg-linear-to-r from-indigo-500 to-purple-600 hover:from-indigo-400 hover:to-purple-500 disabled:from-indigo-500/50 disabled:to-purple-500/50 text-white flex items-center gap-2 sm:gap-3 text-sm sm:text-base font-black tracking-tight transition-all duration-200 border border-white/30 backdrop-blur-md disabled:cursor-not-allowed overflow-hidden"
                 >
                   {/* Intensified pulsing glow effect */}
                   <div className="absolute inset-0 bg-linear-to-r from-indigo-400 to-purple-500 opacity-0 hover:opacity-30 animate-pulse" />
                   <Play className="w-4 h-4 sm:w-5 sm:h-5 relative z-10" fill="currentColor" />
-                  <span className="relative z-10">{isRunning ? "Running..." : "EXECUTE"}</span>
+                  <span className="relative z-10">{isExecuting ? "Running..." : "EXECUTE"}</span>
                 </Button>
               </motion.div>
             </div>

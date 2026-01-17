@@ -78,6 +78,23 @@ export default function MissionPreview({ missionData, onStart }: MissionPreviewP
 
   const currentContent = PHASE_CONTENT[currentPhase];
 
+  const renderLevel3Preview = () => (
+    <div className="p-6 bg-indigo-900/20 border-l-4 border-indigo-500 rounded-lg">
+      <h2 className="text-xl font-bold text-white mb-4">Logic Error: Vector Misalignment</h2>
+      <p className="text-sm text-indigo-300 mb-4">
+        Sprout-E has a "front" indicated by the Heading Dot. If you move forward now, you will hit the boundary. Use <code className="bg-indigo-700 px-1 py-0.5 rounded">turn_left()</code> to align with the Target.
+      </p>
+      <SproutEIcon size="lg" direction="S" className="mx-auto" />
+      <button
+        onClick={onStart}
+        className="mt-6 px-6 py-3 bg-indigo-600 hover:bg-indigo-500 text-white font-bold rounded shadow-lg"
+      >
+        Start Mission
+      </button>
+    </div>
+  );
+
+  // Render logic for the preview
   return (
     <div className="relative h-screen w-full bg-[#020617] text-slate-100 flex flex-col font-sans overflow-hidden">
       
@@ -257,6 +274,9 @@ export default function MissionPreview({ missionData, onStart }: MissionPreviewP
           )}
         </div>
       </div>
+
+      {/* Level 3 Specific Preview */}
+      {missionData?.levelNumber === 3 && renderLevel3Preview()}
     </div>
   );
 }

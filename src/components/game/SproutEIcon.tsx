@@ -7,22 +7,54 @@ interface SproutEIconProps {
   size?: "xs" | "sm" | "md" | "lg";
   isThinking?: boolean;
   className?: string;
+  direction?: 'N' | 'E' | 'S' | 'W';
 }
 
-export function SproutEIcon({ size = "md", isThinking = false, className = "" }: SproutEIconProps) {
+export function SproutEIcon({ size = "md", isThinking = false, className = "", direction = 'E' }: SproutEIconProps) {
   const sizeMap = {
-    xs: { wrapper: "w-8 h-8", face: "w-6 h-5", eye: "w-1.5 h-2.5", antenna: "h-1.5" },
-    sm: { wrapper: "w-12 h-12", face: "w-8 h-6", eye: "w-2 h-3", antenna: "h-2" },
-    md: { wrapper: "w-16 h-16", face: "w-12 h-10", eye: "w-3 h-3.5", antenna: "h-3" },
-    lg: { wrapper: "w-24 h-24", face: "w-16 h-14", eye: "w-4 h-5", antenna: "h-4" },
+    xs: { wrapper: "w-8 h-8", face: "w-6 h-5", eye: "w-1.5 h-2.5", antenna: "h-1.5", dotDist: "40%" },
+    sm: { wrapper: "w-12 h-12", face: "w-8 h-6", eye: "w-2 h-3", antenna: "h-2", dotDist: "45%" },
+    md: { wrapper: "w-16 h-16", face: "w-12 h-10", eye: "w-3 h-3.5", antenna: "h-3", dotDist: "48%" },
+    lg: { wrapper: "w-24 h-24", face: "w-16 h-14", eye: "w-4 h-5", antenna: "h-4", dotDist: "50%" },
   };
 
   const s = sizeMap[size];
 
+  // Heading dot position based on direction
+  const dotPosition = {
+      N: { top: 0, left: '50%', translateX: '-50%', translateY: '-50%' },
+      E: { top: '50%', right: 0, translateX: '50%', translateY: '-50%' },
+      S: { bottom: 0, left: '50%', translateX: '-50%', translateY: '50%' },
+      W: { top: '50%', left: 0, translateX: '-50%', translateY: '-50%' },
+  };
+
+  const d = dotPosition[direction];
+
   return (
     <div className={`relative ${s.wrapper} flex items-center justify-center ${className}`}>
       {/* Ambient Glow */}
-      <div className="absolute inset-0 bg-indigo-500/20 blur-xl rounded-full" />
+      <div className={`absolute inset-0 bg-indigo-500/20 blur-xl rounded-full`} />
+
+      {/* Heading Indicator Dot */}
+      <motion.div 
+        initial={false}
+        animate={{ 
+            top: d.top,
+            left: d.left,
+            right: d.right,
+            bottom: d.bottom,
+            translateX: d.translateX,
+            translateY: d.translateY,
+            scale: [1, 1.5, 1],
+            opacity: [0.5, 1, 0.5]
+        }}
+        transition={{ 
+            scale: { duration: 1.5, repeat: Infinity },
+            opacity: { duration: 1.5, repeat: Infinity },
+            default: { type: 'spring', stiffness: 300, damping: 30 }
+        }}
+        className="absolute w-2.5 h-2.5 bg-blue-400 rounded-full z-30 shadow-[0_0_15px_rgba(96,165,250,1)] border border-white/20"
+      />
 
       {/* Chassis */}
       <div className={`${s.wrapper} bg-slate-950 border border-indigo-500/30 rounded-2xl flex items-center justify-center relative shadow-2xl backdrop-blur-md overflow-hidden z-10`}>
@@ -44,10 +76,10 @@ export function SproutEIcon({ size = "md", isThinking = false, className = "" }:
           />
         </div>
 
-        {/* Digital Face */}
+        {/* Digital Face - REVERTED TO ORIGINAL CENTRAL LOOK */}
         <div className={`${s.face} bg-black/60 rounded-lg flex items-center justify-center gap-2 border border-white/5 relative overflow-hidden`}>
           {/* Screen Glare */}
-          <div className="absolute -top-10 -left-10 w-20 h-20 bg-gradient-to-br from-white/5 to-transparent rotate-45" />
+          <div className="absolute -top-10 -left-10 w-20 h-20 bg-linear-to-br from-white/5 to-transparent rotate-45" />
 
           {/* Left Eye */}
           <motion.div 
