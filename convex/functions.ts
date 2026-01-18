@@ -1672,30 +1672,12 @@ export const getGameProgression = query({
   args: {},
   async handler(ctx) {
     const user = await getCurrentAuthUser(ctx);
-    if (!user) return { levels: [], stats: {} };
+    if (!user) return [];
 
-    const progression = await ctx.db
+    return await ctx.db
       .query("gameLevelProgress")
       .withIndex("by_user", (q) => q.eq("userId", user._id))
       .collect();
-
-    if (progression.length === 0) {
-      return {
-        levels: [],
-        stats: {
-          totalStars: 0,
-          completedLevels: 0,
-          optimalLevels: 0,
-          perfectLevels: 0,
-          totalGameXP: 0,
-          totalAttempts: 0,
-          avgScore: 0,
-          estimatedMinutes: 0,
-        },
-      };
-    }
-
-    return progression;
   },
 });
 
