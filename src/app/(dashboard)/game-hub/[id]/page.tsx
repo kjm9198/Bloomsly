@@ -96,13 +96,8 @@ export default function LevelPage() {
     levelNumber: 0, // Default level number
   };
 
-  // Handle life loss - redirect back to preview
-  const handleLifeLoss = () => {
-    setIsPlaying(false);
-  };
-
   if (isPlaying) {
-    return <CommandCenter levelId={levelId} onLifeLoss={handleLifeLoss} />;
+    return <CommandCenter levelId={levelId} />;
   }
 
   return (

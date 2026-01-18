@@ -54,7 +54,7 @@ export function SproutEIcon({ size = "md", isThinking = false, className = "", d
           opacity: { duration: 1.5, repeat: Infinity },
           default: { type: 'spring', stiffness: 300, damping: 30 }
         }}
-        className="absolute w-2.5 h-2.5 bg-blue-400 rounded-full z-30 shadow-[0_0_15px_rgba(96,165,250,1)] border border-white/20"
+        className="absolute w-2.5 h-2.5 bg-blue-400 rounded-full z-30 shadow-[0_0_15px_rgba(96,165,250,1)] border border-white/20 heading-dot"
       />
 
       {/* Chassis */}

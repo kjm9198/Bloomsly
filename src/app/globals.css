@@ -117,6 +117,98 @@
   --radius-4xl: calc(var(--radius) + 16px);
 }
 
+/* ============================================
+   BOSS SYSTEM & SPECIAL MODES (SPROUTSLY 2026)
+   ============================================ */
+
+/* The Corrupted Boss Sprite */
+.sprout-e-boss {
+  /* grayscale + sepia + hue-rotate + saturate creates a deep blood-red effect */
+  filter: grayscale(1) sepia(1) hue-rotate(-50deg) saturate(15) brightness(0.8) drop-shadow(0 0 10px rgba(255, 0, 0, 0.8));
+  animation: boss-glitch 0.15s infinite;
+  position: relative;
+}
+
+/* Hide the Heading/Direction Dot for the Boss */
+.sprout-e-boss .heading-dot,
+.sprout-e-boss .direction-arrow {
+  display: none !important;
+  visibility: hidden !important;
+}
+
+/* Glitch Animation (Rapid vibration) */
+@keyframes boss-glitch {
+  0% { transform: translate(0); }
+  20% { transform: translate(-2px, 1px) scale(1.02); }
+  40% { transform: translate(2px, -1px) skewX(2deg); }
+  60% { transform: translate(-1px, 2px); }
+  80% { transform: translate(1px, -2px) scale(0.98); }
+  100% { transform: translate(0); }
+}
+
+/* Boss Danger Aura (Red pulsing floor ring) */
+.boss-aura {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 150%;
+  height: 150%;
+  background: radial-gradient(circle, rgba(255,0,0,0.4) 0%, transparent 70%);
+  border-radius: 50%;
+  z-index: -1;
+  animation: aura-pulse 2s infinite ease-in-out;
+}
+
+@keyframes aura-pulse {
+  0%, 100% { opacity: 0.3; transform: translate(-50%, -50%) scale(0.8); }
+  50% { opacity: 0.7; transform: translate(-50%, -50%) scale(1.1); }
+}
+
+/* Screen Shake Effect */
+.screen-shake-heavy {
+  animation: heavy-shake 0.4s cubic-bezier(.36,.07,.19,.97) both;
+}
+
+@keyframes heavy-shake {
+  10%, 90% { transform: translate3d(-2px, 0, 0); }
+  20%, 80% { transform: translate3d(4px, 0, 0); }
+  30%, 50%, 70% { transform: translate3d(-6px, 0, 0); }
+  40%, 60% { transform: translate3d(6px, 0, 0); }
+}
+
+/* The Logic Blade (Pixel Sword) */
+.logic-blade {
+  width: 4px;
+  height: 4px;
+  background: transparent;
+  /* Pixel Art Sword Construction */
+  box-shadow: 
+    /* The Blade (Silver/Light Blue) */
+    0 -4px #a0d8ef, 0 -8px #a0d8ef, 0 -12px #fff,
+    /* The Crossguard (Gold) */
+    -4px 0 #ffd700, 4px 0 #ffd700, 0 0 #ffd700,
+    /* The Handle (Brown) */
+    0 4px #5d4037, 0 8px #5d4037;
+  
+  animation: float-item 1.5s infinite ease-in-out;
+}
+
+@keyframes float-item {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-5px); }
+}
+
+/* Screen Record Mode (Marketing) */
+.record-mode-active {
+  background: #000 !important;
+}
+
+.record-grid-center {
+  transform: scale(1.5);
+  transition: transform 0.5s ease;
+}
+
 /* Dark theme reinforcement */
 .dark {
   --background: #020617;

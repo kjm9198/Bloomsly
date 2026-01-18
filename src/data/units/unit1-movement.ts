@@ -126,7 +126,7 @@ export const UNIT1_MOVEMENT: UnitData = {
         characterDirection: 'right',
         goals: [{ x: 2, y: 1, type: 'flag' }],
         obstacles: [],
-        collectibles: [{ x: 1, y: 1, type: 'star' }],
+        collectibles: [],
       },
       steps: [{
         order: 1,
@@ -141,8 +141,8 @@ export const UNIT1_MOVEMENT: UnitData = {
       }],
       solution: 'move_forward()',
       availableCommands: ['move_forward()'],
-      successConditions: { reachGoal: true, collectAll: true },
-      showPreview: true, // Tutorial on move_forward()
+      successConditions: { reachGoal: true },
+      showPreview: true,
     },
 
     // LEVEL 2: Neural Data Stream (Rhythm & Collection)
@@ -235,28 +235,29 @@ export const UNIT1_MOVEMENT: UnitData = {
         height: 4,
         characterStart: { x: 0, y: 0 },
         characterDirection: 'right',
-        goals: [{ x: 0, y: 3, type: 'flag' }],
-        obstacles: [
-          { x: 1, y: 0, type: 'wall' }, { x: 1, y: 1, type: 'wall' }, { x: 1, y: 2, type: 'wall' },
-          { x: 2, y: 2, type: 'wall' }, { x: 3, y: 2, type: 'wall' }, { x: 3, y: 3, type: 'wall' }
+        goals: [{ x: 3, y: 3, type: 'flag' }],
+        obstacles: [],
+        collectibles: [
+          { x: 1, y: 1, type: 'star' },
+          { x: 2, y: 2, type: 'star' },
+          { x: 3, y: 3, type: 'star' }
         ],
-        collectibles: [],
       },
       steps: [{
         order: 1,
         instruction: {
-          en: 'The Mini-Maze: Claustrophobic coordinates. Watch your Heading Dot carefully.',
-          pl: 'Mini-labirynt: Ciasne współrzędne. Patrz uważnie na kropkę kierunkową.',
-          vi: 'Mê cung nhỏ: Không gian hạn chế. Hãy quan sát Dấu hướng thật kỹ.',
+          en: 'Level 4: Navigate the grid and collect all middle stars.',
+          pl: 'Poziom 4: Przejdź przez siatkę i zbierz wszystkie środkowe gwiazdy.',
+          vi: 'Cấp độ 4: Điều hướng lưới và thu thập tất cả các ngôi sao ở giữa.',
         },
         expectedPattern: 'move_forward|turn',
-        hints: [{ en: '💡 3 turns needed to solve this spiral.', pl: '💡 Do rozwiązania tej spirali potrzeba 3 zwrotów.', vi: '💡 Cần 3 bước quay để thoát khỏi mê cung này.' }],
-        starterCode: '# Level 4: The Mini-Maze\n# 3 turns needed. Watch your Heading Dot carefully!\n',
+        hints: [{ en: '💡 Collect all stars to unlock the goal.', pl: '💡 Zbierz wszystkie gwiazdy, aby odblokować cel.', vi: '💡 Thu thập tất cả các ngôi sao để mở khóa mục tiêu.' }],
+        starterCode: '# Level 4: Navigate the grid\n',
       }],
-      solution: 'move_forward()\nmove_forward()\nturn_right()\nmove_forward()\nmove_forward()\nturn_left()\nmove_forward()\nmove_forward()\nturn_right()\nmove_forward()',
+      solution: 'move_forward()\nturn_right()\nmove_forward()',
       availableCommands: ['move_forward()', 'turn_left()', 'turn_right()'],
-      successConditions: { reachGoal: true },
-      showPreview: false, // Testing spatial awareness
+      successConditions: { reachGoal: true, collectAll: true },
+      showPreview: true,
     },
 
     // LEVEL 5: The Double Pivot (S-Curve)
@@ -271,31 +272,33 @@ export const UNIT1_MOVEMENT: UnitData = {
       theme: 'dungeon',
       characterSprite: 'robot',
       grid: {
-        width: 4,
-        height: 4,
+        width: 5,
+        height: 5,
         characterStart: { x: 0, y: 3 },
         characterDirection: 'right',
-        goals: [{ x: 3, y: 0, type: 'flag' }],
+        goals: [{ x: 1, y: 4, type: 'flag' }],
         obstacles: [
-          { x: 1, y: 1, type: 'wall' }, { x: 2, y: 2, type: 'wall' }
+          { x: 1, y: 0, type: 'wall' }, { x: 1, y: 1, type: 'wall' }, { x: 1, y: 2, type: 'wall' }, { x: 1, y: 3, type: 'wall' },
+          { x: 2, y: 0, type: 'wall' }, { x: 2, y: 1, type: 'wall' }, { x: 2, y: 2, type: 'wall' }, { x: 2, y: 3, type: 'wall' },
+          { x: 3, y: 0, type: 'wall' }, { x: 3, y: 1, type: 'wall' }, { x: 3, y: 2, type: 'wall' }, { x: 3, y: 3, type: 'wall' }
         ],
-        collectibles: [],
+        collectibles: [{ x: 3, y: 1, type: 'star' }, { x: 3, y: 4, type: 'star' }],
       },
       steps: [{
         order: 1,
         instruction: {
-          en: 'The Double Pivot: Mastering the S-Curve. You must navigate diagonally by using precise turns.',
-          pl: 'Podwójny obrót: Opanowanie esowatych zakrętów. Poruszaj się na ukos używając precyzyjnych zwrotów.',
-          vi: 'Giao điểm kép: Kiểm soát đường cong chữ S. Di chuyển theo đường chéo bằng các bước quay chính xác.',
+          en: 'Navigate the rectangle firewall. Collect the nodes and reach the sync point.',
+          pl: 'Przejdź przez prostokątny firewall. Zbierz nody i dotrzyj do punktu synchronizacji.',
+          vi: 'Điều hướng tường lửa hình chữ nhật. Thu thập các nút và đạt đến điểm đồng bộ.',
         },
         expectedPattern: 'turn',
-        hints: [{ en: '💡 Move -> Turn -> Move -> Turn -> Move', pl: '💡 Ruch -> Obrót -> Ruch -> Obrót -> Ruch', vi: '💡 Di chuyển -> Quay -> Di chuyển -> Quay -> Di chuyển' }],
-        starterCode: '# Level 5: The S-Curve\n# Use two turns to reach the upper sector.\n',
+        hints: [{ en: '💡 Navigate around the obstacle', pl: '💡 Omiń przeszkodę', vi: '💡 Đi vòng qua vật cản' }],
+        starterCode: '# Level 5: Navigate the rectangle firewall.\n',
       }],
-      solution: 'move_forward()\nmove_forward()\nturn_left()\nmove_forward()\nmove_forward()\nturn_right()\nmove_forward()',
+      solution: 'move_forward()',
       availableCommands: ['move_forward()', 'turn_left()', 'turn_right()'],
-      successConditions: { reachGoal: true },
-      showPreview: true, // Introducing wall collisions
+      successConditions: { reachGoal: true, collectAll: true },
+      showPreview: true,
     },
 
     // LEVEL 6: Neural Zig-Zag
@@ -329,7 +332,7 @@ export const UNIT1_MOVEMENT: UnitData = {
           vi: 'Không có bản xem trước. Hãy tin tưởng vào Dấu hướng. Khoảng trống duy nhất trong tường lửa là một cái bẫy—bạn phải nhảy qua nó!',
         },
         expectedPattern: 'jump',
-        hints: [{ en: '💡 Move to (2,2) and use jump().', pl: '💡 Podejdź do (2,2) i użyj jump().', vi: '💡 Di chuyển đến (2,2) và sử dụng jump().' }],
+        hints: [{ en: '💡 Move to (2,2) and use jump().', pl: '💡 Podejdź do (2,2) và sử dụng jump().', vi: '💡 Di chuyển đến (2,2) và sử dụng jump().' }],
       }],
       solution: 'move_forward()\nmove_forward()\nturn_left()\nmove_forward()\nmove_forward()\nturn_right()\nif detect_hazard():\n    jump()\nmove_forward()\nmove_forward()',
       availableCommands: ['move_forward()', 'turn_left()', 'turn_right()', 'jump()', 'detect_hazard()'],
@@ -355,7 +358,7 @@ export const UNIT1_MOVEMENT: UnitData = {
         characterDirection: 'right',
         goals: [{ x: 4, y: 2, type: 'flag' }],
         obstacles: [
-          { x: 1, y: 1, type: 'wall' }, { x: 1, y: 3, type: 'wall' },
+          { x: 1, y: 3, type: 'wall' },
           { x: 3, y: 1, type: 'wall' }, { x: 3, y: 3, type: 'wall' }
         ],
         collectibles: [],
