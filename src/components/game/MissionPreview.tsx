@@ -19,6 +19,7 @@ interface MissionData {
   xp: number;
   difficulty: string;
   optimalMoves?: number;
+  levelNumber: number; // Added to fix the TypeScript error
 }
 
 interface MissionPreviewProps {
