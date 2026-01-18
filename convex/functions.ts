@@ -1671,7 +1671,14 @@ export const getUserGameStats = query({
 export const getGameProgression = query({
   args: {},
   async handler(ctx) {
-    const user = await getCurrentAuthUser(ctx);
+    const identity = await ctx.auth.getUserIdentity();
+    if (!identity) return [];
+
+    const user = await ctx.db
+      .query("users")
+      .withIndex("by_clerkId", (q) => q.eq("clerkId", identity.subject))
+      .first();
+
     if (!user) return [];
 
     return await ctx.db
