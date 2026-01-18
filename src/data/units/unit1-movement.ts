@@ -237,8 +237,8 @@ export const UNIT1_MOVEMENT: UnitData = {
         characterDirection: 'right',
         goals: [{ x: 0, y: 3, type: 'flag' }],
         obstacles: [
-          { x: 1, y: 0 }, { x: 1, y: 1 }, { x: 1, y: 2 },
-          { x: 2, y: 2 }, { x: 3, y: 2 }, { x: 3, y: 3 }
+          { x: 1, y: 0, type: 'wall' }, { x: 1, y: 1, type: 'wall' }, { x: 1, y: 2, type: 'wall' },
+          { x: 2, y: 2, type: 'wall' }, { x: 3, y: 2, type: 'wall' }, { x: 3, y: 3, type: 'wall' }
         ],
         collectibles: [],
       },
@@ -276,7 +276,9 @@ export const UNIT1_MOVEMENT: UnitData = {
         characterStart: { x: 0, y: 3 },
         characterDirection: 'right',
         goals: [{ x: 3, y: 0, type: 'flag' }],
-        obstacles: [{ x: 1, y: 1 }, { x: 2, y: 2 }],
+        obstacles: [
+          { x: 1, y: 1, type: 'wall' }, { x: 2, y: 2, type: 'wall' }
+        ],
         collectibles: [],
       },
       steps: [{

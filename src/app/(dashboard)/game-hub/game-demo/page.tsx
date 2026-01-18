@@ -2,7 +2,7 @@
 
 import { CodePlaygroundGame } from "@/components/learning/code-playground-game";
 import { useState, useEffect, useCallback } from "react";
-import { Lock, Zap, Gamepad2, Star, ChevronLeft, ChevronRight, Trophy, PlayCircle } from "lucide-react";
+import { Lock, Zap, Gamepad2, Star, Trophy, PlayCircle } from "lucide-react";
 import { UNIT1_MOVEMENT } from "@/data/units/unit1-movement";
 import { useI18n } from "@/providers/i18n-provider";
 import { useRouter } from "next/navigation";
@@ -35,13 +35,16 @@ export default function GameDemoPage() {
       const saved = localStorage.getItem(PROGRESS_KEY);
       if (saved) {
         try {
-          setCompletedLevels(JSON.parse(saved));
+          const parsedProgress: Record<string, LevelProgress> = JSON.parse(saved);
+          if (!deepEqual(parsedProgress, completedLevels)) {
+            setTimeout(() => setCompletedLevels(parsedProgress), 0);
+          }
         } catch (e) {
           console.error('Failed to parse saved progress:', e);
         }
       }
     }
-  }, []);
+  }, [completedLevels]);
 
   // Save progress to localStorage whenever it changes
   useEffect(() => {
@@ -54,12 +57,6 @@ export default function GameDemoPage() {
   const allLevels = UNIT1_MOVEMENT.levels;
   const i18nData = UNIT1_MOVEMENT.i18n[locale] || UNIT1_MOVEMENT.i18n.en;
   
-  // Sector logic: A = levels 1-10, B = levels 11-20
-  const sectorLevels = currentSector === 'A' 
-    ? allLevels.slice(0, 10) 
-    : allLevels.slice(10, 20);
-  
-  const sectorOffset = currentSector === 'A' ? 0 : 10;
   const currentLevel = allLevels[selectedLevel];
   const currentLevelData = i18nData[currentLevel?.key] || { title: currentLevel?.key, description: '', goal: '' };
 
@@ -67,9 +64,11 @@ export default function GameDemoPage() {
   useEffect(() => {
     if (currentLevel) {
       const progress = completedLevels[currentLevel.id];
-      setIsPracticeMode(progress?.completed || false);
+      if (progress?.completed !== isPracticeMode) {
+        setTimeout(() => setIsPracticeMode(progress?.completed || false), 0);
+      }
     }
-  }, [currentLevel, completedLevels]);
+  }, [currentLevel, completedLevels, isPracticeMode]);
 
   // XP Locking: Only award XP on first completion
   const handleComplete = useCallback((success: boolean, code: string, stars: number) => {
@@ -152,34 +151,6 @@ export default function GameDemoPage() {
       // Add logic to enable the code editor here
     }
   }, [currentLevel]);
-
-  // Get difficulty color classes (Tailwind needs full class names at build time)
-  const getDifficultyClasses = (difficulty: string, isSelected: boolean, isCompleted: boolean) => {
-    const colors: Record<string, { selected: string; completed: string }> = {
-      intro: {
-        selected: 'bg-emerald-500 text-white ring-2 ring-emerald-400 shadow-lg',
-        completed: 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 hover:bg-emerald-500/30',
-      },
-      beginner: {
-        selected: 'bg-blue-500 text-white ring-2 ring-blue-400 shadow-lg',
-        completed: 'bg-blue-500/20 text-blue-400 border border-blue-500/30 hover:bg-blue-500/30',
-      },
-      mid: {
-        selected: 'bg-purple-500 text-white ring-2 ring-purple-400 shadow-lg',
-        completed: 'bg-purple-500/20 text-purple-400 border border-purple-500/30 hover:bg-purple-500/30',
-      },
-      advanced: {
-        selected: 'bg-orange-500 text-white ring-2 ring-orange-400 shadow-lg',
-        completed: 'bg-orange-500/20 text-orange-400 border border-orange-500/30 hover:bg-orange-500/30',
-      },
-      expert: {
-        selected: 'bg-red-500 text-white ring-2 ring-red-400 shadow-lg',
-        completed: 'bg-red-500/20 text-red-400 border border-red-500/30 hover:bg-red-500/30',
-      },
-    };
-    const color = colors[difficulty] || colors.intro;
-    return isSelected ? color.selected : isCompleted ? color.completed : '';
-  };
 
   if (!currentLevel) {
     return <div className="flex h-screen items-center justify-center bg-slate-900 text-white">Loading...</div>;
@@ -285,4 +256,9 @@ export default function GameDemoPage() {
         )}
     </div>
   );
+}
+
+// Helper function to compare objects deeply
+function deepEqual<T>(obj1: T, obj2: T): boolean {
+  return JSON.stringify(obj1) === JSON.stringify(obj2);
 }

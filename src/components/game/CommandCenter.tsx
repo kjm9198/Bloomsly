@@ -143,7 +143,6 @@ export default function CommandCenter({ levelId, onLifeLoss }: CommandCenterProp
   const [showVictory, setShowVictory] = useState(false);
   const [showShutdown, setShowShutdown] = useState(false);
   const [isGlitching, setIsGlitching] = useState(false);
-  const [lastExecution, setLastExecution] = useState<{ moves: number; success: boolean } | null>(null);
   const [ping, setPing] = useState<number>(24);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
 
@@ -459,37 +458,37 @@ export default function CommandCenter({ levelId, onLifeLoss }: CommandCenterProp
     }
 
     const success = !failedEarly && state.x === levelConfig.target.x && state.y === levelConfig.target.y;
-    setLastExecution({ moves: executed, success });
+    setTimeout(() => {
+        if (success) {
+          addLog("Mission Complete: Target reached.", "success");
+          
+          // Save progress to Convex
+          try {
+            const saveProgressAsync = async () => {
+              await saveProgress({
+                gameId: "basic-movement", // Current unit key
+                levelId: levelId,
+                stars: levelId === "a-1" ? 3 : collectedStars,
+                moves: executed,
+                isOptimal: false, // Could be calculated based on level config optimal moves
+                xpEarned: levelId === "a-1" ? 50 : 30 + (collectedStars * 5),
+              });
+            };
+            saveProgressAsync();
+          } catch (err) {
+            console.error("Failed to save progress:", err);
+          }
 
-    if (success) {
-      addLog("Mission Complete: Target reached.", "success");
-      
-      // Save progress to Convex
-      try {
-        await saveProgress({
-          gameId: "basic-movement", // Current unit key
-          levelId: levelId,
-          stars: levelId === "a-1" ? 3 : collectedStars,
-          moves: executed,
-          isOptimal: false, // Could be calculated based on level config optimal moves
-          xpEarned: levelId === "a-1" ? 50 : 30 + (collectedStars * 5),
-        });
-      } catch (err) {
-        console.error("Failed to save progress:", err);
-      }
-
-      setTimeout(() => {
           setShowVictory(true);
-          setIsExecuting(false);
-      }, 800);
-    } else {
-      if (!failedEarly) {
-        addLog("Execution Complete: Target not reached.", "error");
-        await handleFailAttempt();
-      }
-      // handleFailAttempt already handles reset and health
-      setIsExecuting(false);
-    }
+        } else {
+          if (!failedEarly) {
+            addLog("Execution Complete: Target not reached.", "error");
+            handleFailAttempt();
+          }
+          // handleFailAttempt already handles reset and health
+        }
+        setIsExecuting(false);
+    }, 800);
   };
 
   const gridCells = Array.from({ length: levelConfig.gridWidth * levelConfig.gridHeight }, (_, index) => {
