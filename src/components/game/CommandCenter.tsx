@@ -3,7 +3,7 @@
 import React, { useState, useEffect, useCallback, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useRouter } from "next/navigation";
-import { 
+import {
   Activity, Terminal, Code, Target, Shield,
   Cpu, Server, Zap, CheckCircle, type LucideIcon
 } from "lucide-react";
@@ -47,6 +47,7 @@ const LEVEL_CONFIGS: Record<string, LevelConfig> = {
     start: { x: 0, y: 1, dir: "E" },
     target: { x: 2, y: 1 },
     hazards: [],
+    stars: [{ x: 1, y: 1 }],
     allowedCommands: ["move_forward"],
     starterCode: `# TODO: Reach the flag\nmove_forward()\n`,
   },
@@ -56,18 +57,53 @@ const LEVEL_CONFIGS: Record<string, LevelConfig> = {
     start: { x: 0, y: 1, dir: "E" },
     target: { x: 4, y: 1 },
     hazards: [],
-    stars: [{ x: 3, y: 1 }],
-    allowedCommands: ["move_forward", "turn_right", "turn_left"],
+    stars: [{ x: 2, y: 1 }],
+    allowedCommands: ["move_forward"],
     starterCode: `# TODO: Reach the flag\nmove_forward()\n`,
   },
   "a-3": {
+    gridWidth: 3,
+    gridHeight: 3,
+    start: { x: 0, y: 0, dir: "E" },
+    target: { x: 2, y: 2 },
+    hazards: [],
+    stars: [{ x: 2, y: 0 }],
+    allowedCommands: ["move_forward", "turn_right"],
+    starterCode: `# TODO: Reach the flag\nmove_forward()\n`,
+  },
+  "a-4": {
+    gridWidth: 4,
+    gridHeight: 4,
+    start: { x: 0, y: 0, dir: "E" },
+    target: { x: 0, y: 3 },
+    hazards: [
+      { x: 1, y: 0 }, { x: 1, y: 1 }, { x: 1, y: 2 },
+      { x: 2, y: 2 }, { x: 3, y: 2 }, { x: 3, y: 3 }
+    ],
+    allowedCommands: ["move_forward", "turn_left", "turn_right"],
+    starterCode: `# Level 4: The Mini-Maze\n# 3 turns needed. Watch your Heading Dot carefully!\n`,
+  },
+  "a-5": {
+    gridWidth: 4,
+    gridHeight: 4,
+    start: { x: 0, y: 3, dir: "E" },
+    target: { x: 3, y: 0 },
+    hazards: [{ x: 1, y: 1 }, { x: 2, y: 2 }],
+    allowedCommands: ["move_forward", "turn_left", "turn_right"],
+    starterCode: `# Level 5: The S-Curve\n# Use two turns to reach the upper sector.\n`,
+  },
+  "a-6": {
     gridWidth: 5,
     gridHeight: 5,
-    start: { x: 0, y: 4, dir: "E" },
-    target: { x: 4, y: 0 },
-    hazards: [{ x: 2, y: 2 }],
+    start: { x: 0, y: 0, dir: "S" },
+    target: { x: 4, y: 4 },
+    hazards: [
+      { x: 0, y: 2 }, { x: 1, y: 2 }, 
+      { x: 3, y: 2 }, { x: 4, y: 2 },
+    ],
+    stars: [{ x: 2, y: 0 }],
     allowedCommands: ["move_forward", "turn_right", "turn_left", "jump", "detect_hazard"],
-    starterCode: `# TODO: Reach the flag\nmove_forward()\nif detect_hazard():\n    jump()\n`,
+    starterCode: `# SYSTEM ALERT: High-frequency firewall detected.\n# The only gap is a bypass trap. Execute jump().\n`,
   },
 };
 
@@ -91,6 +127,7 @@ export default function CommandCenter({ levelId, onLifeLoss }: CommandCenterProp
   const user = useQuery(api.functions.getCurrentUser);
   const reportFailure = useMutation(api.game.reportFailure);
   const checkIntegrity = useMutation(api.game.checkIntegrity);
+  const saveProgress = useMutation(api.functions.saveGameLevelProgress);
 
   const levelConfig = LEVEL_CONFIGS[levelId] ?? DEFAULT_LEVEL_CONFIG;
   const levelNumber = Number.parseInt(levelId.split("-")[1] || "1", 10) || 1;
@@ -128,11 +165,16 @@ export default function CommandCenter({ levelId, onLifeLoss }: CommandCenterProp
     return () => clearInterval(interval);
   }, []);
 
+  // Refactor to avoid cascading renders
   useEffect(() => {
-    setRobot(levelConfig.start);
-    setCollectedStars(0);
-    setCode(levelConfig.starterCode);
-    setShowVictory(false);
+    const initializeState = () => {
+      setRobot(levelConfig.start);
+      setCollectedStars(0);
+      setCode(levelConfig.starterCode);
+      setShowVictory(false);
+    };
+
+    initializeState();
   }, [levelId, levelConfig]);
 
   const insertCommand = (cmd: string) => {
@@ -170,15 +212,21 @@ export default function CommandCenter({ levelId, onLifeLoss }: CommandCenterProp
   // -- Check for Star Collection --
   useEffect(() => {
     if (levelConfig.stars) {
-      const starIndex = levelConfig.stars.findIndex(s => s.x === robot.x && s.y === robot.y);
+      const starIndex = levelConfig.stars.findIndex(
+        (s) => s.x === robot.x && s.y === robot.y
+      );
       if (starIndex !== -1) {
-        // This is a simplified check - in a real game we'd track which specific stars are gone
-        // But for now let's just increment if we're on a star tile
-        setCollectedStars(prev => Math.min(prev + 1, levelConfig.stars?.length || 0));
-        addLog("Neural Node Synchronized.", "success");
+        const maxStars = levelConfig.stars?.length || 0;
+        const newStars = Math.min(collectedStars + 1, maxStars);
+        if (newStars > collectedStars) {
+          setTimeout(() => {
+            setCollectedStars(newStars);
+            addLog("Neural Node Synchronized.", "success");
+          }, 0);
+        }
       }
     }
-  }, [robot.x, robot.y, levelConfig.stars, addLog]);
+  }, [robot.x, robot.y, levelConfig.stars, collectedStars, addLog]);
 
   // -- Mount Logic (Focus Mode & Integrity Check) --
   useEffect(() => {
@@ -415,6 +463,21 @@ export default function CommandCenter({ levelId, onLifeLoss }: CommandCenterProp
 
     if (success) {
       addLog("Mission Complete: Target reached.", "success");
+      
+      // Save progress to Convex
+      try {
+        await saveProgress({
+          gameId: "basic-movement", // Current unit key
+          levelId: levelId,
+          stars: levelId === "a-1" ? 3 : collectedStars,
+          moves: executed,
+          isOptimal: false, // Could be calculated based on level config optimal moves
+          xpEarned: levelId === "a-1" ? 50 : 30 + (collectedStars * 5),
+        });
+      } catch (err) {
+        console.error("Failed to save progress:", err);
+      }
+
       setTimeout(() => {
           setShowVictory(true);
           setIsExecuting(false);
@@ -434,13 +497,6 @@ export default function CommandCenter({ levelId, onLifeLoss }: CommandCenterProp
     const y = Math.floor(index / levelConfig.gridWidth);
     return { x, y, key: `${x}-${y}` };
   });
-
-  const rotationByDir: Record<Direction, number> = {
-    N: 0,
-    E: 90,
-    S: 180,
-    W: 270,
-  };
 
   return (
     // Game Container (Relative to Dashboard Main Area)
@@ -611,10 +667,31 @@ export default function CommandCenter({ levelId, onLifeLoss }: CommandCenterProp
                                 </button>
                                 <button 
                                     onClick={() => {
-                                        const nextNum = Number.parseInt(levelId.split("-")[1]) + 1;
-                                        const nextId = `${levelId.split("-")[0]}-${nextNum}`;
+                                        const parts = levelId.split("-");
+                                        const sectorKey = parts[0];
+                                        const nextNum = Number.parseInt(parts[1]) + 1;
+                                        
+                                        let nextId = "";
+                                        if (nextNum > 20) {
+                                            // Go to next sector
+                                            const sectorIndex = ["a", "b", "c", "d", "e", "f"].indexOf(sectorKey);
+                                            if (sectorIndex !== -1 && sectorIndex < 5) {
+                                                const nextSectorKey = ["a", "b", "c", "d", "e", "f"][sectorIndex + 1];
+                                                nextId = `${nextSectorKey}-1`;
+                                            } else {
+                                                // End of all sectors, go back to hub
+                                                nextId = "";
+                                            }
+                                        } else {
+                                            nextId = `${sectorKey}-${nextNum}`;
+                                        }
+
                                         setShowVictory(false);
-                                        router.push(`/game-hub/${nextId}`);
+                                        if (nextId) {
+                                            router.push(`/game-hub/${nextId}`);
+                                        } else {
+                                            router.push('/game-hub');
+                                        }
                                     }}
                                     className="py-6 px-10 bg-indigo-600 hover:bg-indigo-500 text-white font-black uppercase tracking-[0.3em] text-[12px] shadow-[0_0_40px_rgba(79,70,229,0.4)] transition-all rounded-sm flex items-center justify-center gap-3 active:scale-95"
                                 >
@@ -753,9 +830,9 @@ export default function CommandCenter({ levelId, onLifeLoss }: CommandCenterProp
             {/* Neural Nodes (Stars) */}
             <div className="space-y-3">
                  <div className="text-[10px] uppercase tracking-widest text-slate-500 font-bold">Neural Nodes</div>
-                 <div className="flex justify-between px-1">
-                    {[1, 2, 3].map(i => {
-                      const earned = levelId === "a-1" ? lastExecution?.success && i <= 3 : collectedStars >= i;
+                 <div className="flex justify-start gap-4 px-1">
+                    {(levelConfig.stars?.length ? Array.from({ length: levelConfig.stars.length }, (_, i) => i + 1) : [1]).map(i => {
+                      const earned = collectedStars >= i;
                       return (
                         <div key={i} className="relative group scale-75">
                           <div className={`w-8 h-8 rotate-45 border transition-all duration-500 flex items-center justify-center ${earned ? 'border-blue-400 bg-blue-900/40 shadow-[0_0_10px_rgba(96,165,250,0.4)]' : 'border-slate-800 bg-transparent'}`}>

@@ -18,6 +18,7 @@ interface LevelProgress {
 
 // LocalStorage key for progress persistence
 const PROGRESS_KEY = "sproutly-game-progress";
+const DEV_MODE = true; // Set to true to bypass level locking
 
 export default function GameDemoPage() {
   const { locale } = useI18n();
@@ -106,6 +107,7 @@ export default function GameDemoPage() {
 
   // Check if a level is unlocked (linear progression)
   const isLevelUnlocked = (levelIndex: number): boolean => {
+    if (DEV_MODE) return true; // Bypass all locks in Dev Mode
     if (levelIndex === 0) return true;
     const prevLevel = allLevels[levelIndex - 1];
     return completedLevels[prevLevel?.id]?.completed || false;
@@ -201,13 +203,14 @@ export default function GameDemoPage() {
                 {allLevels.slice(0, 10).map((level, idx) => {
                   const isCompleted = completedLevels[level.id]?.completed;
                   const isSelected = selectedLevel === idx;
-                  const isLocked = !isLevelUnlocked(idx);
+                  const isUnlocked = isLevelUnlocked(idx);
+                  const isLocked = !isUnlocked;
                   
                   return (
                     <button
                       key={level.id}
-                      onClick={() => !isLocked && setSelectedLevel(idx)}
-                      disabled={isLocked}
+                      onClick={() => (isUnlocked || DEV_MODE) && setSelectedLevel(idx)}
+                      disabled={isLocked && !DEV_MODE}
                       className={`
                         w-7 h-7 rounded-lg text-xs font-bold transition-all shrink-0
                         ${isLocked

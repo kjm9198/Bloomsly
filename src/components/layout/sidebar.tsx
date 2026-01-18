@@ -2,7 +2,7 @@
 import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useUI } from "@/context/UIContext";
-import { LayoutDashboard, Target, Settings, Pin, PinOff, LogOut, Gamepad2, ShieldAlert, Terminal } from "lucide-react";
+import { LayoutDashboard, Target, Settings, Pin, PinOff, LogOut, Gamepad2, ShieldAlert, Terminal, Zap } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useClerk } from "@clerk/nextjs";
@@ -136,7 +136,34 @@ export default function Sidebar() {
               <SidebarGroup>
                 <SidebarLink active={pathname === "/settings"} icon={Settings} label={t.sidebar.settings} href="/settings" sm />
                 {isAdmin && (
-                  <SidebarLink active={pathname === "/admin"} icon={ShieldAlert} label={t.sidebar.adminConsole} href="/admin" sm />
+                  <>
+                    <SidebarLink active={pathname === "/admin"} icon={ShieldAlert} label={t.sidebar.adminConsole} href="/admin" sm />
+                    <button
+                      onClick={() => {
+                        const allLevelIds = [
+                          'u1-m01', 'u1-m02', 'u1-m03', 'u1-m04', 'u1-m05',
+                          'u1-m06', 'u1-m07', 'u1-m08', 'u1-m09', 'u1-m10'
+                        ];
+                        // Also include old IDs just in case
+                        const legacyIds = ['a-3', 'a-4'];
+                        const progress: Record<string, any> = {};
+                        [...allLevelIds, ...legacyIds].forEach(id => {
+                          progress[id] = {
+                            stars: 3,
+                            completed: true,
+                            xpAwarded: 100,
+                            completedAt: new Date().toISOString()
+                          };
+                        });
+                        localStorage.setItem("sproutly-game-progress", JSON.stringify(progress));
+                        window.location.reload();
+                      }}
+                      className="w-full flex items-center gap-4 px-4 py-1.5 mx-2 rounded-xl text-slate-400 hover:text-white hover:bg-white/5 transition-all text-left"
+                    >
+                      <Zap size={18} className="text-amber-400" />
+                      <span className="text-xs font-bold uppercase tracking-widest">Unlock Missions</span>
+                    </button>
+                  </>
                 )}
               </SidebarGroup>
             </div>

@@ -59,10 +59,10 @@ export interface UnitData {
 const UNIT1_I18N: UnitData['i18n'] = {
   en: {
     unit_title: { title: 'Sector Alpha: Logic Core', description: 'Initialize navigation protocols', goal: '' },
-    m_01: { title: 'System Ignition', description: 'Initialize movement protocols.', goal: 'Move 1 step forward.' },
+    m_01: { title: 'System Ignition', description: 'Initialize movement protocols.', goal: 'Collect the Node and reach the destination.' },
     m_02: { title: 'Neural Data Stream', description: 'Data Node detected ahead.', goal: 'Collect the Node and reach the portal.' },
-    m_03: { title: 'Orientation Protocol', description: 'The robot has a "face".', goal: 'Turn Left to face the flag.' },
-    m_04: { title: 'Vector Alignment', description: 'Combine turning and moving.', goal: 'Turn Right and move to the target.' },
+    m_03: { title: 'Orientation Protocol', description: 'Navigate to the corner and turn right.', goal: 'Collect the Node and reach the flag.' },
+    m_04: { title: 'Neural Zig-Zag', description: 'Precision movement through a firewall.', goal: 'Navigate through the firewall and reach the target.' },
     m_05: { title: 'The Firewall', description: 'Obstacle detected.', goal: 'Navigate around the single wall block.' },
     m_06: { title: 'Route Calculation', description: 'Complex obstruction ahead.', goal: 'Plan a path around the corner.' },
     m_07: { title: 'The Zig-Zag', description: 'Tight maneuvering required.', goal: 'Navigate the narrow corridor.' },
@@ -72,10 +72,10 @@ const UNIT1_I18N: UnitData['i18n'] = {
   },
   vi: {
     unit_title: { title: 'Khu Vực Alpha: Lõi Logic', description: 'Khởi tạo giao thức điều hướng', goal: '' },
-    m_01: { title: 'Khởi Động Hệ Thống', description: 'Khởi tạo giao thức di chuyển.', goal: 'Tiến 1 bước.' },
+    m_01: { title: 'Khởi Động Hệ Thống', description: 'Khởi tạo giao thức di chuyển.', goal: 'Thu thập Node và đến đích.' },
     m_02: { title: 'Luồng Dữ Liệu Neural', description: 'Phát hiện Node dữ liệu phía trước.', goal: 'Thu thập Node và đến cổng.' },
-    m_03: { title: 'Giao Thức Định Hướng', description: 'Robot có "hướng mặt".', goal: 'Quay Trái để hướng về cờ.' },
-    m_04: { title: 'Căn Chỉnh Vector', description: 'Kết hợp quay và di chuyển.', goal: 'Quay Phải và đi đến mục tiêu.' },
+    m_03: { title: 'Giao Thức Định Hướng', description: 'Đi đến góc và quay phải.', goal: 'Thu thập Node và đến cờ.' },
+    m_04: { title: 'Đường Zig-Zag Neural', description: 'Di chuyển chính xác qua tường lửa.', goal: 'Vượt qua tường lửa và đến đích.' },
     m_05: { title: 'Tường Lửa', description: 'Phát hiện vật cản.', goal: 'Điều hướng vòng qua khối tường.' },
     m_06: { title: 'Tính Toán Lộ Trình', description: 'Vật cản phức tạp phía trước.', goal: 'Lập kế hoạch đi vòng qua góc.' },
     m_07: { title: 'Đường Zig-Zag', description: 'Yêu cầu di chuyển khéo léo.', goal: 'Điều hướng qua hành lang hẹp.' },
@@ -85,10 +85,10 @@ const UNIT1_I18N: UnitData['i18n'] = {
   },
   pl: {
     unit_title: { title: 'Sektor Alpha: Rdzeń Logiki', description: 'Inicjalizacja protokołów nawigacji', goal: '' },
-    m_01: { title: 'Zapłon Systemu', description: 'Zainicjuj protokoły ruchu.', goal: 'Rusz się 1 krok naprzód.' },
+    m_01: { title: 'Zapłon Systemu', description: 'Zainicjuj protokoły ruchu.', goal: 'Zbierz Node i dotrzyj do celu.' },
     m_02: { title: 'Strumień Danych', description: 'Wykryto Node Danych.', goal: 'Zbierz Node i dotrzyj do portalu.' },
-    m_03: { title: 'Protokół Orientacji', description: 'Robot ma "twarz".', goal: 'Skręć w Lewo, by patrzeć na flagę.' },
-    m_04: { title: 'Wyrównanie Wektora', description: 'Połącz skręcanie i ruch.', goal: 'Skręć w Prawo i idź do celu.' },
+    m_03: { title: 'Protokół Orientacji', description: 'Dotrzyj do rogu i skręć w prawo.', goal: 'Zbierz Node i dotrzyj do flagi.' },
+    m_04: { title: 'Neuralny Zygzak', description: 'Precyzyjny ruch przez firewall.', goal: 'Przejdź przez firewall i dotrzyj do celu.' },
     m_05: { title: 'Firewall', description: 'Wykryto przeszkodę.', goal: 'Omiń pojedynczy blok ściany.' },
     m_06: { title: 'Kalkulacja Trasy', description: 'Złożona blokada przed Tobą.', goal: 'Zaplanuj trasę wokół rogu.' },
     m_07: { title: 'Zygzak', description: 'Wymagane precyzyjne manewry.', goal: 'Przejdź przez wąski korytarz.' },
@@ -124,16 +124,16 @@ export const UNIT1_MOVEMENT: UnitData = {
         height: 3,
         characterStart: { x: 0, y: 1 },
         characterDirection: 'right',
-        goals: [{ x: 1, y: 1, type: 'flag' }],
+        goals: [{ x: 2, y: 1, type: 'flag' }],
         obstacles: [],
-        collectibles: [],
+        collectibles: [{ x: 1, y: 1, type: 'star' }],
       },
       steps: [{
         order: 1,
         instruction: {
-          en: 'Initialize Sprout-E. Use move_forward() to reach the Sync Point.',
-          vi: 'Khởi động Sprout-E. Dùng move_forward() để đến Điểm Đồng Bộ.',
-          pl: 'Zainicjuj Sprout-E. Użyj move_forward(), aby dotrzeć do Punktu Sync.',
+          en: 'Initialize Sprout-E. Collect the Neural Node and reach the Sync Point.',
+          vi: 'Khởi động Sprout-E. Thu thập Node Neural và đến Điểm Đồng Bộ.',
+          pl: 'Zainicjuj Sprout-E. Zbierz Node Neuralny i dotrzyj do Punktu Sync.',
         },
         expectedPattern: 'move_forward',
         hints: [{ en: '💡 Type: move_forward()', vi: '💡 Gõ: move_forward()', pl: '💡 Wpisz: move_forward()' }],
@@ -141,7 +141,7 @@ export const UNIT1_MOVEMENT: UnitData = {
       }],
       solution: 'move_forward()',
       availableCommands: ['move_forward()'],
-      successConditions: { reachGoal: true },
+      successConditions: { reachGoal: true, collectAll: true },
       showPreview: true, // Tutorial on move_forward()
     },
 
@@ -190,115 +190,41 @@ export const UNIT1_MOVEMENT: UnitData = {
       requiredLevelId: 'u1-m02',
       baseXP: 40,
       maxStars: 3,
-      difficulty: 'intro',
-      theme: 'space',
+      difficulty: 'beginner',
+      theme: 'forest',
       characterSprite: 'robot',
       grid: {
-        width: 4,
-        height: 4,
-        characterStart: { x: 2, y: 2 },
-        characterDirection: 'down', // Facing down
-        goals: [{ x: 3, y: 2, type: 'flag' }], // Goal is to the RIGHT
+        width: 3,
+        height: 3,
+        characterStart: { x: 0, y: 0 },
+        characterDirection: 'right',
+        goals: [{ x: 2, y: 2, type: 'flag' }],
         obstacles: [],
-        collectibles: [],
+        collectibles: [{ x: 2, y: 0, type: 'star' }],
       },
       steps: [{
         order: 1,
         instruction: {
-          en: 'Warning: Wrong direction. Sprout-E is facing DOWN. Turn LEFT to face the flag.',
-          pl: 'Uwaga: Zły kierunek. Sprout-E patrzy w DÓŁ. Skręć w LEWO, by patrzeć na flagę.',
-          vi: 'Cảnh báo: Sai hướng. Sprout-E đang nhìn XUỐNG. Quay TRÁI để nhìn về cờ.',
+          en: 'Orientation Test: Turn Right to align with the flag. Collect the Node at the corner!',
+          pl: 'Test orientacji: Skręć w prawo, aby wyrównać się z flagą. Zbierz Node w rogu!',
+          vi: 'Kiểm tra định hướng: Quay phải để hướng về phía cờ. Thu thập Node ở góc!',
         },
-        expectedPattern: 'turn_left|move_forward',
-        hints: [{ en: '💡 turn_left() then move_forward()', pl: '💡 turn_left() potem move_forward()', vi: '💡 turn_left() rồi move_forward()' }],
-        starterCode: '# Fix orientation\n',
+        expectedPattern: 'turn_right|move_forward',
+        hints: [{ en: '💡 Move to the corner, turn right, and reach the flag.', pl: '💡 Podejdź do rogu, skręć w prawo i dotrzyj do flagi.', vi: '💡 Đi đến góc, quay phải và đến cờ.' }],
+        starterCode: '# Navigate to the goal\n',
       }],
-      solution: 'turn_left()\nmove_forward()',
-      availableCommands: ['move_forward()', 'turn_left()'],
-      successConditions: { reachGoal: true },
-      showPreview: true, // Explaining the robot's "Face"
+      solution: 'move_forward()\nmove_forward()\nturn_right()\nmove_forward()\nmove_forward()',
+      availableCommands: ['move_forward()', 'turn_right()'],
+      successConditions: { reachGoal: true, collectAll: true },
+      showPreview: true,
     },
 
-    // LEVEL 4: Vector Alignment (Turning & Moving)
+    // LEVEL 4: The Mini-Maze
     {
       id: 'u1-m04',
       levelNumber: 4,
       key: 'm_04',
       requiredLevelId: 'u1-m03',
-      baseXP: 50,
-      maxStars: 3,
-      difficulty: 'beginner',
-      theme: 'space',
-      characterSprite: 'robot',
-      grid: {
-        width: 4,
-        height: 4,
-        characterStart: { x: 1, y: 1 },
-        characterDirection: 'up', // Facing Up
-        goals: [{ x: 3, y: 1, type: 'flag' }], // Goal is to the Right
-        obstacles: [],
-        collectibles: [],
-      },
-      steps: [{
-        order: 1,
-        instruction: {
-          en: 'Target is to your RIGHT. Use turn_right() to align your vector.',
-          pl: 'Cel jest po PRAWEJ. Użyj turn_right(), aby wyrównać wektor.',
-          vi: 'Mục tiêu bên PHẢI. Dùng turn_right() để căn chỉnh.',
-        },
-        expectedPattern: 'turn_right|move_forward',
-        hints: [{ en: '💡 Turn right, then move 2 steps', pl: '💡 Skręć w prawo, potem 2 kroki', vi: '💡 Quay phải, rồi đi 2 bước' }],
-        starterCode: '# Align and Move\n',
-      }],
-      solution: 'turn_right()\nmove_forward()\nmove_forward()',
-      availableCommands: ['move_forward()', 'turn_left()', 'turn_right()'],
-      successConditions: { reachGoal: true },
-      showPreview: false, // Just a variation of Level 3
-    },
-
-    // LEVEL 5: The Firewall (First Obstacle)
-    {
-      id: 'u1-m05',
-      levelNumber: 5,
-      key: 'm_05',
-      requiredLevelId: 'u1-m04',
-      baseXP: 60,
-      maxStars: 3,
-      difficulty: 'mid',
-      theme: 'dungeon', // Darker theme for obstacles
-      characterSprite: 'robot',
-      grid: {
-        width: 5,
-        height: 3,
-        characterStart: { x: 0, y: 1 },
-        characterDirection: 'right',
-        goals: [{ x: 4, y: 1, type: 'flag' }],
-        obstacles: [{ x: 2, y: 1, type: 'wall' }], // One block in the middle
-        collectibles: [],
-      },
-      steps: [{
-        order: 1,
-        instruction: {
-          en: 'Obstacle detected! You cannot move through walls. Navigate AROUND it.',
-          pl: 'Wykryto przeszkodę! Nie możesz przenikać ścian. Omiń ją.',
-          vi: 'Phát hiện vật cản! Không thể đi xuyên tường. Hãy đi VÒNG qua nó.',
-        },
-        expectedPattern: 'turn',
-        hints: [{ en: '💡 Go up, over, and back down', pl: '💡 Idź w górę, nad, i w dół', vi: '💡 Đi lên, qua, rồi xuống lại' }],
-        starterCode: '# Bypass the firewall\n',
-      }],
-      solution: 'move_forward()\nturn_left()\nmove_forward()\nturn_right()\nmove_forward()\nmove_forward()\nturn_right()\nmove_forward()\nturn_left()\nmove_forward()',
-      availableCommands: ['move_forward()', 'turn_left()', 'turn_right()'],
-      successConditions: { reachGoal: true },
-      showPreview: true, // Explaining that walls block movement
-    },
-
-    // LEVEL 6: Route Calculation (The Corner)
-    {
-      id: 'u1-m06',
-      levelNumber: 6,
-      key: 'm_06',
-      requiredLevelId: 'u1-m05',
       baseXP: 70,
       maxStars: 3,
       difficulty: 'mid',
@@ -309,28 +235,104 @@ export const UNIT1_MOVEMENT: UnitData = {
         height: 4,
         characterStart: { x: 0, y: 0 },
         characterDirection: 'right',
-        goals: [{ x: 3, y: 3, type: 'flag' }],
+        goals: [{ x: 0, y: 3, type: 'flag' }],
         obstacles: [
-            { x: 1, y: 1, type: 'wall' }, { x: 2, y: 1, type: 'wall' }, 
-            { x: 1, y: 2, type: 'wall' }, { x: 2, y: 2, type: 'wall' }
-        ], // A block in the middle
+          { x: 1, y: 0 }, { x: 1, y: 1 }, { x: 1, y: 2 },
+          { x: 2, y: 2 }, { x: 3, y: 2 }, { x: 3, y: 3 }
+        ],
         collectibles: [],
       },
       steps: [{
         order: 1,
         instruction: {
-          en: 'Complex structure ahead. Follow the perimeter to reach the target.',
-          pl: 'Złożona struktura. Podążaj po obwodzie, by dotrzeć do celu.',
-          vi: 'Cấu trúc phức tạp. Đi theo viền để đến đích.',
+          en: 'The Mini-Maze: Claustrophobic coordinates. Watch your Heading Dot carefully.',
+          pl: 'Mini-labirynt: Ciasne współrzędne. Patrz uważnie na kropkę kierunkową.',
+          vi: 'Mê cung nhỏ: Không gian hạn chế. Hãy quan sát Dấu hướng thật kỹ.',
         },
         expectedPattern: 'move_forward|turn',
-        hints: [{ en: '💡 Go all the way right, then down', pl: '💡 Idź do końca w prawo, potem w dół', vi: '💡 Đi hết sang phải, rồi xuống' }],
-        starterCode: '# Trace the perimeter\n',
+        hints: [{ en: '💡 3 turns needed to solve this spiral.', pl: '💡 Do rozwiązania tej spirali potrzeba 3 zwrotów.', vi: '💡 Cần 3 bước quay để thoát khỏi mê cung này.' }],
+        starterCode: '# Level 4: The Mini-Maze\n# 3 turns needed. Watch your Heading Dot carefully!\n',
       }],
-      solution: 'move_forward()\nmove_forward()\nmove_forward()\nturn_right()\nmove_forward()\nmove_forward()\nmove_forward()',
+      solution: 'move_forward()\nmove_forward()\nturn_right()\nmove_forward()\nmove_forward()\nturn_left()\nmove_forward()\nmove_forward()\nturn_right()\nmove_forward()',
       availableCommands: ['move_forward()', 'turn_left()', 'turn_right()'],
       successConditions: { reachGoal: true },
-      showPreview: false, // Increasing complexity only
+      showPreview: false, // Testing spatial awareness
+    },
+
+    // LEVEL 5: The Double Pivot (S-Curve)
+    {
+      id: 'u1-m05',
+      levelNumber: 5,
+      key: 'm_05',
+      requiredLevelId: 'u1-m04',
+      baseXP: 60,
+      maxStars: 3,
+      difficulty: 'mid',
+      theme: 'dungeon',
+      characterSprite: 'robot',
+      grid: {
+        width: 4,
+        height: 4,
+        characterStart: { x: 0, y: 3 },
+        characterDirection: 'right',
+        goals: [{ x: 3, y: 0, type: 'flag' }],
+        obstacles: [{ x: 1, y: 1 }, { x: 2, y: 2 }],
+        collectibles: [],
+      },
+      steps: [{
+        order: 1,
+        instruction: {
+          en: 'The Double Pivot: Mastering the S-Curve. You must navigate diagonally by using precise turns.',
+          pl: 'Podwójny obrót: Opanowanie esowatych zakrętów. Poruszaj się na ukos używając precyzyjnych zwrotów.',
+          vi: 'Giao điểm kép: Kiểm soát đường cong chữ S. Di chuyển theo đường chéo bằng các bước quay chính xác.',
+        },
+        expectedPattern: 'turn',
+        hints: [{ en: '💡 Move -> Turn -> Move -> Turn -> Move', pl: '💡 Ruch -> Obrót -> Ruch -> Obrót -> Ruch', vi: '💡 Di chuyển -> Quay -> Di chuyển -> Quay -> Di chuyển' }],
+        starterCode: '# Level 5: The S-Curve\n# Use two turns to reach the upper sector.\n',
+      }],
+      solution: 'move_forward()\nmove_forward()\nturn_left()\nmove_forward()\nmove_forward()\nturn_right()\nmove_forward()',
+      availableCommands: ['move_forward()', 'turn_left()', 'turn_right()'],
+      successConditions: { reachGoal: true },
+      showPreview: true, // Introducing wall collisions
+    },
+
+    // LEVEL 6: Neural Zig-Zag
+    {
+      id: 'u1-m06',
+      levelNumber: 6,
+      key: 'm_06',
+      requiredLevelId: 'u1-m05',
+      baseXP: 75,
+      maxStars: 3,
+      difficulty: 'beginner',
+      theme: 'dungeon',
+      characterSprite: 'robot',
+      grid: {
+        width: 5,
+        height: 5,
+        characterStart: { x: 0, y: 0 },
+        characterDirection: 'down',
+        goals: [{ x: 4, y: 4, type: 'flag' }],
+        obstacles: [
+          { x: 0, y: 2, type: 'wall' }, { x: 1, y: 2, type: 'wall' }, 
+          { x: 3, y: 2, type: 'wall' }, { x: 4, y: 2, type: 'wall' },
+        ],
+        collectibles: [{ x: 2, y: 0, type: 'star' }],
+      },
+      steps: [{
+        order: 1,
+        instruction: {
+          en: 'No Preview available. Trust the Heading Dot. The only gap in the firewall is a trap—you must jump over it!',
+          pl: 'Brak podglądu. Zaufaj Kropce Kierunkowej. Jedyna luka w firewallu to pułapka — musisz nad nią przeskoczyć!',
+          vi: 'Không có bản xem trước. Hãy tin tưởng vào Dấu hướng. Khoảng trống duy nhất trong tường lửa là một cái bẫy—bạn phải nhảy qua nó!',
+        },
+        expectedPattern: 'jump',
+        hints: [{ en: '💡 Move to (2,2) and use jump().', pl: '💡 Podejdź do (2,2) i użyj jump().', vi: '💡 Di chuyển đến (2,2) và sử dụng jump().' }],
+      }],
+      solution: 'move_forward()\nmove_forward()\nturn_left()\nmove_forward()\nmove_forward()\nturn_right()\nif detect_hazard():\n    jump()\nmove_forward()\nmove_forward()',
+      availableCommands: ['move_forward()', 'turn_left()', 'turn_right()', 'jump()', 'detect_hazard()'],
+      successConditions: { reachGoal: true },
+      showPreview: false, // The user is on their own now!
     },
 
     // LEVEL 7: The Zig-Zag (Tight Maneuvering)
@@ -491,7 +493,7 @@ export const UNIT1_MOVEMENT: UnitData = {
       availableCommands: ['move_forward()', 'turn_left()', 'turn_right()'],
       successConditions: { reachGoal: true, collectAll: true },
       showPreview: true, // Highlighting the exit gate and Sector B
-    }
+    },
   ],
 };
 

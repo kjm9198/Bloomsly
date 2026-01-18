@@ -3,6 +3,8 @@
 import { useState, useMemo } from "react";
 import { useRouter } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
+import { useQuery } from "convex/react";
+import { api } from "../../../../convex/_generated/api";
 import { 
   Lock, 
   Trophy, 
@@ -13,7 +15,8 @@ import {
   Cpu,
   Shield,
   Flame,
-  Star
+  Star,
+  Crown
 } from "lucide-react";
 import { useCurrentUser } from "@/hooks/use-current-user";
 
@@ -34,18 +37,62 @@ const LEVELS_PER_SECTOR = 20;
 
 export default function GameHubPage() {
   const { user } = useCurrentUser();
+  const gameProgression = useQuery(api.functions.getGameProgression) || [];
   const router = useRouter();
   const [selectedSector, setSelectedSector] = useState(0);
+
+  // Helper to check if a specific level is completed
+  const isCompleted = (levelId: string) => {
+    return gameProgression.some(p => p.gameId === "basic-movement" && p.levelId === levelId && p.completed);
+  };
 
   // Generate levels for the selected sector
   const levels = useMemo(() => {
     const sector = SECTORS[selectedSector];
-    return Array.from({ length: LEVELS_PER_SECTOR }).map((_, i) => ({
-      id: `${sector.key}-${i + 1}`,
-      level: i + 1,
-      isLocked: selectedSector > 0 || i > 2, 
-    }));
-  }, [selectedSector]);
+    const isAdmin = user?.role === "admin";
+    const isPremium = user?.subscription?.status === "active";
+
+    return Array.from({ length: LEVELS_PER_SECTOR }).map((_, i) => {
+      const levelNum = i + 1;
+      const id = `${sector.key}-${levelNum}`;
+      
+      // 1. Admin Override
+      if (isAdmin) {
+          return { id, level: levelNum, isLocked: false, isPremium: false };
+      }
+
+      // 2. Premium Check
+      // Sector A (0) is free. Sector B (1) levels 1-10 are free.
+      const isFreeLevel = selectedSector === 0 || (selectedSector === 1 && levelNum <= 10);
+      const premiumLock = !isFreeLevel && !isPremium;
+
+      // 3. Progression Check (Sequential)
+      let progressionLock = false;
+      if (selectedSector === 0 && levelNum === 1) {
+          progressionLock = false; // First level is always open
+      } else {
+          // Check previous level
+          let prevId = "";
+          if (levelNum > 1) {
+              prevId = `${sector.key}-${levelNum - 1}`;
+          } else if (selectedSector > 0) {
+              const prevSector = SECTORS[selectedSector - 1];
+              prevId = `${prevSector.key}-20`;
+          }
+          
+          if (prevId && !isCompleted(prevId)) {
+              progressionLock = true;
+          }
+      }
+
+      return { 
+        id, 
+        level: levelNum, 
+        isLocked: progressionLock || premiumLock,
+        isPremium: premiumLock
+      };
+    });
+  }, [selectedSector, user, gameProgression]);
 
   const handleSelectLevel = (levelId: string) => {
     router.push(`/game-hub/${levelId}`);
@@ -135,7 +182,12 @@ export default function GameHubPage() {
                             {/* Center Icon */}
                             <div className="flex-1 flex items-center justify-center relative w-full group-hover:scale-110 transition-transform duration-500">
                                 <div className={`absolute inset-0 bg-radial-gradient from-indigo-500/10 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500`} />
-                                {level.isLocked ? (
+                                {level.isPremium ? (
+                                    <div className="flex flex-col items-center gap-1">
+                                        <Crown className="w-5 h-5 lg:w-6 lg:h-6 text-amber-500 shadow-[0_0_15px_rgba(245,158,11,0.5)]" />
+                                        <span className="text-[8px] font-bold text-amber-500 uppercase tracking-tighter">Premium</span>
+                                    </div>
+                                ) : level.isLocked ? (
                                     <Lock className="w-5 h-5 lg:w-6 lg:h-6 text-slate-600" />
                                 ) : (
                                     <Target className="w-6 h-6 lg:w-8 lg:h-8 text-indigo-400 drop-shadow-[0_0_10px_rgba(99,102,241,0.5)]" />
@@ -145,6 +197,11 @@ export default function GameHubPage() {
                             {/* Status Dots */}
                             {!level.isLocked && (
                                 <div className="absolute top-2 right-2 w-1 h-1 lg:w-1.5 lg:h-1.5 rounded-full bg-indigo-500 shadow-[0_0_8px_rgba(99,102,241,0.8)]" />
+                            )}
+                            {isCompleted(level.id) && (
+                                <div className="absolute top-2 left-2 flex gap-0.5">
+                                    <div className="w-1 h-1 rounded-full bg-emerald-500 shadow-[0_0_5px_rgba(16,185,129,0.8)]" />
+                                </div>
                             )}
                         </motion.button>
                     ))}

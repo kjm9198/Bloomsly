@@ -1667,6 +1667,20 @@ export const getUserGameStats = query({
   },
 });
 
+// Get list of completed game levels
+export const getGameProgression = query({
+  args: {},
+  async handler(ctx) {
+    const user = await getCurrentAuthUser(ctx);
+    if (!user) return [];
+
+    return await ctx.db
+      .query("gameLevelProgress")
+      .withIndex("by_user", (q) => q.eq("userId", user._id))
+      .collect();
+  },
+});
+
 // ============================================
 // Leaderboard
 // ============================================
