@@ -34,6 +34,7 @@ interface LevelConfig {
   start: { x: number; y: number; dir: Direction };
   target: { x: number; y: number };
   hazards: Array<{ x: number; y: number }>;
+  walls?: Array<{ x: number; y: number }>;
   stars?: Array<{ x: number; y: number }>;
   boss?: { x: number; y: number };
   sword?: { x: number; y: number };
@@ -171,11 +172,11 @@ const LEVEL_CONFIGS: Record<string, LevelConfig> = {
   "a-11": {
     gridWidth: 5,
     gridHeight: 5,
-    start: { x: 0, y: 0, dir: "E" },
-    target: { x: 0, y: 0 },
-    hazards: [{ x: 0, y: 0 }, { x: 0, y: 0 }, 
-      { x: 0, y: 0 },],
-    stars: [{ x: 0, y: 0 }],
+    start: { x: 4, y: 0, dir: "S" },
+    target: { x: 2, y: 3 },
+    hazards: [{ x: 0, y: 1 }, { x: 4, y: 1 }, 
+      { x: 2, y: 2 }, { x: 1, y: 3 },],
+    stars: [{ x: 0, y: 3 }],
     optimalMoves: 12,
     allowedCommands: ["move_forward", "turn_right", "turn_left",],
     starterCode: `# Level 9: Placeholder Level\n# Replace with actual level design.\n`,
@@ -183,11 +184,11 @@ const LEVEL_CONFIGS: Record<string, LevelConfig> = {
   "a-12": {
     gridWidth: 5,
     gridHeight: 5,
-    start: { x: 0, y: 0, dir: "E" },
-    target: { x: 0, y: 0 },
-    hazards: [{ x: 0, y: 0 }, { x: 0, y: 0 }, 
-      { x: 0, y: 0 },],
-    stars: [{ x: 0, y: 0 }],
+    start: { x: 4, y: 4, dir: "W" },
+    target: { x: 4, y: 1 },
+    hazards: [{ x: 1, y: 4 }, { x: 2, y: 3 }, 
+      { x: 3, y: 0 }, { x: 2, y: 1 },],
+    stars: [{ x: 2, y: 0 }],
     optimalMoves: 12,
     allowedCommands: ["move_forward", "turn_right", "turn_left",],
     starterCode: `# Level 9: Placeholder Level\n# Replace with actual level design.\n`,
@@ -195,11 +196,11 @@ const LEVEL_CONFIGS: Record<string, LevelConfig> = {
   "a-13": {
     gridWidth: 5,
     gridHeight: 5,
-    start: { x: 0, y: 0, dir: "E" },
-    target: { x: 0, y: 0 },
-    hazards: [{ x: 0, y: 0 }, { x: 0, y: 0 }, 
-      { x: 0, y: 0 },],
-    stars: [{ x: 0, y: 0 }],
+    start: { x: 2, y: 0, dir: "S" },
+    target: { x: 1, y: 1 },
+    hazards: [{ x: 1, y: 0 }, { x: 2, y: 1 }, 
+      { x: 4, y: 2 }, { x: 2, y: 3 },],
+    stars: [{ x: 4, y: 3 }],
     optimalMoves: 12,
     allowedCommands: ["move_forward", "turn_right", "turn_left",],
     starterCode: `# Level 9: Placeholder Level\n# Replace with actual level design.\n`,
@@ -208,10 +209,10 @@ const LEVEL_CONFIGS: Record<string, LevelConfig> = {
     gridWidth: 5,
     gridHeight: 5,
     start: { x: 0, y: 0, dir: "E" },
-    target: { x: 0, y: 0 },
-    hazards: [{ x: 0, y: 0 }, { x: 0, y: 0 }, 
-      { x: 0, y: 0 },],
-    stars: [{ x: 0, y: 0 }],
+    target: { x: 2, y: 4 },
+    hazards: [{ x: 2, y: 0 }, { x: 4, y: 0 }, 
+      { x: 1, y: 2 }, { x: 3, y: 4 },{ x: 3, y: 1 },{ x: 4, y: 2 },{ x: 0, y: 4 },{ x: 2, y: 3 },],
+    stars: [{ x: 4, y: 4 }],
     optimalMoves: 12,
     allowedCommands: ["move_forward", "turn_right", "turn_left",],
     starterCode: `# Level 9: Placeholder Level\n# Replace with actual level design.\n`,
@@ -219,74 +220,85 @@ const LEVEL_CONFIGS: Record<string, LevelConfig> = {
   "a-15": {
     gridWidth: 5,
     gridHeight: 5,
-    start: { x: 0, y: 0, dir: "E" },
+    start: { x: 0, y: 4, dir: "N" },
     target: { x: 0, y: 0 },
-    hazards: [{ x: 0, y: 0 }, { x: 0, y: 0 }, 
-      { x: 0, y: 0 },],
-    stars: [{ x: 0, y: 0 }],
-    optimalMoves: 12,
-    allowedCommands: ["move_forward", "turn_right", "turn_left",],
-    starterCode: `# Level 9: Placeholder Level\n# Replace with actual level design.\n`,
+    hazards: [],
+    walls: [
+      { x: 0, y: 3 }, { x: 1, y: 3 }, { x: 2, y: 3 }, 
+      { x: 2, y: 2 }, { x: 2, y: 1 }, { x: 2, y: 0 }
+    ],
+    stars: [{ x: 3, y: 1 }],
+    optimalMoves: 5,
+    allowedCommands: ["move_forward", "turn_right", "turn_left", "jump"],
+    starterCode: `# You've reached the Great Firewall.\n# move_forward() won't work here.\n# Use jump() to clear the barrier!\n`,
   },
   "a-16": {
     gridWidth: 5,
     gridHeight: 5,
-    start: { x: 0, y: 0, dir: "E" },
-    target: { x: 0, y: 0 },
-    hazards: [{ x: 0, y: 0 }, { x: 0, y: 0 }, 
-      { x: 0, y: 0 },],
-    stars: [{ x: 0, y: 0 }],
+    start: { x: 4, y: 0, dir: "W" },
+    target: { x: 4, y: 4 },
+    hazards: [],
+    walls: [{ x: 1, y: 1 }, { x: 1, y: 0 }, 
+      { x: 1, y: 2 },{ x: 1, y: 3 }, { x: 1, y: 4 }, 
+      { x: 3, y: 0 },{ x: 3, y: 1 }, { x: 3, y: 2 }, 
+      { x: 3, y: 3 },{ x: 3, y: 4 }],
+    stars: [{ x: 0, y: 2 }],
     optimalMoves: 12,
-    allowedCommands: ["move_forward", "turn_right", "turn_left",],
+    allowedCommands: ["move_forward", "turn_right", "turn_left","jump"],
     starterCode: `# Level 9: Placeholder Level\n# Replace with actual level design.\n`,
   },
   "a-17": {
     gridWidth: 5,
     gridHeight: 5,
-    start: { x: 0, y: 0, dir: "E" },
-    target: { x: 0, y: 0 },
-    hazards: [{ x: 0, y: 0 }, { x: 0, y: 0 }, 
-      { x: 0, y: 0 },],
-    stars: [{ x: 0, y: 0 }],
+    start: { x: 2, y: 0, dir: "S" },
+    target: { x: 0, y: 4 },
+    hazards: [{ x: 2, y: 1 }, { x: 2, y: 2 }, 
+      { x: 2, y: 3 },{ x: 2, y: 4 },{ x: 0, y: 3 },{ x: 4, y: 3 }],
+    walls: [{ x: 1, y: 2 }, { x: 3, y: 2 }],
+    stars: [{ x: 4, y: 4 }],
     optimalMoves: 12,
-    allowedCommands: ["move_forward", "turn_right", "turn_left",],
+    allowedCommands: ["move_forward", "turn_right", "turn_left","jump"],
     starterCode: `# Level 9: Placeholder Level\n# Replace with actual level design.\n`,
   },
   "a-18": {
     gridWidth: 5,
     gridHeight: 5,
-    start: { x: 0, y: 0, dir: "E" },
-    target: { x: 0, y: 0 },
-    hazards: [{ x: 0, y: 0 }, { x: 0, y: 0 }, 
-      { x: 0, y: 0 },],
-    stars: [{ x: 0, y: 0 }],
+    start: { x: 0, y: 2, dir: "E" },
+    target: { x: 1, y: 0 },
+    hazards: [{ x: 0, y: 0 }, { x: 1, y: 1 }, 
+      { x: 2, y: 3 },{ x: 2, y: 1 },{ x: 0, y: 3 },{ x: 4, y: 3 }, { x: 3, y: 1 }],
+    walls: [{ x: 1, y: 3 }, { x: 3, y: 3 }, { x: 4, y: 1 }],
+    stars: [{ x: 4, y: 4 }],
     optimalMoves: 12,
-    allowedCommands: ["move_forward", "turn_right", "turn_left",],
+    allowedCommands: ["move_forward", "turn_right", "turn_left","jump"],
     starterCode: `# Level 9: Placeholder Level\n# Replace with actual level design.\n`,
   },
   "a-19": {
     gridWidth: 5,
     gridHeight: 5,
-    start: { x: 0, y: 0, dir: "E" },
-    target: { x: 0, y: 0 },
-    hazards: [{ x: 0, y: 0 }, { x: 0, y: 0 }, 
-      { x: 0, y: 0 },],
-    stars: [{ x: 0, y: 0 }],
+    start: { x: 0, y: 0, dir: "S" },
+    target: { x: 4, y: 4 },
+    hazards: [ 
+      { x: 2, y: 2 },{ x: 3, y: 1 },{ x: 0, y: 4 }, { x: 4, y: 0 }, { x: 3, y: 4 },],
+    walls: [{ x: 0, y: 1 }, { x: 1, y: 0 }, { x: 1, y: 3 },],
+    stars: [{ x: 4, y: 1 }],
     optimalMoves: 12,
-    allowedCommands: ["move_forward", "turn_right", "turn_left",],
+    allowedCommands: ["move_forward", "turn_right", "turn_left","jump"],
     starterCode: `# Level 9: Placeholder Level\n# Replace with actual level design.\n`,
   },
   "a-20": {
-    gridWidth: 5,
-    gridHeight: 5,
-    start: { x: 0, y: 0, dir: "E" },
-    target: { x: 0, y: 0 },
-    hazards: [{ x: 0, y: 0 }, { x: 0, y: 0 }, 
-      { x: 0, y: 0 },],
-    stars: [{ x: 0, y: 0 }],
-    optimalMoves: 12,
-    allowedCommands: ["move_forward", "turn_right", "turn_left",],
-    starterCode: `# Level 9: Placeholder Level\n# Replace with actual level design.\n`,
+    gridWidth: 6,
+    gridHeight: 6,
+    start: { x: 5, y: 0, dir: "S" },
+    target: { x: 3, y: 2 },
+    hazards: [{ x: 1, y: 0 }, { x: 0, y: 1 },{ x: 1, y: 2 },{ x: 3, y: 3 } 
+      ],
+    boss: { x: 3, y: 3 },
+    sword: { x: 0, y: 0 },
+    stars: [{ x: 2, y: 3 }],
+    optimalMoves: 20,
+    allowedCommands: ["move_forward", "turn_left", "turn_right", "fight"],
+    starterCode: `# Level 10: BOSS BATTLE\n# Navigate to (1,1) to get the Logic Blade.\n# Approach the Evil Sprout-E and execute fight().\n`,
   },
 };
 
@@ -331,6 +343,7 @@ export default function CommandCenter({ levelId }: CommandCenterProps) {
   const [isBossHit, setIsBossHit] = useState(false);
   const [isScreenShaking, setIsScreenShaking] = useState(false);
   const [isRecordMode, setIsRecordMode] = useState(false);
+  const [isJumping, setIsJumping] = useState(false);
   const [ping, setPing] = useState<number>(24);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
 
@@ -550,6 +563,9 @@ export default function CommandCenter({ levelId }: CommandCenterProps) {
   const isHazard = (x: number, y: number) =>
     levelConfig.hazards.some((hazard) => hazard.x === x && hazard.y === y);
 
+  const isWall = (x: number, y: number) =>
+    levelConfig.walls?.some((wall) => wall.x === x && wall.y === y) ?? false;
+
   const inBounds = (x: number, y: number) =>
     x >= 0 && y >= 0 && x < levelConfig.gridWidth && y < levelConfig.gridHeight;
 
@@ -578,11 +594,10 @@ export default function CommandCenter({ levelId }: CommandCenterProps) {
       return { state: { ...state, dir: rotateLeft[state.dir] }, context: simContext };
     }
 
-    const step = command === "jump" ? 2 : 1;
-    if (command === "move_forward" || command === "jump") {
+    if (command === "move_forward") {
       const { dx, dy } = directionDelta[state.dir];
-      const nx = state.x + dx * step;
-      const ny = state.y + dy * step;
+      const nx = state.x + dx;
+      const ny = state.y + dy;
 
       if (!inBounds(nx, ny)) {
         addLog("Execution Failed: Out of bounds.", "error");
@@ -592,6 +607,12 @@ export default function CommandCenter({ levelId }: CommandCenterProps) {
 
       if (isHazard(nx, ny)) {
         addLog("Execution Failed: Hazard detected.", "error");
+        await handleFailAttempt();
+        return { state, context: simContext };
+      }
+
+      if (isWall(nx, ny)) {
+        addLog("Execution Failed: Wall collision detected.", "error");
         await handleFailAttempt();
         return { state, context: simContext };
       }
@@ -615,6 +636,104 @@ export default function CommandCenter({ levelId }: CommandCenterProps) {
       }
 
       return { state: { ...state, x: nx, y: ny }, context: { ...simContext, hasSword: nextHasSword } };
+    }
+
+    if (command === "jump") {
+      const { dx, dy } = directionDelta[state.dir];
+      const midX = state.x + dx;
+      const midY = state.y + dy;
+      
+      const hasWallToJump = inBounds(midX, midY) && isWall(midX, midY);
+
+      if (hasWallToJump) {
+        // ACTUAL JUMP LOGIC (2 Steps) - Only works if jumping OVER a wall
+        const nx = state.x + dx * 2;
+        const ny = state.y + dy * 2;
+
+        if (!inBounds(nx, ny)) {
+          addLog("Jump Failed: Target out of bounds.", "error");
+          await handleFailAttempt();
+          return { state, context: simContext };
+        }
+
+        if (isHazard(nx, ny)) {
+          addLog("Jump Failed: Landing on hazard.", "error");
+          await handleFailAttempt();
+          return { state, context: simContext };
+        }
+
+        if (isWall(nx, ny)) {
+          addLog("Jump Failed: Landing on wall.", "error");
+          await handleFailAttempt();
+          return { state, context: simContext };
+        }
+
+        // Trigger Visual Effect for Jump
+        setIsJumping(true);
+        addLog("Executing Orbital Jump over wall...", "info");
+        setTimeout(() => setIsJumping(false), 600);
+
+        // Check for Sword/Boss at landing spot
+        let nextHasSword = simContext.hasSword;
+        if (levelConfig.sword && nx === levelConfig.sword.x && ny === levelConfig.sword.y && !simContext.hasSword) {
+          nextHasSword = true;
+          setHasSword(true);
+          addLog("LOGIC BLADE ACQUIRED! You can now engage the boss.", "success");
+        }
+
+        if (levelConfig.boss && !simContext.bossDefeated) {
+          const dist = Math.abs(nx - levelConfig.boss.x) + Math.abs(ny - levelConfig.boss.y);
+          if (dist <= 1 && !nextHasSword) {
+            addLog("CRITICAL: Jumped near Boss without Logic Blade!", "error");
+            await handleFailAttempt();
+            return { state, context: simContext };
+          }
+        }
+
+        return { state: { ...state, x: nx, y: ny }, context: { ...simContext, hasSword: nextHasSword } };
+      } else {
+        // NO WALL: JUMP TRUNCATED TO MOVE_FORWARD (1 Step)
+        // This prevents jumping over hazards unless a wall is providing leverage
+        addLog("System Warning: No wall detected. jump() downgraded to move_forward().", "info");
+        const nx = state.x + dx;
+        const ny = state.y + dy;
+
+        if (!inBounds(nx, ny)) {
+          addLog("Execution Failed: Out of bounds.", "error");
+          await handleFailAttempt();
+          return { state, context: simContext };
+        }
+
+        if (isHazard(nx, ny)) {
+          addLog("Execution Failed: Cannot jump over hazards without wall leverage.", "error");
+          await handleFailAttempt();
+          return { state, context: simContext };
+        }
+
+        if (isWall(nx, ny)) {
+          addLog("Execution Failed: Wall collision detected.", "error");
+          await handleFailAttempt();
+          return { state, context: simContext };
+        }
+
+        let nextHasSword = simContext.hasSword;
+        if (levelConfig.sword && nx === levelConfig.sword.x && ny === levelConfig.sword.y && !simContext.hasSword) {
+          nextHasSword = true;
+          setHasSword(true);
+          addLog("LOGIC BLADE ACQUIRED!", "success");
+        }
+
+        if (levelConfig.boss && !simContext.bossDefeated) {
+          const dist = Math.abs(nx - levelConfig.boss.x) + Math.abs(ny - levelConfig.boss.y);
+          if (dist <= 1 && !nextHasSword) {
+            addLog("CRITICAL: Approached Boss without Logic Blade!", "error");
+            await handleFailAttempt();
+            return { state, context: simContext };
+          }
+        }
+
+        return { state: { ...state, x: nx, y: ny }, context: { ...simContext, hasSword: nextHasSword } };
+      }
     }
 
     if (command === "fight") {
@@ -833,13 +952,14 @@ export default function CommandCenter({ levelId }: CommandCenterProps) {
                           const isRobot = cell.x === robot.x && cell.y === robot.y;
                           const isTarget = cell.x === levelConfig.target.x && cell.y === levelConfig.target.y;
                           const hazard = isHazard(cell.x, cell.y);
+                          const wall = isWall(cell.x, cell.y);
                           const isBoss = levelConfig.boss?.x === cell.x && levelConfig.boss?.y === cell.y;
                           const isSword = levelConfig.sword?.x === cell.x && levelConfig.sword?.y === cell.y;
 
                           return (
                             <div
                               key={cell.key}
-                              className="relative border border-indigo-500/30 bg-[#081131]/90 flex items-center justify-center"
+                              className={`relative border border-indigo-500/30 bg-[#081131]/90 flex items-center justify-center ${wall ? 'tile-wall' : ''}`}
                             >
                               {isTarget && !bossDefeated && levelConfig.boss && (
                                 <div className="absolute inset-0 bg-red-900/20 backdrop-blur-[1px] flex items-center justify-center">
@@ -909,8 +1029,15 @@ export default function CommandCenter({ levelId }: CommandCenterProps) {
                             )}
                             {isRobot && (
                               <motion.div
-                                animate={{ y: [0, -4, 0] }}
-                                transition={{ duration: 2, repeat: Infinity, ease: "easeInOut" }}
+                                animate={{ 
+                                  y: isJumping ? [0, -40, 0] : [0, -4, 0],
+                                  scale: isJumping ? 1.5 : 1,
+                                  zIndex: isJumping ? 100 : 20
+                                }}
+                                transition={{ 
+                                  y: { duration: isJumping ? 0.6 : 2, repeat: isJumping ? 0 : Infinity, ease: "easeInOut" },
+                                  scale: { duration: 0.3 }
+                                }}
                                 className={`transition-all duration-300 ease-out z-20 ${isGlitching ? 'bot-glitch' : ''}`}
                               >
                                 <div className="p-1 drop-shadow-[0_0_8px_rgba(99,102,241,0.8)]">

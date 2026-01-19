@@ -69,6 +69,11 @@ const UNIT1_I18N: UnitData['i18n'] = {
     m_08: { title: 'Branching Paths', description: 'Multiple options detected.', goal: 'Choose the path with the Star.' },
     m_09: { title: 'Logic Optimization', description: 'Efficiency test.', goal: 'Collect 3 Nodes using the shortest path.' },
     m_10: { title: 'Sector Gatekeeper', description: 'BOSS: Alpha Core Maze.', goal: 'Navigate the Crystal Maze to unlock Section B.' },
+    m_11: { title: 'Loop Initiation', description: 'Simple repetition detected.', goal: 'Use a loop to reach the target.' },
+    m_12: { title: 'The Spiral', description: 'Expanding pattern detected.', goal: 'Navigate the spiral to the center.' },
+    m_13: { title: 'Code Refactoring', description: 'Clean up the old logic.', goal: 'Reach the goal with fewer lines.' },
+    m_14: { title: 'Memory Buffer', description: 'Temporary storage unlocked.', goal: 'Use variables to track your path.' },
+    m_15: { title: 'The Great Firewall', description: 'Unpassable barrier ahead.', goal: 'Use jump() to clear the wall barrier.' },
   },
   vi: {
     unit_title: { title: 'Khu Vực Alpha: Lõi Logic', description: 'Khởi tạo giao thức điều hướng', goal: '' },
@@ -82,6 +87,11 @@ const UNIT1_I18N: UnitData['i18n'] = {
     m_08: { title: 'Đường Phân Nhánh', description: 'Phát hiện nhiều lựa chọn.', goal: 'Chọn đường có Ngôi Sao.' },
     m_09: { title: 'Tối Ưu Hóa Logic', description: 'Kiểm tra hiệu suất.', goal: 'Thu thập 3 Node bằng đường ngắn nhất.' },
     m_10: { title: 'Người Giữ Cổng', description: 'BOSS: Mê Cung Lõi Alpha.', goal: 'Vượt qua Mê Cung Pha Lê để mở Khối B.' },
+    m_11: { title: 'Khởi tạo Vòng lặp', description: 'Phát hiện sự lặp lại đơn giản.', goal: 'Sử dụng vòng lặp để về đích.' },
+    m_12: { title: 'Đường xoắn ốc', description: 'Phát hiện mô hình mở rộng.', goal: 'Đi theo đường xoắn ốc vào tâm.' },
+    m_13: { title: 'Tối ưu hóa mã', description: 'Dọn dẹp logic cũ.', goal: 'Về đích với ít dòng lệnh hơn.' },
+    m_14: { title: 'Bộ nhớ đệm', description: 'Bộ nhớ tạm thời đã mở khóa.', goal: 'Sử dụng biến để theo dõi đường đi.' },
+    m_15: { title: 'Tường lửa lớn', description: 'Rào cản không thể vượt qua phía trước.', goal: 'Sử dụng jump() để vượt qua tường lửa.' },
   },
   pl: {
     unit_title: { title: 'Sektor Alpha: Rdzeń Logiki', description: 'Inicjalizacja protokołów nawigacji', goal: '' },
@@ -95,6 +105,11 @@ const UNIT1_I18N: UnitData['i18n'] = {
     m_08: { title: 'Rozwidlenie', description: 'Wykryto wiele opcji.', goal: 'Wybierz ścieżkę z Gwiazdą.' },
     m_09: { title: 'Optymalizacja Logiki', description: 'Test wydajności.', goal: 'Zbierz 3 Nody najkrótszą drogą.' },
     m_10: { title: 'Strażnik Sektora', description: 'BOSS: Labirynt Alpha.', goal: 'Przejdź Labirynt, by odblokować Sekcję B.' },
+    m_11: { title: 'Inicjalizacja pętli', description: 'Wykryto powtarzalny schemat.', goal: 'Użyj pętli, aby dotrzeć do celu.' },
+    m_12: { title: 'Spirala', description: 'Wykryto rozszerzający się wzór.', goal: 'Podążaj spiralą do środka.' },
+    m_13: { title: 'Refaktoryzacja kodu', description: 'Uporządkuj starą logikę.', goal: 'Dotrzyj do celu w mniejszej liczbie linii.' },
+    m_14: { title: 'Bufor pamięci', description: 'Pamięć tymczasowa odblokowana.', goal: 'Użyj zmiennych do śledzenia ścieżki.' },
+    m_15: { title: 'Wielki Firewall', description: 'Przeszkoda nie do przejścia.', goal: 'Użyj jump(), aby pokonać barierę.' },
   },
 };
 
@@ -105,7 +120,7 @@ const UNIT1_I18N: UnitData['i18n'] = {
 export const UNIT1_MOVEMENT: UnitData = {
   unitId: 'unit_01_movement',
   unitKey: 'basic-movement',
-  totalLevels: 10, // Updated to reflect current set
+  totalLevels: 15, // Updated to 15
   i18n: UNIT1_I18N,
   levels: [
     // LEVEL 1: Ignition (The First Step)
@@ -240,7 +255,6 @@ export const UNIT1_MOVEMENT: UnitData = {
         collectibles: [
           { x: 1, y: 1, type: 'star' },
           { x: 2, y: 2, type: 'star' },
-          { x: 3, y: 3, type: 'star' }
         ],
       },
       steps: [{
@@ -498,6 +512,71 @@ export const UNIT1_MOVEMENT: UnitData = {
       availableCommands: ['move_forward()', 'turn_left()', 'turn_right()'],
       successConditions: { reachGoal: true, collectAll: true },
       showPreview: true, // Highlighting the exit gate and Sector B
+    },
+    // LEVEL 11-14 Placeholders for progression
+    {
+        id: 'u1-m11', levelNumber: 11, key: 'm_11', requiredLevelId: 'u1-m10', baseXP: 100, maxStars: 3, difficulty: 'beginner', theme: 'space', characterSprite: 'robot',
+        grid: { width: 5, height: 5, characterStart: { x: 0, y: 4 }, characterDirection: 'right', goals: [{ x: 4, y: 0, type: 'flag' }], obstacles: [], collectibles: [] },
+        steps: [{ order: 1, instruction: { en: 'Placeholder', vi: 'Placeholder', pl: 'Placeholder' }, expectedPattern: '.*', hints: [] }],
+        solution: 'move_forward()', availableCommands: ['move_forward()'], successConditions: { reachGoal: true }, showPreview: false
+    },
+    {
+        id: 'u1-m12', levelNumber: 12, key: 'm_12', requiredLevelId: 'u1-m11', baseXP: 100, maxStars: 3, difficulty: 'beginner', theme: 'space', characterSprite: 'robot',
+        grid: { width: 5, height: 5, characterStart: { x: 0, y: 4 }, characterDirection: 'right', goals: [{ x: 4, y: 0, type: 'flag' }], obstacles: [], collectibles: [] },
+        steps: [{ order: 1, instruction: { en: 'Placeholder', vi: 'Placeholder', pl: 'Placeholder' }, expectedPattern: '.*', hints: [] }],
+        solution: 'move_forward()', availableCommands: ['move_forward()'], successConditions: { reachGoal: true }, showPreview: false
+    },
+    {
+        id: 'u1-m13', levelNumber: 13, key: 'm_13', requiredLevelId: 'u1-m12', baseXP: 100, maxStars: 3, difficulty: 'beginner', theme: 'space', characterSprite: 'robot',
+        grid: { width: 5, height: 5, characterStart: { x: 0, y: 4 }, characterDirection: 'right', goals: [{ x: 4, y: 0, type: 'flag' }], obstacles: [], collectibles: [] },
+        steps: [{ order: 1, instruction: { en: 'Placeholder', vi: 'Placeholder', pl: 'Placeholder' }, expectedPattern: '.*', hints: [] }],
+        solution: 'move_forward()', availableCommands: ['move_forward()'], successConditions: { reachGoal: true }, showPreview: false
+    },
+    {
+        id: 'u1-m14', levelNumber: 14, key: 'm_14', requiredLevelId: 'u1-m13', baseXP: 100, maxStars: 3, difficulty: 'beginner', theme: 'space', characterSprite: 'robot',
+        grid: { width: 5, height: 5, characterStart: { x: 0, y: 4 }, characterDirection: 'right', goals: [{ x: 4, y: 0, type: 'flag' }], obstacles: [], collectibles: [] },
+        steps: [{ order: 1, instruction: { en: 'Placeholder', vi: 'Placeholder', pl: 'Placeholder' }, expectedPattern: '.*', hints: [] }],
+        solution: 'move_forward()', availableCommands: ['move_forward()'], successConditions: { reachGoal: true }, showPreview: false
+    },
+
+    // LEVEL 15: THE GREAT FIREWALL
+    {
+      id: 'u1-m15',
+      levelNumber: 15,
+      key: 'm_15',
+      requiredLevelId: 'u1-m14',
+      baseXP: 300,
+      maxStars: 3,
+      difficulty: 'advanced',
+      theme: 'space',
+      characterSprite: 'robot',
+      grid: {
+        width: 6,
+        height: 6,
+        characterStart: { x: 0, y: 5 },
+        characterDirection: 'up',
+        goals: [{ x: 0, y: 0, type: 'flag' }],
+        obstacles: [
+          { x: 0, y: 3, type: 'wall' }, { x: 1, y: 3, type: 'wall' }, { x: 2, y: 3, type: 'wall' },
+          { x: 3, y: 3, type: 'wall' }, { x: 4, y: 3, type: 'wall' }, { x: 5, y: 3, type: 'wall' }
+        ],
+        collectibles: [{ x: 3, y: 1, type: 'star' }],
+      },
+      steps: [{
+        order: 1,
+        instruction: {
+          en: "You've reached the Great Firewall. move_forward() won't work here. Use jump() to clear the barrier!",
+          pl: "Dotarłeś do Wielkiego Firewallu. move_forward() tutaj nie zadziała. Użyj jump(), aby przeskoczyć barierę!",
+          vi: "Bạn đã đến Tường Lửa Lớn. move_forward() sẽ không hoạt động ở đây. Sử dụng jump() để vượt qua rào cản!",
+        },
+        expectedPattern: 'jump',
+        hints: [{ en: '💡 jump() moves you 2 tiles forward.', pl: '💡 jump() przesuwa Cię o 2 pola do przodu.', vi: '💡 jump() đưa bạn tiến lên 2 ô.' }],
+        starterCode: '# You\'ve reached the Great Firewall.\n# move_forward() won\'t work here.\n# Use jump() to clear the barrier!\n',
+      }],
+      solution: 'move_forward()\njump()\nmove_forward()',
+      availableCommands: ['move_forward()', 'turn_left()', 'turn_right()', 'jump()'],
+      successConditions: { reachGoal: true },
+      showPreview: true,
     },
   ],
 };

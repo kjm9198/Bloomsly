@@ -3,6 +3,7 @@
 import { useState, useMemo, useEffect } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { useQuery } from "convex/react";
+import { Shield } from "lucide-react";
 import { api } from "../../../../../convex/_generated/api";
 import MissionPreview from "@/components/game/MissionPreview";
 import CommandCenter from "@/components/game/CommandCenter";
@@ -37,15 +38,20 @@ export default function LevelPage() {
   const params = useParams();
   const router = useRouter();
   const levelId = params.id as string;
-  const { user } = useCurrentUser();
-  const gameProgression = useQuery(api.functions.getGameProgression) || [];
+  const { user, isLoading: userLoading } = useCurrentUser();
+  const gameProgressionQuery = useQuery(api.functions.getGameProgression);
+  const gameProgression = gameProgressionQuery || [];
   
   const [isPlaying, setIsPlaying] = useState(false);
 
   // Unified locking logic
-  const isLocked = useMemo(() => {
-    if (!user) return true;
-    if (user.role === "admin") return false;
+  const { isLocked, isPremiumRequired, isLoading: logicLoading } = useMemo(() => {
+    if (userLoading || gameProgressionQuery === undefined) {
+      return { isLocked: true, isPremiumRequired: false, isLoading: true };
+    }
+    
+    if (!user) return { isLocked: true, isPremiumRequired: false, isLoading: false };
+    if (user.role === "admin") return { isLocked: false, isPremiumRequired: false, isLoading: false };
 
     const parts = levelId.split("-");
     const sectorKey = parts[0];
@@ -55,36 +61,90 @@ export default function LevelPage() {
     // 1. Premium Check
     const isPremium = user.subscription?.status === "active";
     const isFreeLevel = sectorIndex === 0 || (sectorIndex === 1 && levelNum <= 10);
-    if (!isFreeLevel && !isPremium) return true;
+    const premiumLock = !isFreeLevel && !isPremium;
 
     // 2. Progression Check
-    if (sectorIndex === 0 && levelNum === 1) return false;
+    let progressionLock = false;
+    if (sectorIndex === 0 && levelNum === 1) {
+        progressionLock = false;
+    } else {
+        let prevId = "";
+        if (levelNum > 1) {
+            prevId = `${sectorKey}-${levelNum - 1}`;
+        } else if (sectorIndex > 0) {
+            const prevSectorKey = ["a", "b", "c", "d", "e", "f"][sectorIndex - 1];
+            // Assuming 20 levels per sector for progression
+            prevId = `${prevSectorKey}-20`;
+        }
 
-    let prevId = "";
-    if (levelNum > 1) {
-        prevId = `${sectorKey}-${levelNum - 1}`;
-    } else if (sectorIndex > 0) {
-        const prevSectorKey = ["a", "b", "c", "d", "e", "f"][sectorIndex - 1];
-        prevId = `${prevSectorKey}-20`;
+        if (prevId && !gameProgression.some(p => p.gameId === "basic-movement" && p.levelId === prevId && p.completed)) {
+            progressionLock = true;
+        }
     }
 
-    if (prevId && !gameProgression.some(p => p.gameId === "basic-movement" && p.levelId === prevId && p.completed)) {
-        return true;
-    }
+    return { 
+      isLocked: progressionLock || premiumLock, 
+      isPremiumRequired: premiumLock,
+      isLoading: false 
+    };
+  }, [user, userLoading, levelId, gameProgressionQuery]);
 
-    return false;
-  }, [user, levelId, gameProgression]);
-
-  // Handle unauthorized access
+  // Handle unauthorized access redirect
   useEffect(() => {
-    if (user && isLocked && !isPlaying) {
-      // Small delay to allow data to load
+    if (!logicLoading && user && isLocked && !isPlaying) {
       const timer = setTimeout(() => {
-        if (isLocked) router.push("/game-hub");
-      }, 500);
+        router.push("/game-hub");
+      }, 2000); // 2 second delay to show the locked message
       return () => clearTimeout(timer);
     }
-  }, [user, isLocked, router, isPlaying]);
+  }, [user, isLocked, router, isPlaying, logicLoading]);
+
+  // Loading State
+  if (userLoading || (gameProgressionQuery === undefined && !user)) {
+    return (
+      <div className="h-screen w-full bg-[#020617] flex items-center justify-center">
+        <div className="relative w-16 h-16">
+          <div className="absolute inset-0 rounded-full border-t-2 border-indigo-500 animate-spin"></div>
+          <div className="absolute inset-2 rounded-full border-r-2 border-purple-500 animate-spin flex items-center justify-center"></div>
+        </div>
+      </div>
+    );
+  }
+
+  // Restricted Access UI (Prevents split-second preview)
+  if (isLocked) {
+    return (
+      <div className="h-screen w-full bg-[#020617] flex flex-col items-center justify-center p-6 text-center">
+        <div className="w-24 h-24 mb-8 bg-red-500/10 border-2 border-red-500/20 flex items-center justify-center rounded-xl shadow-[0_0_50px_rgba(239,68,68,0.1)]">
+          <Shield className="w-12 h-12 text-red-500" />
+        </div>
+        <h1 className="text-3xl font-black text-white uppercase tracking-tighter mb-4">
+          {isPremiumRequired ? "Premium Protocol Required" : "Sector Lock Active"}
+        </h1>
+        <p className="text-slate-400 max-w-md mb-8 font-light leading-relaxed">
+          {isPremiumRequired 
+            ? "Access to Sector B level 11 and beyond is restricted to Premium Cadets. Upgrade your neural link to proceed." 
+            : "This tactical environment is currently offline. Synchronize with previous mission nodes to unlock this sector."}
+        </p>
+        <div className="flex gap-4">
+          <button 
+            onClick={() => router.push("/game-hub")}
+            className="px-8 py-3 bg-white/5 border border-white/10 text-white rounded-sm font-bold uppercase tracking-widest text-xs hover:bg-white/10 transition-all"
+          >
+            Return to Hub
+          </button>
+          {isPremiumRequired && (
+            <button 
+              onClick={() => router.push("/subscribe")}
+              className="px-8 py-3 bg-indigo-600 text-white rounded-sm font-bold uppercase tracking-widest text-xs hover:bg-indigo-500 shadow-[0_0_20px_rgba(79,70,229,0.4)] transition-all"
+            >
+              Upgrade Now
+            </button>
+          )}
+        </div>
+      </div>
+    );
+  }
 
   // Get mission data for this level
   const missionData = LEVEL_DATA[levelId] || {
