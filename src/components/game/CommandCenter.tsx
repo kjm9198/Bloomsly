@@ -291,13 +291,14 @@ const LEVEL_CONFIGS: Record<string, LevelConfig> = {
     gridHeight: 6,
     start: { x: 5, y: 0, dir: "S" },
     target: { x: 3, y: 2 },
-    hazards: [{ x: 1, y: 0 }, { x: 0, y: 1 },{ x: 1, y: 2 },{ x: 3, y: 3 } 
+    hazards: [{ x:2, y: 1 }, { x: 0, y: 1 },{ x: 1, y: 3 },{ x: 2, y: 2 },{ x:2, y: 3 }, { x: 3, y: 1 },{ x: 4, y: 1 },{ x: 4, y: 2 },{ x:4, y: 3 }, { x: 1, y: 4 },{ x: 4, y: 4 },{ x: 5, y: 5 }  
       ],
+    walls: [{ x: 4, y: 0 }, { x: 1, y: 1 }, { x: 0, y: 3 }, { x: 1, y: 5 },{ x: 3, y: 4 },{ x: 5, y: 2 }],
     boss: { x: 3, y: 3 },
     sword: { x: 0, y: 0 },
-    stars: [{ x: 2, y: 3 }],
+    stars: [{ x: 5, y: 4 }],
     optimalMoves: 20,
-    allowedCommands: ["move_forward", "turn_left", "turn_right", "fight"],
+    allowedCommands: ["move_forward", "turn_left", "turn_right", "fight", "jump"],
     starterCode: `# Level 10: BOSS BATTLE\n# Navigate to (1,1) to get the Logic Blade.\n# Approach the Evil Sprout-E and execute fight().\n`,
   },
 };
@@ -925,10 +926,10 @@ export default function CommandCenter({ levelId }: CommandCenterProps) {
         {/* ============================================
             CENTER (Col 1-10): Game Viewport & Workstation
            ============================================ */}
-        <div className={`${isRecordMode ? "w-full h-full border-2 border-indigo-500/20 shadow-2xl rounded-2xl overflow-hidden scale-110" : "col-span-10"} flex flex-col bg-[#050b1f] border-r-[0.5px] border-white/10 relative transition-all duration-700`}>
+        <div className={`${isRecordMode ? "w-full h-full border-2 border-indigo-500/20 shadow-2xl rounded-2xl overflow-hidden scale-110" : "col-span-10"} flex flex-col bg-[#050b1f] border-r-[0.5px] border-white/10 relative transition-all duration-700 min-h-0`}>
             
             {/* TOP: Game Viewport (60% Height) */}
-            <div className={`${isRecordMode ? "h-full" : "h-[60%]"} relative overflow-hidden border-b-[0.5px] border-white/10 group transition-all duration-700`}>
+            <div className={`${isRecordMode ? "h-full" : "h-[60%]"} relative overflow-hidden border-b-[0.5px] border-white/10 group transition-all duration-700 shrink-0`}>
                 {/* HUD Overlay */}
                 {!isRecordMode && (
                     <div className="absolute top-6 left-6 z-10 flex gap-4">
@@ -1202,16 +1203,16 @@ export default function CommandCenter({ levelId }: CommandCenterProps) {
 
             {/* BOTTOM: Workstation (40% Height) */}
             {!isRecordMode && (
-              <div className="h-[40%] flex">
+              <div className="h-[40%] flex min-h-0 overflow-hidden">
                    {/* Code Editor */}
-                  <div className="flex-1 bg-[#0a0f20] flex flex-col border-r-[0.5px] border-white/10">
-                       <div className="flex items-center justify-between px-6 py-2 bg-white/5 border-b-[0.5px] border-white/10">
+                  <div className="flex-1 bg-[#0a0f20] flex flex-col border-r-[0.5px] border-white/10 min-h-0">
+                       <div className="flex items-center justify-between px-6 py-2 bg-white/5 border-b-[0.5px] border-white/10 shrink-0">
                           <div className="flex items-center gap-2">
                                <Code className="w-4 h-4 text-emerald-400" />
                                <span className="text-xs font-mono text-slate-400">script_v1.py</span>
                           </div>
                        </div>
-                        <div className="flex-1 p-6 font-mono text-xs md:text-sm text-indigo-100/90 leading-relaxed overflow-y-auto">
+                        <div className="flex-1 p-6 font-mono text-xs md:text-sm text-indigo-100/90 leading-relaxed overflow-y-auto min-h-0">
                           <textarea
                             ref={textareaRef}
                             value={code}
@@ -1224,12 +1225,12 @@ export default function CommandCenter({ levelId }: CommandCenterProps) {
                   </div>
                   
                   {/* Terminal Area - Reduced Width */}
-                  <div className="w-1/3 bg-black/40 backdrop-blur-md flex flex-col">
-                      <div className="flex items-center px-4 py-2 border-b-[0.5px] border-white/10 bg-white/5">
+                  <div className="w-1/3 bg-black/40 backdrop-blur-md flex flex-col min-h-0">
+                      <div className="flex items-center px-4 py-2 border-b-[0.5px] border-white/10 bg-white/5 shrink-0">
                           <Terminal className="w-3 h-3 text-slate-500 mr-2" />
                           <span className="text-[10px] uppercase tracking-widest text-slate-500 font-bold">System Output</span>
                       </div>
-                      <div className="flex-1 p-4 font-mono text-[10px] space-y-1 overflow-y-auto custom-scrollbar">
+                      <div className="flex-1 p-4 font-mono text-[10px] space-y-1 overflow-y-auto custom-scrollbar min-h-0">
                           {logs.map((log) => (
                               <div key={log.id} className={`flex gap-2 ${
                                   log.type === 'error' ? 'text-red-400' : 
@@ -1251,7 +1252,7 @@ export default function CommandCenter({ levelId }: CommandCenterProps) {
             RIGHT SIDEBAR (Col 11-12): Health & Activity
            ============================================ */}
         {!isRecordMode && (
-          <div className="col-span-2 bg-black/40 backdrop-blur-xl border-l-[0.5px] border-white/10 flex flex-col p-6 gap-6">
+          <div className="col-span-2 bg-black/40 backdrop-blur-xl border-l-[0.5px] border-white/10 flex flex-col p-6 gap-6 min-h-0">
               
               {/* Neural Sync Heartbeat */}
               <div className="bg-white/5 border-[0.5px] border-white/10 rounded-sm p-4 relative overflow-hidden">
@@ -1306,11 +1307,11 @@ export default function CommandCenter({ levelId }: CommandCenterProps) {
               </div>
 
               {/* Recent Activity Feed */}
-              <div className="flex-1 bg-white/5 border-[0.5px] border-white/10 rounded-sm relative overflow-hidden flex flex-col">
-                   <div className="p-3 bg-white/5 border-b-[0.5px] border-white/10">
+              <div className="flex-1 bg-white/5 border-[0.5px] border-white/10 rounded-sm relative overflow-hidden flex flex-col min-h-0">
+                   <div className="p-3 bg-white/5 border-b-[0.5px] border-white/10 shrink-0">
                        <span className="text-[10px] uppercase tracking-widest text-slate-500 font-bold">Fleet Activity</span>
                    </div>
-                   <div className="flex-1 p-3 space-y-3 overflow-hidden">
+                   <div className="flex-1 p-3 space-y-3 overflow-hidden min-h-0">
                      {levelConfig.allowedCommands.map((command) => (
                        <button
                          key={command}
