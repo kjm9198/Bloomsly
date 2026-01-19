@@ -211,26 +211,87 @@
   40%, 60% { transform: translate3d(6px, 0, 0); }
 }
 
-/* The Logic Blade (Pixel Sword) */
-.logic-blade {
-  width: 4px;
-  height: 4px;
-  background: transparent;
-  /* Pixel Art Sword Construction */
-  box-shadow: 
-    /* The Blade (Silver/Light Blue) */
-    0 -4px #a0d8ef, 0 -8px #a0d8ef, 0 -12px #fff,
-    /* The Crossguard (Gold) */
-    -4px 0 #ffd700, 4px 0 #ffd700, 0 0 #ffd700,
-    /* The Handle (Brown) */
-    0 4px #5d4037, 0 8px #5d4037;
-  
-  animation: float-item 1.5s infinite ease-in-out;
+/* The Jump Arc Animation (Handled by Framer Motion now, this is fallback) */
+.is-jumping-fallback {
+  animation: jump-arc 0.6s ease-in-out forwards;
+}
+
+@keyframes jump-arc {
+  0% { transform: scale(1) translateY(0); filter: drop-shadow(0 0 5px rgba(0,0,0,0.5)); }
+  50% { transform: scale(1.4) translateY(-30px); filter: drop-shadow(0 20px 15px rgba(0,0,0,0.3)); }
+  100% { transform: scale(1) translateY(0); filter: drop-shadow(0 0 5px rgba(0,0,0,0.5)); }
+}
+
+/* ============================================
+   SWORD STYLES (PURE CSS)
+   ============================================ */
+
+.sword-container {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  transform-origin: center center;
+}
+
+.sword {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+/* The Blade */
+.blade {
+  width: 14px;
+  height: 45px;
+  background-color: #d3d3d3; /* Light grey */
+  position: relative;
+  border-radius: 2px;
+  box-shadow: inset -3px 0 rgba(0,0,0,0.1); /* Add some depth */
+}
+
+/* The Pointy Tip */
+.blade::before {
+  content: '';
+  position: absolute;
+  top: -8px;
+  left: 0;
+  width: 0;
+  height: 0;
+  border-left: 7px solid transparent;
+  border-right: 7px solid transparent;
+  border-bottom: 8px solid #d3d3d3;
+}
+
+/* The Crossguard (Blue horizontal part) */
+.crossguard {
+  width: 25px;
+  height: 6px;
+  background-color: #4285f4; /* Match the blue in your image */
+  border-radius: 4px; /* Rounded ends */
+  margin-top: -1px; /* Slight overlap with blade */
+  z-index: 2;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+}
+
+/* The Hilt (Handle) */
+.hilt {
+  width: 6px;
+  height: 15px;
+  background-color: #4200f4; /* Slightly darker for contrast */
+  border-radius: 0 0 5px 5px; /* Rounded bottom */
+  margin-top: -1px;
+}
+
+/* Miniature Sword for Bot */
+.sword-mini {
+  transform: scale(0.35);
+  filter: drop-shadow(0 0 8px rgba(66, 133, 244, 0.6));
 }
 
 @keyframes float-item {
   0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-5px); }
+  50% { transform: translateY(-8px); }
 }
 
 /* Screen Record Mode (Marketing) */

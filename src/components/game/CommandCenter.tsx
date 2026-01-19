@@ -50,10 +50,10 @@ const LEVEL_CONFIGS: Record<string, LevelConfig> = {
     start: { x: 0, y: 1, dir: "E" },
     target: { x: 2, y: 1 },
     hazards: [],
-    stars: [], // Removed star at 1,1
+    stars: [{ x: 1, y: 1 }],
     optimalMoves: 2,
     allowedCommands: ["move_forward"],
-    starterCode: `# TODO: Reach the flag\nmove_forward()\n`,
+    starterCode: `# MISSION: NEURAL LINK ESTABLISHED\n# OBJECTIVE: Move forward to synchronize with the first Neural Node and reach the target.\n\nmove_forward()\nmove_forward()\n`,
   },
   "a-2": {
     gridWidth: 5,
@@ -64,7 +64,7 @@ const LEVEL_CONFIGS: Record<string, LevelConfig> = {
     stars: [{ x: 2, y: 1 }],
     optimalMoves: 4,
     allowedCommands: ["move_forward"],
-    starterCode: `# TODO: Reach the flag\nmove_forward()\n`,
+    starterCode: `# MISSION: LONG RANGE SCAN\n# OBJECTIVE: The target is further away. Maintain momentum to collect the node and reach the exit.\n\nmove_forward()\n`,
   },
   "a-3": {
     gridWidth: 3,
@@ -75,7 +75,7 @@ const LEVEL_CONFIGS: Record<string, LevelConfig> = {
     stars: [{ x: 2, y: 0 }],
     optimalMoves: 5,
     allowedCommands: ["move_forward", "turn_right"],
-    starterCode: `# TODO: Reach the flag\nmove_forward()\n`,
+    starterCode: `# MISSION: VECTOR ROTATION\n# OBJECTIVE: Use turn_right() to navigate the corner after collecting the node.\n\nmove_forward()\nmove_forward()\n`,
   },
   "a-4": {
     gridWidth: 4,
@@ -86,7 +86,7 @@ const LEVEL_CONFIGS: Record<string, LevelConfig> = {
     stars: [{ x: 2, y: 2 }],
     optimalMoves: 8,
     allowedCommands: ["move_forward", "turn_left", "turn_right"],
-    starterCode: `# Level 4: Navigate the grid and collect all middle stars.\n# 2 turns needed. Watch your Heading Dot carefully!\n`,
+    starterCode: `# MISSION: GRID COORDINATION\n# OBJECTIVE: Navigate the multi-axis path. Precision in turns is critical for node synchronization.\n`,
   },
   "a-5": {
     gridWidth: 4,
@@ -100,7 +100,7 @@ const LEVEL_CONFIGS: Record<string, LevelConfig> = {
     stars: [{ x: 3, y: 1 }],
     optimalMoves: 11,
     allowedCommands: ["move_forward", "turn_left", "turn_right"],
-    starterCode: `# Level 5: Navigate the rectangle firewall.\n`,
+    starterCode: `# MISSION: FIREWALL CIRCUMVENTION\n# OBJECTIVE: Avoid the hazard zones. Path efficiency is required for the 3rd mastery node.\n`,
   },
   "a-6": {
     gridWidth: 5,
@@ -112,23 +112,23 @@ const LEVEL_CONFIGS: Record<string, LevelConfig> = {
       { x: 3, y: 2 }, { x: 4, y: 2 },
     ],
     stars: [{ x: 2, y: 4 }],
-    optimalMoves: 9,
+    optimalMoves: 11,
     allowedCommands: ["move_forward", "turn_right", "turn_left"],
-    starterCode: `# SYSTEM ALERT: High-frequency firewall detected.\n# The only gap is a bypass trap. Execute jump().\n`,
+    starterCode: `# MISSION: CHOKEPOINT PROTOCOL\n# OBJECTIVE: A single gap exists in the firewall. Thread the needle to reach the mission target.\n`,
   },
   "a-7": {
     gridWidth: 5,
     gridHeight: 5,
-    start: { x: 4, y: 4, dir: "S" },
+    start: { x: 4, y: 4, dir: "N" },
     target: { x: 0, y: 0 },
     hazards: [
       { x: 0, y: 2 }, { x: 1, y: 2 }, 
       { x: 3, y: 2 }, { x: 4, y: 2 },
     ],
     stars: [{ x: 2, y: 4 }],
-    optimalMoves: 10,
+    optimalMoves: 13,
     allowedCommands: ["move_forward", "turn_right", "turn_left"],
-    starterCode: `# SYSTEM ALERT: High-frequency firewall detected.\n# The only gap is a bypass trap. Execute jump().\n`,
+    starterCode: `# MISSION: REVERSE TRAVERSAL\n# OBJECTIVE: Execute backward navigation through the firewall gap.\n`,
   },
   "a-8": {
     gridWidth: 5,
@@ -140,7 +140,7 @@ const LEVEL_CONFIGS: Record<string, LevelConfig> = {
     stars: [{ x: 3, y: 2 }],
     optimalMoves: 10,
     allowedCommands: ["move_forward", "turn_right", "turn_left"],
-    starterCode: `# SYSTEM ALERT: High-frequency firewall detected.\n# The only gap is a bypass trap. Execute jump().\n`,
+    starterCode: `# MISSION: TACTICAL DETOUR\n# OBJECTIVE: Route around the server corruption to sync with the node before exiting.\n`,
   },
   "a-9": {
     gridWidth: 5,
@@ -150,9 +150,9 @@ const LEVEL_CONFIGS: Record<string, LevelConfig> = {
     hazards: [{ x: 1, y: 4 }, { x: 1, y: 3 }, 
       ],
     stars: [{ x: 4, y: 0 }],
-    optimalMoves: 17,
+    optimalMoves: 15,
     allowedCommands: ["move_forward", "turn_right", "turn_left"],
-    starterCode: `# Level 9: Placeholder Level\n# Replace with actual level design.\n`,
+    starterCode: `# MISSION: PERIMETER SCAN\n# OBJECTIVE: High-security sector. Follow the perimeter to extract the node data.\n`,
   },
   
   "a-10": {
@@ -167,7 +167,7 @@ const LEVEL_CONFIGS: Record<string, LevelConfig> = {
     stars: [{ x: 2, y: 3 }],
     optimalMoves: 20,
     allowedCommands: ["move_forward", "turn_left", "turn_right", "fight"],
-    starterCode: `# Level 10: BOSS BATTLE\n# Navigate to (1,1) to get the Logic Blade.\n# Approach the Evil Sprout-E and execute fight().\n`,
+    starterCode: `# MISSION: APEX ELIMINATION\n# OBJECTIVE: Retrieve the Logic Blade first. Engage the Evil Sprout-E after securing the node.\n`,
   },
   "a-11": {
     gridWidth: 5,
@@ -179,7 +179,7 @@ const LEVEL_CONFIGS: Record<string, LevelConfig> = {
     stars: [{ x: 0, y: 3 }],
     optimalMoves: 12,
     allowedCommands: ["move_forward", "turn_right", "turn_left",],
-    starterCode: `# Level 9: Placeholder Level\n# Replace with actual level design.\n`,
+    starterCode: `# MISSION: OBSTACLE AVOIDANCE\n# OBJECTIVE: Maneuver around the binary hazards to complete the node extraction.\n`,
   },
   "a-12": {
     gridWidth: 5,
@@ -189,9 +189,9 @@ const LEVEL_CONFIGS: Record<string, LevelConfig> = {
     hazards: [{ x: 1, y: 4 }, { x: 2, y: 3 }, 
       { x: 3, y: 0 }, { x: 2, y: 1 },],
     stars: [{ x: 2, y: 0 }],
-    optimalMoves: 12,
+    optimalMoves: 14,
     allowedCommands: ["move_forward", "turn_right", "turn_left",],
-    starterCode: `# Level 9: Placeholder Level\n# Replace with actual level design.\n`,
+    starterCode: `# MISSION: ENCRYPTED PATHWAY\n# OBJECTIVE: Identify the safest route through the corrupted grid sectors.\n`,
   },
   "a-13": {
     gridWidth: 5,
@@ -201,9 +201,9 @@ const LEVEL_CONFIGS: Record<string, LevelConfig> = {
     hazards: [{ x: 1, y: 0 }, { x: 2, y: 1 }, 
       { x: 4, y: 2 }, { x: 2, y: 3 },],
     stars: [{ x: 4, y: 3 }],
-    optimalMoves: 12,
+    optimalMoves: 13,
     allowedCommands: ["move_forward", "turn_right", "turn_left",],
-    starterCode: `# Level 9: Placeholder Level\n# Replace with actual level design.\n`,
+    starterCode: `# MISSION: INTER-NODE SHUTTLE\n# OBJECTIVE: Secure the secondary node before returning to the primary uplink target.\n`,
   },
   "a-14": {
     gridWidth: 5,
@@ -213,9 +213,9 @@ const LEVEL_CONFIGS: Record<string, LevelConfig> = {
     hazards: [{ x: 2, y: 0 }, { x: 4, y: 0 }, 
       { x: 1, y: 2 }, { x: 3, y: 4 },{ x: 3, y: 1 },{ x: 4, y: 2 },{ x: 0, y: 4 },{ x: 2, y: 3 },],
     stars: [{ x: 4, y: 4 }],
-    optimalMoves: 12,
+    optimalMoves: 16,
     allowedCommands: ["move_forward", "turn_right", "turn_left",],
-    starterCode: `# Level 9: Placeholder Level\n# Replace with actual level design.\n`,
+    starterCode: `# MISSION: CIRCUIT BREAKER\n# OBJECTIVE: Break through the hazard-dense sector. Every move must be calculated.\n`,
   },
   "a-15": {
     gridWidth: 5,
@@ -228,9 +228,9 @@ const LEVEL_CONFIGS: Record<string, LevelConfig> = {
       { x: 2, y: 2 }, { x: 2, y: 1 }, { x: 2, y: 0 }
     ],
     stars: [{ x: 3, y: 1 }],
-    optimalMoves: 5,
+    optimalMoves: 13,
     allowedCommands: ["move_forward", "turn_right", "turn_left", "jump"],
-    starterCode: `# You've reached the Great Firewall.\n# move_forward() won't work here.\n# Use jump() to clear the barrier!\n`,
+    starterCode: `# MISSION: THE GREAT LEAP\n# OBJECTIVE: Access the Forbidden Sector. Use jump() to clear the firewall barrier and secure the node.\n`,
   },
   "a-16": {
     gridWidth: 5,
@@ -243,9 +243,9 @@ const LEVEL_CONFIGS: Record<string, LevelConfig> = {
       { x: 3, y: 0 },{ x: 3, y: 1 }, { x: 3, y: 2 }, 
       { x: 3, y: 3 },{ x: 3, y: 4 }],
     stars: [{ x: 0, y: 2 }],
-    optimalMoves: 12,
+    optimalMoves: 11,
     allowedCommands: ["move_forward", "turn_right", "turn_left","jump"],
-    starterCode: `# Level 9: Placeholder Level\n# Replace with actual level design.\n`,
+    starterCode: `# MISSION: BARRIER BYPASS\n# OBJECTIVE: Rapid jumps are required to navigate the high-security walls.\n`,
   },
   "a-17": {
     gridWidth: 5,
@@ -256,9 +256,9 @@ const LEVEL_CONFIGS: Record<string, LevelConfig> = {
       { x: 2, y: 3 },{ x: 2, y: 4 },{ x: 0, y: 3 },{ x: 4, y: 3 }],
     walls: [{ x: 1, y: 2 }, { x: 3, y: 2 }],
     stars: [{ x: 4, y: 4 }],
-    optimalMoves: 12,
+    optimalMoves: 15,
     allowedCommands: ["move_forward", "turn_right", "turn_left","jump"],
-    starterCode: `# Level 9: Placeholder Level\n# Replace with actual level design.\n`,
+    starterCode: `# MISSION: HYBRID NAVIGATION\n# OBJECTIVE: Combine jumping and precision turns to extract the node in minimum moves.\n`,
   },
   "a-18": {
     gridWidth: 5,
@@ -269,9 +269,9 @@ const LEVEL_CONFIGS: Record<string, LevelConfig> = {
       { x: 2, y: 3 },{ x: 2, y: 1 },{ x: 0, y: 3 },{ x: 4, y: 3 }, { x: 3, y: 1 }],
     walls: [{ x: 1, y: 3 }, { x: 3, y: 3 }, { x: 4, y: 1 }],
     stars: [{ x: 4, y: 4 }],
-    optimalMoves: 12,
+    optimalMoves: 16,
     allowedCommands: ["move_forward", "turn_right", "turn_left","jump"],
-    starterCode: `# Level 9: Placeholder Level\n# Replace with actual level design.\n`,
+    starterCode: `# MISSION: QUANTUM SHIFT\n# OBJECTIVE: Use walls as leverage for jumping to save on movement protocols.\n`,
   },
   "a-19": {
     gridWidth: 5,
@@ -282,9 +282,9 @@ const LEVEL_CONFIGS: Record<string, LevelConfig> = {
       { x: 2, y: 2 },{ x: 3, y: 1 },{ x: 0, y: 4 }, { x: 4, y: 0 }, { x: 3, y: 4 },],
     walls: [{ x: 0, y: 1 }, { x: 1, y: 0 }, { x: 1, y: 3 },],
     stars: [{ x: 4, y: 1 }],
-    optimalMoves: 12,
+    optimalMoves: 14,
     allowedCommands: ["move_forward", "turn_right", "turn_left","jump"],
-    starterCode: `# Level 9: Placeholder Level\n# Replace with actual level design.\n`,
+    starterCode: `# MISSION: SYSTEM OVERRIDE\n# OBJECTIVE: Override the hazard sequence. Node extraction is priority one.\n`,
   },
   "a-20": {
     gridWidth: 6,
@@ -297,9 +297,9 @@ const LEVEL_CONFIGS: Record<string, LevelConfig> = {
     boss: { x: 3, y: 3 },
     sword: { x: 0, y: 0 },
     stars: [{ x: 5, y: 4 }],
-    optimalMoves: 20,
+    optimalMoves: 22,
     allowedCommands: ["move_forward", "turn_left", "turn_right", "fight", "jump"],
-    starterCode: `# Level 10: BOSS BATTLE\n# Navigate to (1,1) to get the Logic Blade.\n# Approach the Evil Sprout-E and execute fight().\n`,
+    starterCode: `# MISSION: NEURAL ANNIHILATION\n# OBJECTIVE: FINAL BOSS. Secure the blade, sync the node, and terminate the corruption.\n`,
   },
 };
 
@@ -345,6 +345,7 @@ export default function CommandCenter({ levelId }: CommandCenterProps) {
   const [isScreenShaking, setIsScreenShaking] = useState(false);
   const [isRecordMode, setIsRecordMode] = useState(false);
   const [isJumping, setIsJumping] = useState(false);
+  const [isOptimalRun, setIsOptimalRun] = useState(false);
   const [ping, setPing] = useState<number>(24);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
 
@@ -851,7 +852,10 @@ export default function CommandCenter({ levelId }: CommandCenterProps) {
       }
 
       if (state.x === levelConfig.target.x && state.y === levelConfig.target.y) {
-        break;
+        // Only stop early if there's no boss to fight or the boss is already defeated
+        if (!levelConfig.boss || simContext.bossDefeated) {
+          break;
+        }
       }
     }
 
@@ -868,9 +872,14 @@ export default function CommandCenter({ levelId }: CommandCenterProps) {
             ? collectedStarIndices.length === levelConfig.stars!.length 
             : true;
           const executableLines = lines.filter(l => l.trim() && !l.trim().startsWith("#"));
-          const isOptimal = levelConfig.optimalMoves 
+          const fitsOptimalMoves = levelConfig.optimalMoves 
             ? executableLines.length <= levelConfig.optimalMoves 
             : true;
+          
+          // Node 3 requirement: All nodes collected + Optimal move count
+          const isOptimal = fitsOptimalMoves && collectedAll;
+          
+          setIsOptimalRun(isOptimal);
 
           // Save progress to Convex
           try {
@@ -949,6 +958,49 @@ export default function CommandCenter({ levelId }: CommandCenterProps) {
                         height: `${Math.min(levelConfig.gridHeight * 80, 450)}px`,
                       }}
                     >
+                      {/* Separate Layer for the Robot (Absolute positioning for smooth movement) */}
+                      <motion.div
+                        initial={false}
+                        animate={{ 
+                          left: `${(robot.x / levelConfig.gridWidth) * 100}%`,
+                          top: `${(robot.y / levelConfig.gridHeight) * 100}%`,
+                          width: `${100 / levelConfig.gridWidth}%`,
+                          height: `${100 / levelConfig.gridHeight}%`,
+                        }}
+                        transition={{ 
+                          // Movement transition
+                          left: { type: "spring", stiffness: 100, damping: 20 },
+                          top: { type: "spring", stiffness: 100, damping: 20 },
+                        }}
+                        className="absolute z-30 flex items-center justify-center pointer-events-none"
+                      >
+                         <motion.div
+                                animate={isJumping ? { 
+                                  y: [0, -60, 0], // Higher arc for viability
+                                  scale: [1, 1.6, 1], // More pronounced squash/stretch
+                                  rotate: [0, 15, -15, 0],
+                                } : { 
+                                  y: [0, -4, 0],
+                                  scale: 1,
+                                  rotate: 0,
+                                }}
+                                transition={isJumping ? {
+                                  duration: 0.6,
+                                  times: [0, 0.4, 1],
+                                  ease: "easeInOut",
+                                  scale: { duration: 0.6 },
+                                  rotate: { duration: 0.6 }
+                                } : {
+                                  y: { duration: 2, repeat: Infinity, ease: "easeInOut" },
+                                }}
+                                className={`z-20 ${isGlitching ? 'bot-glitch' : ''}`}
+                          >
+                            <div className="p-1 drop-shadow-[0_0_15px_rgba(99,102,241,1)]">
+                              <SproutEIcon size="sm" direction={robot.dir} hasSword={hasSword} />
+                            </div>
+                          </motion.div>
+                      </motion.div>
+
                       {gridCells.map((cell) => {
                           const isRobot = cell.x === robot.x && cell.y === robot.y;
                           const isTarget = cell.x === levelConfig.target.x && cell.y === levelConfig.target.y;
@@ -1008,8 +1060,16 @@ export default function CommandCenter({ levelId }: CommandCenterProps) {
                                 <motion.div 
                                   animate={{ y: [0, -5, 0] }}
                                   transition={{ duration: 2, repeat: Infinity }}
-                                  className="logic-blade"
-                                />
+                                  className="absolute inset-0 flex items-center justify-center pointer-events-none"
+                                >
+                                  <div className="sword-container sword-mini scale-150">
+                                    <div className="sword">
+                                      <div className="blade" />
+                                      <div className="crossguard" />
+                                      <div className="hilt" />
+                                    </div>
+                                  </div>
+                                </motion.div>
                               )}
 
                               {/* Neural Node (Star) on Grid */}
@@ -1027,24 +1087,6 @@ export default function CommandCenter({ levelId }: CommandCenterProps) {
 
                             {hazard && (
                               <div className="w-5 h-5 rounded-full bg-red-500/80 shadow-[0_0_15px_rgba(239,68,68,0.7)]" />
-                            )}
-                            {isRobot && (
-                              <motion.div
-                                animate={{ 
-                                  y: isJumping ? [0, -40, 0] : [0, -4, 0],
-                                  scale: isJumping ? 1.5 : 1,
-                                  zIndex: isJumping ? 100 : 20
-                                }}
-                                transition={{ 
-                                  y: { duration: isJumping ? 0.6 : 2, repeat: isJumping ? 0 : Infinity, ease: "easeInOut" },
-                                  scale: { duration: 0.3 }
-                                }}
-                                className={`transition-all duration-300 ease-out z-20 ${isGlitching ? 'bot-glitch' : ''}`}
-                              >
-                                <div className="p-1 drop-shadow-[0_0_8px_rgba(99,102,241,0.8)]">
-                                  <SproutEIcon size="sm" direction={robot.dir} />
-                                </div>
-                              </motion.div>
                             )}
                           </div>
                         );
@@ -1098,18 +1140,29 @@ export default function CommandCenter({ levelId }: CommandCenterProps) {
                                 </div>
                                 <div className="flex justify-center gap-6 md:gap-12">
                                     {[1, 2, 3].map(i => {
-                                        const earned = levelId === "a-1" ? true : (levelConfig.stars ? collectedStarIndices.length >= i : true);
+                                        let earned = false;
+                                        const collectedAll = (levelConfig.stars?.length || 0) > 0 
+                                            ? collectedStarIndices.length === levelConfig.stars!.length 
+                                            : true;
+                                        
+                                        if (i === 1) earned = true; // Node 1: Completion (Automatic if victory screen is visible)
+                                        if (i === 2) earned = collectedAll; // Node 2: Data Node Collected
+                                        if (i === 3) earned = collectedAll && isOptimalRun; // Node 3: Data Node + Optimal Moves
+
                                         return (
                                             <div key={i} className="relative group">
-                                                <div className={`w-28 h-28 md:w-36 md:h-36 rotate-45 border-2 flex items-center justify-center transition-all duration-1000 ${earned ? 'border-blue-400 bg-blue-500/20 shadow-[0_0_40px_rgba(96,165,250,0.3)]' : 'border-white/5 bg-black/40'}`}>
-                                                    <div className={`w-12 h-12 md:w-16 md:h-16 -rotate-45 ${earned ? 'bg-blue-400 shadow-[0_0_50px_rgba(96,165,250,0.8)]' : 'bg-slate-800'}`} />
+                                                <div className={`w-28 h-28 md:w-36 md:h-36 rotate-45 border-2 flex items-center justify-center transition-all duration-1000 ${earned ? 'border-indigo-400 bg-indigo-500/20 shadow-[0_0_40px_rgba(99,102,241,0.3)]' : 'border-white/5 bg-black/40'}`}>
+                                                    <div className={`w-12 h-12 md:w-16 md:h-16 -rotate-45 transition-all duration-1000 ${earned ? 'bg-indigo-400 shadow-[0_0_50px_rgba(99,102,241,0.8)]' : 'bg-slate-800'}`} />
+                                                </div>
+                                                <div className="absolute -bottom-10 left-1/2 -translate-x-1/2 w-max text-[10px] uppercase tracking-widest text-slate-500 font-bold opacity-0 group-hover:opacity-100 transition-opacity">
+                                                    {i === 1 ? "Mission Sync" : i === 2 ? "Data Retrieval" : "Maximum Efficiency"}
                                                 </div>
                                                 {earned && (
                                                     <motion.div 
                                                         initial={{ opacity: 0, scale: 0 }}
                                                         animate={{ opacity: 1, scale: 1 }}
                                                         transition={{ delay: 0.5 + i * 0.15 }}
-                                                        className="absolute -top-3 -right-3 bg-emerald-500 rounded-full p-2 z-10 shadow-lg"
+                                                        className="absolute -top-3 -right-3 bg-indigo-500 rounded-full p-2 z-10 shadow-lg shadow-indigo-500/50"
                                                     >
                                                         <Zap className="w-5 h-5 text-white" />
                                                     </motion.div>

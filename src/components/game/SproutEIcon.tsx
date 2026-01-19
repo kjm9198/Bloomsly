@@ -8,14 +8,15 @@ interface SproutEIconProps {
   isThinking?: boolean;
   className?: string;
   direction?: 'N' | 'E' | 'S' | 'W';
+  hasSword?: boolean;
 }
 
-export function SproutEIcon({ size = "md", isThinking = false, className = "", direction = 'E' }: SproutEIconProps) {
+export function SproutEIcon({ size = "md", isThinking = false, className = "", direction = 'E', hasSword = false }: SproutEIconProps) {
   const sizeMap = {
-    xs: { wrapper: "w-8 h-8", face: "w-6 h-5", eye: "w-1.5 h-2.5", antenna: "h-1.5", dotDist: "40%" },
-    sm: { wrapper: "w-12 h-12", face: "w-8 h-6", eye: "w-2 h-3", antenna: "h-2", dotDist: "45%" },
-    md: { wrapper: "w-16 h-16", face: "w-12 h-10", eye: "w-3 h-3.5", antenna: "h-3", dotDist: "48%" },
-    lg: { wrapper: "w-24 h-24", face: "w-16 h-14", eye: "w-4 h-5", antenna: "h-4", dotDist: "50%" },
+    xs: { wrapper: "w-8 h-8", face: "w-6 h-5", eye: "w-1.5 h-2.5", antenna: "h-1.5", dotDist: "40%", swordPos: "-right-1 -bottom-1" },
+    sm: { wrapper: "w-12 h-12", face: "w-8 h-6", eye: "w-2 h-3", antenna: "h-2", dotDist: "45%", swordPos: "-right-2 -bottom-2" },
+    md: { wrapper: "w-16 h-16", face: "w-12 h-10", eye: "w-3 h-3.5", antenna: "h-3", dotDist: "48%", swordPos: "-right-3 -bottom-3" },
+    lg: { wrapper: "w-24 h-24", face: "w-16 h-14", eye: "w-4 h-5", antenna: "h-4", dotDist: "50%", swordPos: "-right-4 -bottom-4" },
   };
 
   const s = sizeMap[size];
@@ -56,6 +57,31 @@ export function SproutEIcon({ size = "md", isThinking = false, className = "", d
         }}
         className="absolute w-2.5 h-2.5 bg-blue-400 rounded-full z-30 shadow-[0_0_15px_rgba(96,165,250,1)] border border-white/20 heading-dot"
       />
+
+      {/* Held Sword (Logic Blade) */}
+      {hasSword && (
+        <motion.div 
+          initial={{ scale: 0, opacity: 0 }}
+          animate={{ scale: 1, opacity: 1 }}
+          className="absolute inset-0 flex items-center justify-center z-20 pointer-events-none"
+        >
+          {/* Positon the sword slightly to the bottom-right to look like it's being held */}
+          <div className="sword-container sword-mini translate-x-3 translate-y-3">
+            <motion.div 
+               animate={{ 
+                 rotate: direction === 'E' || direction === 'N' ? [35, 45, 35] : [-45, -35, -45],
+                 y: [0, -2, 0]
+               }}
+               transition={{ duration: 2, repeat: Infinity, ease: "easeInOut" }}
+               className="sword"
+            >
+              <div className="blade" />
+              <div className="crossguard" />
+              <div className="hilt" />
+            </motion.div>
+          </div>
+        </motion.div>
+      )}
 
       {/* Chassis */}
       <div className={`${s.wrapper} bg-slate-950 border border-indigo-500/30 rounded-2xl flex items-center justify-center relative shadow-2xl backdrop-blur-md overflow-hidden z-10`}>
