@@ -1,4 +1,4 @@
-import { mutation } from "./_generated/server";
+import { internalMutation } from "./_generated/server";
 import { v } from "convex/values";
 
 // ============================================
@@ -7,7 +7,7 @@ import { v } from "convex/values";
 // ============================================
 
 // Create user AND make admin in one step (for when user doesn't exist in DB yet)
-export const createAndMakeAdmin = mutation({
+export const createAndMakeAdmin = internalMutation({
   args: {
     email: v.string(),
     clerkId: v.string(),
@@ -67,7 +67,7 @@ export const createAndMakeAdmin = mutation({
   },
 });
 
-export const makeAdmin = mutation({
+export const makeAdmin = internalMutation({
   args: {
     email: v.string(),
   },
@@ -99,7 +99,7 @@ export const makeAdmin = mutation({
 });
 
 // List all users (for admin to see who to unlock)
-export const listUsers = mutation({
+export const listUsers = internalMutation({
   args: {},
   async handler(ctx) {
     const users = await ctx.db.query("users").collect();
@@ -115,7 +115,7 @@ export const listUsers = mutation({
 });
 
 // Quick grant access to a user by email (for running from terminal)
-export const grantAccessByEmail = mutation({
+export const grantAccessByEmail = internalMutation({
   args: {
     email: v.string(),
     reason: v.string(),
@@ -159,7 +159,7 @@ export const grantAccessByEmail = mutation({
 });
 
 // Revoke access by email
-export const revokeAccessByEmail = mutation({
+export const revokeAccessByEmail = internalMutation({
   args: {
     email: v.string(),
   },

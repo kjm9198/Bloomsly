@@ -1,4 +1,4 @@
-import { query, mutation } from "./_generated/server";
+import { query, mutation, internalMutation } from "./_generated/server";
 import { v } from "convex/values";
 import { getCurrentAuthUser } from "./auth";
 
@@ -92,7 +92,7 @@ export const syncCurrentUser = mutation({
   },
 });
 
-export const createOrUpdateUser = mutation({
+export const createOrUpdateUser = internalMutation({
   args: {
     clerkId: v.string(),
     email: v.string(),
@@ -419,27 +419,26 @@ export const getPythonChallenge = query({
 // ============================================
 
 export const getUserClassProgress = query({
-  args: {
-    userId: v.id("users"),
-  },
-  async handler(ctx, args) {
+  args: {},
+  async handler(ctx) {
+    const user = await getCurrentAuthUser(ctx);
     return await ctx.db
       .query("classProgress")
-      .withIndex("by_user", (q) => q.eq("userId", args.userId))
+      .withIndex("by_user", (q) => q.eq("userId", user._id))
       .collect();
   },
 });
 
 export const getUserLessonProgressForClass = query({
   args: {
-    userId: v.id("users"),
     classId: v.id("classes"),
   },
   async handler(ctx, args) {
+    const user = await getCurrentAuthUser(ctx);
     // Legacy function - filter manually since by_user_class index was removed from lessonProgress
     const allProgress = await ctx.db
       .query("lessonProgress")
-      .withIndex("by_user", (q) => q.eq("userId", args.userId))
+      .withIndex("by_user", (q) => q.eq("userId", user._id))
       .collect();
     
     return allProgress.filter(p => p.classId === args.classId);
@@ -448,14 +447,14 @@ export const getUserLessonProgressForClass = query({
 
 export const initializeUserProgress = mutation({
   args: {
-    userId: v.id("users"),
     classId: v.id("classes"),
   },
   async handler(ctx, args) {
+    const user = await getCurrentAuthUser(ctx);
     const existingProgress = await ctx.db
       .query("classProgress")
       .withIndex("by_user_class", (q) => 
-        q.eq("userId", args.userId).eq("classId", args.classId)
+        q.eq("userId", user._id).eq("classId", args.classId)
       )
       .first();
 
@@ -465,7 +464,7 @@ export const initializeUserProgress = mutation({
     if (!cls) throw new Error("Class not found");
 
     return await ctx.db.insert("classProgress", {
-      userId: args.userId,
+      userId: user._id,
       classId: args.classId,
       status: "available",
       lessonsCompleted: 0,
@@ -603,16 +602,13 @@ export const completeLesson = mutation({
 });
 
 export const getUserStats = query({
-  args: {
-    userId: v.id("users"),
-  },
-  async handler(ctx, args) {
-    const user = await ctx.db.get(args.userId);
-    if (!user) return null;
+  args: {},
+  async handler(ctx) {
+    const user = await getCurrentAuthUser(ctx);
 
     const classProgressList = await ctx.db
       .query("classProgress")
-      .withIndex("by_user", (q) => q.eq("userId", args.userId))
+      .withIndex("by_user", (q) => q.eq("userId", user._id))
       .collect();
 
     const completedClasses = classProgressList.filter(cp => cp.status === "completed").length;
@@ -636,7 +632,7 @@ export const getUserStats = query({
 // Database Seeding
 // ============================================
 
-export const seedDatabase = mutation({
+export const seedDatabase = internalMutation({
   args: {},
   async handler(ctx) {
     // Check if already seeded
@@ -733,12 +729,18 @@ export const createDojoClass = mutation({
   args: {
     name: v.string(),
     description: v.string(),
-    teacherId: v.id("users"),
     icon: v.string(),
     color: v.string(),
     maxStudents: v.number(),
   },
   async handler(ctx, args) {
+    const teacher = await getCurrentAuthUser(ctx);
+    if (args.name.length > 100 || args.description.length > 1_000) {
+      throw new Error("Class details are too long");
+    }
+    if (args.maxStudents < 1 || args.maxStudents > 100) {
+      throw new Error("Class size must be between 1 and 100");
+    }
     // Generate unique code
     const code = Math.random().toString(36).substring(2, 8).toUpperCase();
 
@@ -746,7 +748,7 @@ export const createDojoClass = mutation({
       name: args.name,
       description: args.description,
       code,
-      teacherId: args.teacherId,
+      teacherId: teacher._id,
       icon: args.icon,
       color: args.color,
       isActive: true,
@@ -757,7 +759,7 @@ export const createDojoClass = mutation({
     // Add teacher as member
     await ctx.db.insert("dojoClassMembers", {
       dojoClassId,
-      userId: args.teacherId,
+      userId: teacher._id,
       role: "teacher",
       points: 0,
       joinedAt: Date.now(),
@@ -770,9 +772,9 @@ export const createDojoClass = mutation({
 export const joinDojoClass = mutation({
   args: {
     code: v.string(),
-    userId: v.id("users"),
   },
   async handler(ctx, args) {
+    const user = await getCurrentAuthUser(ctx);
     const dojoClass = await ctx.db
       .query("dojoClasses")
       .withIndex("by_code", (q) => q.eq("code", args.code.toUpperCase()))
@@ -790,7 +792,7 @@ export const joinDojoClass = mutation({
     const existingMember = await ctx.db
       .query("dojoClassMembers")
       .withIndex("by_class_user", (q) => 
-        q.eq("dojoClassId", dojoClass._id).eq("userId", args.userId)
+        q.eq("dojoClassId", dojoClass._id).eq("userId", user._id)
       )
       .first();
 
@@ -810,16 +812,15 @@ export const joinDojoClass = mutation({
 
     await ctx.db.insert("dojoClassMembers", {
       dojoClassId: dojoClass._id,
-      userId: args.userId,
+      userId: user._id,
       role: "student",
       points: 0,
       joinedAt: Date.now(),
     });
 
     // Update user's dojoClasses array
-    const user = await ctx.db.get(args.userId);
     if (user) {
-      await ctx.db.patch(args.userId, {
+      await ctx.db.patch(user._id, {
         dojoClasses: [...user.dojoClasses, dojoClass._id],
       });
     }
@@ -833,6 +834,14 @@ export const getDojoClass = query({
     dojoClassId: v.id("dojoClasses"),
   },
   async handler(ctx, args) {
+    const user = await getCurrentAuthUser(ctx);
+    const membership = await ctx.db
+      .query("dojoClassMembers")
+      .withIndex("by_class_user", (q) =>
+        q.eq("dojoClassId", args.dojoClassId).eq("userId", user._id)
+      )
+      .first();
+    if (!membership) throw new Error("Not authorized to view this class");
     return await ctx.db.get(args.dojoClassId);
   },
 });
@@ -842,10 +851,21 @@ export const getDojoClassByCode = query({
     code: v.string(),
   },
   async handler(ctx, args) {
-    return await ctx.db
+    await getCurrentAuthUser(ctx);
+    const dojoClass = await ctx.db
       .query("dojoClasses")
       .withIndex("by_code", (q) => q.eq("code", args.code.toUpperCase()))
       .first();
+    if (!dojoClass) return null;
+    return {
+      _id: dojoClass._id,
+      name: dojoClass.name,
+      description: dojoClass.description,
+      icon: dojoClass.icon,
+      color: dojoClass.color,
+      isActive: dojoClass.isActive,
+      maxStudents: dojoClass.maxStudents,
+    };
   },
 });
 
@@ -854,6 +874,15 @@ export const getDojoClassMembers = query({
     dojoClassId: v.id("dojoClasses"),
   },
   async handler(ctx, args) {
+    const currentUser = await getCurrentAuthUser(ctx);
+    const membership = await ctx.db
+      .query("dojoClassMembers")
+      .withIndex("by_class_user", (q) =>
+        q.eq("dojoClassId", args.dojoClassId).eq("userId", currentUser._id)
+      )
+      .first();
+    if (!membership) throw new Error("Not authorized to view class members");
+
     const members = await ctx.db
       .query("dojoClassMembers")
       .withIndex("by_class", (q) => q.eq("dojoClassId", args.dojoClassId))
@@ -879,13 +908,12 @@ export const getDojoClassMembers = query({
 });
 
 export const getUserDojoClasses = query({
-  args: {
-    userId: v.id("users"),
-  },
-  async handler(ctx, args) {
+  args: {},
+  async handler(ctx) {
+    const user = await getCurrentAuthUser(ctx);
     const memberships = await ctx.db
       .query("dojoClassMembers")
-      .withIndex("by_user", (q) => q.eq("userId", args.userId))
+      .withIndex("by_user", (q) => q.eq("userId", user._id))
       .collect();
 
     const classes = await Promise.all(
@@ -907,21 +935,25 @@ export const awardPoints = mutation({
   args: {
     dojoClassId: v.id("dojoClasses"),
     studentId: v.id("users"),
-    teacherId: v.id("users"),
     points: v.number(),
     reason: v.string(),
   },
   async handler(ctx, args) {
+    const teacher = await getCurrentAuthUser(ctx);
     // Verify teacher is actually a teacher of this class
     const teacherMembership = await ctx.db
       .query("dojoClassMembers")
       .withIndex("by_class_user", (q) => 
-        q.eq("dojoClassId", args.dojoClassId).eq("userId", args.teacherId)
+        q.eq("dojoClassId", args.dojoClassId).eq("userId", teacher._id)
       )
       .first();
 
     if (!teacherMembership || teacherMembership.role !== "teacher") {
       throw new Error("Not authorized to award points");
+    }
+
+    if (args.points < -100 || args.points > 100) {
+      throw new Error("Points must be between -100 and 100");
     }
 
     // Update student's points in this class
@@ -944,7 +976,7 @@ export const awardPoints = mutation({
     await ctx.db.insert("pointAwards", {
       dojoClassId: args.dojoClassId,
       studentId: args.studentId,
-      teacherId: args.teacherId,
+      teacherId: teacher._id,
       points: args.points,
       reason: args.reason,
       awardedAt: Date.now(),
@@ -1724,4 +1756,3 @@ export const getLeaderboard = query({
     }));
   },
 });
-

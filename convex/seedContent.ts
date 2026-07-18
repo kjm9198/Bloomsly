@@ -1,4 +1,4 @@
-import { mutation } from "./_generated/server";
+import { internalMutation } from "./_generated/server";
 import { Id } from "./_generated/dataModel";
 
 // ============================================
@@ -10,7 +10,7 @@ import { Id } from "./_generated/dataModel";
 // - Lessons with code examples and exercises
 // ============================================
 
-export const seedLevels = mutation({
+export const seedLevels = internalMutation({
   args: {},
   async handler(ctx) {
     // Check if levels already exist
@@ -99,7 +99,7 @@ export const seedLevels = mutation({
   },
 });
 
-export const seedClasses = mutation({
+export const seedClasses = internalMutation({
   args: {},
   async handler(ctx) {
     // Check if classes already exist
@@ -281,7 +281,7 @@ export const seedClasses = mutation({
   },
 });
 
-export const seedLessons = mutation({
+export const seedLessons = internalMutation({
   args: {},
   async handler(ctx) {
     // Check if lessons already exist
@@ -719,7 +719,7 @@ To zawsze wypisze First, potem Second, potem Third.
 // ============================================
 // Seed Python Challenges for Interactive Coding
 // ============================================
-export const seedPythonChallenges = mutation({
+export const seedPythonChallenges = internalMutation({
   args: {},
   async handler(ctx) {
     // Check if python challenges already exist
@@ -948,7 +948,7 @@ export const seedPythonChallenges = mutation({
 });
 
 // Run all seeds in order
-export const seedAll = mutation({
+export const seedAll = internalMutation({
   args: {},
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   async handler(_ctx) {
@@ -964,7 +964,7 @@ export const seedAll = mutation({
 // ============================================
 // Seed Courses for /courses page
 // ============================================
-export const seedCourses = mutation({
+export const seedCourses = internalMutation({
   args: {},
   async handler(ctx) {
     // Check if courses already exist
@@ -1163,7 +1163,7 @@ export const seedCourses = mutation({
 // ============================================
 // Seed Complete Class Lessons with Block Puzzles
 // ============================================
-export const seedCompleteLessons = mutation({
+export const seedCompleteLessons = internalMutation({
   args: {},
   async handler(ctx) {
     // Get the "Introduction to Programming" class
