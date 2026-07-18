@@ -1,10 +1,10 @@
-import { mutation } from "./_generated/server";
+import { internalMutation } from "./_generated/server";
 
 // ============================================
 // Seed Python Curriculum (Units 1-4)
 // ============================================
 
-export const seedPythonCurriculum = mutation({
+export const seedPythonCurriculum = internalMutation({
   args: {},
   async handler(ctx) {
     // 1. Create or Get the "Python Developer" Course

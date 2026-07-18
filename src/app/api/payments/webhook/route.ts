@@ -12,14 +12,22 @@ import { NextRequest, NextResponse } from 'next/server';
 import Stripe from 'stripe';
 import { recordTransaction } from '@/lib/transaction-registry';
 
-const stripe = new Stripe(process.env.STRIPE_SECRET_KEY || "sk_test_placeholder", {
-  apiVersion: '2025-12-15.clover',
-});
+function getStripe(): Stripe {
+  const key = process.env.STRIPE_SECRET_KEY;
+  if (!key) throw new Error('STRIPE_SECRET_KEY not configured');
+  return new Stripe(key, { apiVersion: '2026-02-25.clover' });
+}
 
-const webhookSecret = process.env.STRIPE_WEBHOOK_SECRET!;
+function getWebhookSecret(): string {
+  const secret = process.env.STRIPE_WEBHOOK_SECRET;
+  if (!secret) throw new Error('STRIPE_WEBHOOK_SECRET not configured');
+  return secret;
+}
 
 export async function POST(request: NextRequest) {
   try {
+    const stripe = getStripe();
+    const webhookSecret = getWebhookSecret();
     const body = await request.text();
     const signature = request.headers.get('stripe-signature');
 
@@ -34,8 +42,7 @@ export async function POST(request: NextRequest) {
     let event: Stripe.Event;
     try {
       event = stripe.webhooks.constructEvent(body, signature, webhookSecret);
-    } catch (err) {
-      console.error('[Webhook] Signature verification failed:', err);
+    } catch {
       return NextResponse.json(
         { error: 'Webhook signature verification failed' },
         { status: 400 }
@@ -79,8 +86,6 @@ export async function POST(request: NextRequest) {
         stripePaymentId: paymentIntent.id,
       });
 
-      console.log(`[Ewidencja] Payment recorded: ${transaction.id} - ${amountPLN} PLN via ${gateway}`);
-
       return NextResponse.json({
         received: true,
         transactionId: transaction.id,
@@ -89,8 +94,7 @@ export async function POST(request: NextRequest) {
 
     // Handle payment_intent.payment_failed for logging
     if (event.type === 'payment_intent.payment_failed') {
-      const paymentIntent = event.data.object as Stripe.PaymentIntent;
-      console.warn(`[Stripe] Payment failed: ${paymentIntent.id} - ${paymentIntent.last_payment_error?.message}`);
+      // Failures are available in the Stripe dashboard.
     }
 
     return NextResponse.json({ received: true });

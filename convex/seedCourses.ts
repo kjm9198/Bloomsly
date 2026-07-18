@@ -1,10 +1,10 @@
-import { mutation } from "./_generated/server";
+import { internalMutation } from "./_generated/server";
 
 // ============================================
 // Seed Sproutly Courses with Python Challenges
 // ============================================
 
-export const seedCourses = mutation({
+export const seedCourses = internalMutation({
   args: {},
   async handler(ctx) {
     // Check if already seeded
